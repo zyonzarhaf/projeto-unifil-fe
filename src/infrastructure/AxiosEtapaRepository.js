@@ -1,28 +1,57 @@
 import { apiClient } from './api-client';
 import * as EtapaAdapter from './EtapaAdapter';
 
-export class AxiosEtapaRepository {
-  async createEtapa(etapa) {
-    const response = await apiClient.post(import.meta.env.VITE_API_ETAPAS, EtapaAdapter.toDto(etapa));
-    return EtapaAdapter.toDomain(response.data.data);
-  }
+const AxiosEtapaRepository = () => {
+  return {
+    createEtapa: async (etapa) => {
+      try {
+        const dto = EtapaAdapter.toDto(etapa);
+        const { data } = await apiClient.post(import.meta.env.VITE_API_ETAPAS, dto);
+        return EtapaAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao criar etapa: ${error.message}`);
+      }
+    },
 
-  async deleteEtapaById(id) {
-    await apiClient.delete(`${import.meta.env.VITE_API_ETAPAS}/${id}`);
-  }
+    deleteEtapaById: async (id) => {
+      try {
+        await apiClient.delete(`${import.meta.env.VITE_API_ETAPAS}/${id}`);
+      } catch (error) {
+        throw new Error(`Falha ao deletar etapa: ${error.message}`);
+      }
+    },
 
-  async findEtapas(params) {
-    const response = await apiClient.get(import.meta.env.VITE_API_ETAPAS, { params });
-    return EtapaAdapter.toDomainArray(response.data.data);
-  }
+    findEtapas: async (params = {}) => {
+      try {
+        const { data } = await apiClient.get(import.meta.env.VITE_API_ETAPAS, { params });
+        return {
+          data: EtapaAdapter.toDomainArray(data.data),
+          metadata: data.meta
+        };
+      } catch (error) {
+        throw new Error(`Falha ao buscar etapas: ${error.message}`);
+      }
+    },
 
-  async getEtapaById(id) {
-    const response = await apiClient.get(`${import.meta.env.VITE_API_ETAPAS}/${id}`);
-    return EtapaAdapter.toDomain(response.data.data);
-  }
+    getEtapaById: async (id) => {
+      try {
+        const { data } = await apiClient.get(`${import.meta.env.VITE_API_ETAPAS}/${id}`);
+        return EtapaAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao buscar etapa: ${error.message}`);
+      }
+    },
 
-  async updateEtapaById(id, etapa) {
-    const response = await apiClient.put(`${import.meta.env.VITE_API_ETAPAS}/${id}`, EtapaAdapter.toDto(etapa));
-    return EtapaAdapter.toDomain(response.data.data);
-  }
-}
+    updateEtapaById: async (id, etapa) => {
+      try {
+        const dto = EtapaAdapter.toDto(etapa);
+        const { data } = await apiClient.put(`${import.meta.env.VITE_API_ETAPAS}/${id}`, dto);
+        return EtapaAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao atualizar etapa: ${error.message}`);
+      }
+    },
+  };
+};
+
+export default AxiosEtapaRepository;

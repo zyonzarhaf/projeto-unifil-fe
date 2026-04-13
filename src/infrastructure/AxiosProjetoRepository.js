@@ -1,28 +1,57 @@
 import { apiClient } from './api-client';
 import * as ProjetoAdapter from './ProjetoAdapter';
 
-export class AxiosProjetoRepository {
-  async createProjeto(projeto) {
-    const response = await apiClient.post(import.meta.env.VITE_API_PROJETOS, ProjetoAdapter.toDto(projeto));
-    return ProjetoAdapter.toDomain(response.data.data);
-  }
+const AxiosProjetoRepository = () => {
+  return {
+    createProjeto: async (projeto) => {
+      try {
+        const dto = ProjetoAdapter.toDto(projeto);
+        const { data } = await apiClient.post(import.meta.env.VITE_API_PROJETOS, dto);
+        return ProjetoAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao criar projeto: ${error.message}`);
+      }
+    },
 
-  async deleteProjetoById(id) {
-    await apiClient.delete(`${import.meta.env.VITE_API_PROJETOS}/${id}`);
-  }
+    deleteProjetoById: async (id) => {
+      try {
+        await apiClient.delete(`${import.meta.env.VITE_API_PROJETOS}/${id}`);
+      } catch (error) {
+        throw new Error(`Falha ao deletar projeto: ${error.message}`);
+      }
+    },
 
-  async findProjetos(params) {
-    const response = await apiClient.get(import.meta.env.VITE_API_PROJETOS, { params });
-    return ProjetoAdapter.toDomainArray(response.data.data);
-  }
+    findProjetos: async (params = {}) => {
+      try {
+        const { data } = await apiClient.get(import.meta.env.VITE_API_PROJETOS, { params });
+        return {
+          data: ProjetoAdapter.toDomainArray(data.data),
+          metadata: data.meta
+        };
+      } catch (error) {
+        throw new Error(`Falha ao buscar projetos: ${error.message}`);
+      }
+    },
 
-  async getProjetoById(id) {
-    const response = await apiClient.get(`${import.meta.env.VITE_API_PROJETOS}/${id}`);
-    return ProjetoAdapter.toDomain(response.data.data);
-  }
+    getProjetoById: async (id) => {
+      try {
+        const { data } = await apiClient.get(`${import.meta.env.VITE_API_PROJETOS}/${id}`);
+        return ProjetoAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao buscar projeto: ${error.message}`);
+      }
+    },
 
-  async updateProjetoById(id, projeto) {
-    const response = await apiClient.put(`${import.meta.env.VITE_API_PROJETOS}/${id}`, ProjetoAdapter.toDto(projeto));
-    return ProjetoAdapter.toDomain(response.data.data);
-  }
-}
+    updateProjetoById: async (id, projeto) => {
+      try {
+        const dto = ProjetoAdapter.toDto(projeto);
+        const { data } = await apiClient.put(`${import.meta.env.VITE_API_PROJETOS}/${id}`, dto);
+        return ProjetoAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao atualizar projeto: ${error.message}`);
+      }
+    },
+  };
+};
+
+export default AxiosProjetoRepository;

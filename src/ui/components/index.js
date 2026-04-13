@@ -1,2 +1,11 @@
 export { default as AuthGuard } from './AuthGuard';
 export { default as PageLoader } from './PageLoader';
+export { default as NavLinks } from './NavLinks';
+export { default as Logo } from './Logo';
+export { default as ThemeToggle } from './ThemeToggle';
+export { default as UserProfile } from './UserProfile';
+export { default as CollapsibleLinks } from './CollapsibleLinks';
+export { default as BreadCrumbs } from './BreadCrumbs';
+export { default as ProjetoForm } from './ProjetoForm';
+export { default as MetodologiaForm } from './MetodologiaForm';
+export { default as StatusForm } from './StatusForm';

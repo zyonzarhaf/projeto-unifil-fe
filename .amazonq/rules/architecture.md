@@ -740,3 +740,217 @@ This frontend uses **stateful authentication** with the Laravel backend:
 - Session-based authentication with cookies
 - CSRF token protection
 - Sanctum SPA authentication
+
+## Form Components Pattern
+
+Form components should follow this standardized pattern using Mantine components with custom form hooks:
+
+### 1. Form Component
+```javascript
+// src/ui/pages/{entities}/Cadastrar{Entity}.jsx
+import {
+  Button,
+  Grid,
+  Group,
+  Paper,
+  Select,
+  Stack,
+  TextInput,
+} from "@mantine/core";
+
+import { use{Entity}Form } from "@/ui/hooks";
+
+const Cadastrar{Entity} = ({ id }) => {
+  const form = use{Entity}Form(id);
+
+  return (
+    <Paper shadow="sm" p="xl" radius="md" mt="lg">
+      <form onSubmit={form.onSubmit(formData => form.submit(formData))}>
+        <Stack gap="md">
+          <Grid mb="lg">
+            <Grid.Col span={{ base: 12, sm: 6 }}>
+              <TextInput
+                required
+                label="Field Label"
+                placeholder="Placeholder text"
+                {...form.getInputProps("fieldName")}
+              />
+            </Grid.Col>
+
+            <Grid.Col span={{ base: 12, sm: 6 }}>
+              <Select
+                comboboxProps={{ transitionProps: { transition: 'pop', duration: 200 } }}
+                required
+                searchable
+                clearable
+                label="Related Entity"
+                placeholder="(Select an option)"
+                data={form.htmlSelectOptions.relatedEntities}
+                {...form.getInputProps("relatedEntityId")}
+              />
+            </Grid.Col>
+          </Grid>
+
+          <Group justify="flex-end" mt="xl">
+            <Button
+              variant="light"
+              onClick={() => form.reset()}
+              disabled={form.submitting}
+            >
+              Limpar
+            </Button>
+            <Button type="submit" loading={form.submitting}>
+              {id ? 'Atualizar' : 'Criar'}
+            </Button>
+          </Group>
+        </Stack>
+      </form>
+    </Paper>
+  );
+};
+
+export default Cadastrar{Entity};
+```
+
+### 2. Form Hook
+```javascript
+// src/ui/hooks/use{Entity}Form.js
+import { useForm } from "@mantine/form";
+import { zodResolver } from "mantine-form-zod-resolver";
+import { useCallback, useEffect } from "react";
+
+import {Entity}FormAdapter from "@/ui/adapters/{Entity}FormAdapter";
+import {entity}FormSchema from "@/ui/schemas/{entity}FormSchema";
+
+import { use{Entity}Service, useRelatedService } from "./";
+
+const use{Entity}Form = (id) => {
+  const {
+    {entity},
+    create{Entity}Mutation,
+    update{Entity}Mutation,
+  } = use{Entity}Service({
+    {entity}: { enabled: !!id },
+  });
+
+  const { relatedEntities } = useRelatedService({
+    relatedEntities: { enabled: true }
+  });
+
+  const { htmlSelectOptions, ...{entity}Data } = {Entity}FormAdapter({
+    relatedEntities: relatedEntities.data,
+    {entity}: {entity}.data,
+  }); 
+
+  const form = useForm({
+    initialValues: {entity}Data.{entity},
+    validate: zodResolver({entity}FormSchema),
+    validateInputOnBlur: true,
+  });
+
+  useEffect(() => {
+    if (id && {entity}.data) {
+      form.setValues({entity}Data.{entity});
+    }
+
+    return () => {
+      form.reset();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [{entity}.data, id]);
+
+  const submit = useCallback(
+    async (formData) => {
+      const parsed = {entity}FormSchema.parse(formData);
+
+      if (id) {
+        await update{Entity}Mutation.mutateAsync({ id, payload: parsed });
+        return;
+      }
+
+      await create{Entity}Mutation.mutateAsync(parsed);
+    }, [id, create{Entity}Mutation, update{Entity}Mutation]
+  );
+
+  const submitting = create{Entity}Mutation.isPending || update{Entity}Mutation.isPending;
+
+  return { 
+    ...form, 
+    htmlSelectOptions, 
+    submit,
+    submitting,
+  };
+};
+
+export default use{Entity}Form;
+```
+
+### 3. Form Adapter
+```javascript
+// src/ui/adapters/{Entity}FormAdapter.js
+/**
+ * Transforms a {Entity} entity into a form-compatible object for Mantine forms.
+ * Used when pre-filling forms for updating existing {entity} data.
+ * 
+ * @param {Object} params - Parameters object
+ * @param {Array} params.relatedEntities - Array of related entities
+ * @param {{Entity}} params.{entity} - The {entity} entity to transform
+ * @returns {Object} Form-compatible object with transformed values
+ */
+
+const {Entity}FormAdapter = ({ relatedEntities, {entity} }) => {
+  return {
+    {entity}: {
+      relatedEntityId: {entity}?.relatedEntity?.id != null 
+        ? String({entity}.relatedEntity.id) 
+        : "",
+      fieldName: {entity}?.fieldName ?? "",
+      // Transform all fields to form-compatible format
+    },
+    htmlSelectOptions: {
+      relatedEntities: relatedEntities?.map(e => ({
+        value: String(e.id),
+        label: String(e.nome),
+      })) || [],
+    },
+  };
+};
+
+export default {Entity}FormAdapter;
+```
+
+### 4. Form Schema
+```javascript
+// src/ui/schemas/{entity}FormSchema.js
+import { z } from "zod";
+
+const {entity}FormSchema = z.object({
+  relatedEntityId: z
+    .preprocess(val => val || "",
+      z.string().trim().min(1, {
+        message: "Related entity is required" 
+      })
+    )
+    .transform(val => val ? Number(val) : null),
+
+  fieldName: z
+    .string()
+    .trim()
+    .min(1, { message: "Field name is required" }),
+
+  // Define validation and transformation for all fields
+});
+
+export default {entity}FormSchema;
+```
+
+### Form Pattern Guidelines:
+- **Form Hook**: Manages form state, validation, data fetching, and submission
+- **Form Adapter**: Transforms domain entities to form-compatible format
+- **Zod Schema**: Handles validation and data transformation (camelCase ↔ snake_case)
+- **Form Component**: Pure UI component that uses the form hook
+- Use `zodResolver` for validation with `validateInputOnBlur: true`
+- Handle both create and update scenarios via `id` prop
+- Transform field names: camelCase in form ↔ snake_case in API payload
+- Use Grid layout with responsive spans
+- Provide Clear and Submit actions with loading states

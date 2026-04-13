@@ -1,3 +1,13 @@
 export { default as useLogin } from './useLogin';
 export { default as useRegister } from './useRegister';
 export { default as useLogout } from './useLogout';
+export { default as useMetodologiaService } from './useMetodologiaService';
+export { default as usePapelService } from './usePapelService';
+export { default as useProjetoService } from './useProjetoService';
+export { default as useEtapaService } from './useEtapaService';
+export { default as useTarefaService } from './useTarefaService';
+export { default as useComentarioService } from './useComentarioService';
+export { default as useStatusService } from './useStatusService';
+export { default as useProjetoForm } from './useProjetoForm';
+export { default as useMetodologiaForm } from './useMetodologiaForm';
+export { default as useStatusForm } from './useStatusForm';

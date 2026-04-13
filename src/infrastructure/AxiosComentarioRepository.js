@@ -1,28 +1,57 @@
 import { apiClient } from './api-client';
 import * as ComentarioAdapter from './ComentarioAdapter';
 
-export class AxiosComentarioRepository {
-  async createComentario(comentario) {
-    const response = await apiClient.post(import.meta.env.VITE_API_COMENTARIOS, ComentarioAdapter.toDto(comentario));
-    return ComentarioAdapter.toDomain(response.data.data);
-  }
+const AxiosComentarioRepository = () => {
+  return {
+    createComentario: async (comentario) => {
+      try {
+        const dto = ComentarioAdapter.toDto(comentario);
+        const { data } = await apiClient.post(import.meta.env.VITE_API_COMENTARIOS, dto);
+        return ComentarioAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao criar comentário: ${error.message}`);
+      }
+    },
 
-  async deleteComentarioById(id) {
-    await apiClient.delete(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`);
-  }
+    deleteComentarioById: async (id) => {
+      try {
+        await apiClient.delete(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`);
+      } catch (error) {
+        throw new Error(`Falha ao deletar comentário: ${error.message}`);
+      }
+    },
 
-  async findComentarios(params) {
-    const response = await apiClient.get(import.meta.env.VITE_API_COMENTARIOS, { params });
-    return ComentarioAdapter.toDomainArray(response.data.data);
-  }
+    findComentarios: async (params = {}) => {
+      try {
+        const { data } = await apiClient.get(import.meta.env.VITE_API_COMENTARIOS, { params });
+        return {
+          data: ComentarioAdapter.toDomainArray(data.data),
+          metadata: data.meta
+        };
+      } catch (error) {
+        throw new Error(`Falha ao buscar comentários: ${error.message}`);
+      }
+    },
 
-  async getComentarioById(id) {
-    const response = await apiClient.get(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`);
-    return ComentarioAdapter.toDomain(response.data.data);
-  }
+    getComentarioById: async (id) => {
+      try {
+        const { data } = await apiClient.get(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`);
+        return ComentarioAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao buscar comentário: ${error.message}`);
+      }
+    },
 
-  async updateComentarioById(id, comentario) {
-    const response = await apiClient.put(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`, ComentarioAdapter.toDto(comentario));
-    return ComentarioAdapter.toDomain(response.data.data);
-  }
-}
+    updateComentarioById: async (id, comentario) => {
+      try {
+        const dto = ComentarioAdapter.toDto(comentario);
+        const { data } = await apiClient.put(`${import.meta.env.VITE_API_COMENTARIOS}/${id}`, dto);
+        return ComentarioAdapter.toDomain(data);
+      } catch (error) {
+        throw new Error(`Falha ao atualizar comentário: ${error.message}`);
+      }
+    },
+  };
+};
+
+export default AxiosComentarioRepository;

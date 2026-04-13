@@ -1,14 +1,19 @@
-export class ApplicationService {
-  /**
-   * @param {import('./IStatusRepository').IStatusRepository} statusRepository
-   * @param {import('./IMetodologiaRepository').IMetodologiaRepository} metodologiaRepository
-   * @param {import('./IPapelRepository').IPapelRepository} papelRepository
-   * @param {import('./IProjetoRepository').IProjetoRepository} projetoRepository
-   * @param {import('./IEtapaRepository').IEtapaRepository} etapaRepository
-   * @param {import('./ITarefaRepository').ITarefaRepository} tarefaRepository
-   * @param {import('./IComentarioRepository').IComentarioRepository} comentarioRepository
-   */
-  constructor(
+/**
+ * Application service for project management operations.
+ * Orchestrates business logic and coordinates between repositories.
+ * 
+ * @param {Object} repositories - Object containing all required repository implementations
+ * @param {Object} repositories.statusRepository - Repository for status operations
+ * @param {Object} repositories.metodologiaRepository - Repository for metodologia operations
+ * @param {Object} repositories.papelRepository - Repository for papel operations
+ * @param {Object} repositories.projetoRepository - Repository for projeto operations
+ * @param {Object} repositories.etapaRepository - Repository for etapa operations
+ * @param {Object} repositories.tarefaRepository - Repository for tarefa operations
+ * @param {Object} repositories.comentarioRepository - Repository for comentario operations
+ * @returns {Object} Service object with business operations
+ */
+const ApplicationService = (repositories) => {
+  const { 
     statusRepository,
     metodologiaRepository,
     papelRepository,
@@ -16,117 +21,137 @@ export class ApplicationService {
     etapaRepository,
     tarefaRepository,
     comentarioRepository
-  ) {
-    this.statusRepository = statusRepository;
-    this.metodologiaRepository = metodologiaRepository;
-    this.papelRepository = papelRepository;
-    this.projetoRepository = projetoRepository;
-    this.etapaRepository = etapaRepository;
-    this.tarefaRepository = tarefaRepository;
-    this.comentarioRepository = comentarioRepository;
-  }
+  } = repositories;
 
-  async findStatus(params) {
-    return this.statusRepository.findStatus(params);
-  }
+  return {
+    findStatus: async (params = {}) => {
+      return statusRepository.findStatus(params);
+    },
 
-  async getStatusById(id) {
-    return this.statusRepository.getStatusById(id);
-  }
+    getStatusById: async (id) => {
+      return statusRepository.getStatusById(id);
+    },
 
-  async findMetodologias(params) {
-    return this.metodologiaRepository.findMetodologias(params);
-  }
+    createStatus: async (status) => {
+      return statusRepository.createStatus(status);
+    },
 
-  async getMetodologiaById(id) {
-    return this.metodologiaRepository.getMetodologiaById(id);
-  }
+    updateStatusById: async (id, status) => {
+      return statusRepository.updateStatusById(id, status);
+    },
 
-  async findPapeis(params) {
-    return this.papelRepository.findPapeis(params);
-  }
+    deleteStatusById: async (id) => {
+      return statusRepository.deleteStatusById(id);
+    },
 
-  async getPapelById(id) {
-    return this.papelRepository.getPapelById(id);
-  }
+    findMetodologias: async (params = {}) => {
+      return metodologiaRepository.findMetodologias(params);
+    },
 
-  async createProjeto(projeto) {
-    return this.projetoRepository.createProjeto(projeto);
-  }
+    getMetodologiaById: async (id) => {
+      return metodologiaRepository.getMetodologiaById(id);
+    },
 
-  async deleteProjetoById(id) {
-    return this.projetoRepository.deleteProjetoById(id);
-  }
+    createMetodologia: async (metodologia) => {
+      return metodologiaRepository.createMetodologia(metodologia);
+    },
 
-  async findProjetos(params) {
-    return this.projetoRepository.findProjetos(params);
-  }
+    updateMetodologiaById: async (id, metodologia) => {
+      return metodologiaRepository.updateMetodologiaById(id, metodologia);
+    },
 
-  async getProjetoById(id) {
-    return this.projetoRepository.getProjetoById(id);
-  }
+    deleteMetodologiaById: async (id) => {
+      return metodologiaRepository.deleteMetodologiaById(id);
+    },
 
-  async updateProjetoById(id, projeto) {
-    return this.projetoRepository.updateProjetoById(id, projeto);
-  }
+    findPapeis: async (params = {}) => {
+      return papelRepository.findPapeis(params);
+    },
 
-  async createEtapa(etapa) {
-    return this.etapaRepository.createEtapa(etapa);
-  }
+    getPapelById: async (id) => {
+      return papelRepository.getPapelById(id);
+    },
 
-  async deleteEtapaById(id) {
-    return this.etapaRepository.deleteEtapaById(id);
-  }
+    createProjeto: async (projeto) => {
+      return projetoRepository.createProjeto(projeto);
+    },
 
-  async findEtapas(params) {
-    return this.etapaRepository.findEtapas(params);
-  }
+    deleteProjetoById: async (id) => {
+      return projetoRepository.deleteProjetoById(id);
+    },
 
-  async getEtapaById(id) {
-    return this.etapaRepository.getEtapaById(id);
-  }
+    findProjetos: async (params = {}) => {
+      return projetoRepository.findProjetos(params);
+    },
 
-  async updateEtapaById(id, etapa) {
-    return this.etapaRepository.updateEtapaById(id, etapa);
-  }
+    getProjetoById: async (id) => {
+      return projetoRepository.getProjetoById(id);
+    },
 
-  async createTarefa(tarefa) {
-    return this.tarefaRepository.createTarefa(tarefa);
-  }
+    updateProjetoById: async (id, projeto) => {
+      return projetoRepository.updateProjetoById(id, projeto);
+    },
 
-  async deleteTarefaById(id) {
-    return this.tarefaRepository.deleteTarefaById(id);
-  }
+    createEtapa: async (etapa) => {
+      return etapaRepository.createEtapa(etapa);
+    },
 
-  async findTarefas(params) {
-    return this.tarefaRepository.findTarefas(params);
-  }
+    deleteEtapaById: async (id) => {
+      return etapaRepository.deleteEtapaById(id);
+    },
 
-  async getTarefaById(id) {
-    return this.tarefaRepository.getTarefaById(id);
-  }
+    findEtapas: async (params = {}) => {
+      return etapaRepository.findEtapas(params);
+    },
 
-  async updateTarefaById(id, tarefa) {
-    return this.tarefaRepository.updateTarefaById(id, tarefa);
-  }
+    getEtapaById: async (id) => {
+      return etapaRepository.getEtapaById(id);
+    },
 
-  async createComentario(comentario) {
-    return this.comentarioRepository.createComentario(comentario);
-  }
+    updateEtapaById: async (id, etapa) => {
+      return etapaRepository.updateEtapaById(id, etapa);
+    },
 
-  async deleteComentarioById(id) {
-    return this.comentarioRepository.deleteComentarioById(id);
-  }
+    createTarefa: async (tarefa) => {
+      return tarefaRepository.createTarefa(tarefa);
+    },
 
-  async findComentarios(params) {
-    return this.comentarioRepository.findComentarios(params);
-  }
+    deleteTarefaById: async (id) => {
+      return tarefaRepository.deleteTarefaById(id);
+    },
 
-  async getComentarioById(id) {
-    return this.comentarioRepository.getComentarioById(id);
-  }
+    findTarefas: async (params = {}) => {
+      return tarefaRepository.findTarefas(params);
+    },
 
-  async updateComentarioById(id, comentario) {
-    return this.comentarioRepository.updateComentarioById(id, comentario);
-  }
-}
+    getTarefaById: async (id) => {
+      return tarefaRepository.getTarefaById(id);
+    },
+
+    updateTarefaById: async (id, tarefa) => {
+      return tarefaRepository.updateTarefaById(id, tarefa);
+    },
+
+    createComentario: async (comentario) => {
+      return comentarioRepository.createComentario(comentario);
+    },
+
+    deleteComentarioById: async (id) => {
+      return comentarioRepository.deleteComentarioById(id);
+    },
+
+    findComentarios: async (params = {}) => {
+      return comentarioRepository.findComentarios(params);
+    },
+
+    getComentarioById: async (id) => {
+      return comentarioRepository.getComentarioById(id);
+    },
+
+    updateComentarioById: async (id, comentario) => {
+      return comentarioRepository.updateComentarioById(id, comentario);
+    },
+  };
+};
+
+export default ApplicationService;
