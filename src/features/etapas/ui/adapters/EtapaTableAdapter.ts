@@ -1,0 +1,20 @@
+import type { Etapa } from "@/domain-model";
+import type { Pagination } from "@/types";
+
+type Props = {
+  etapas: Etapa[];
+  pagination: Pagination | undefined;
+};
+
+const EtapaTableAdapter = ({ etapas, pagination }: Props) => ({
+  table: etapas.map((e) => ({
+    id: e.id,
+    descricao: e.descricao ?? "N/a",
+    metodologia: e.metodologia?.descricao ?? "N/a",
+    ordem: e.ordem ?? "—",
+    duracao: e.duracao != null ? `${e.duracao}d` : "—",
+  })),
+  pagination,
+});
+
+export default EtapaTableAdapter;

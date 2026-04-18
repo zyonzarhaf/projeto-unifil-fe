@@ -1,0 +1,52 @@
+import { useForm } from "@mantine/form";
+import { zod4Resolver } from "mantine-form-zod-resolver";
+import { useCallback, useEffect } from "react";
+
+import { PapelMapper } from "@/infrastructure";
+
+import PapelFormAdapter from "../adapters/PapelFormAdapter";
+import papelFormSchema from "../schemas/papelFormSchema";
+
+import { usePapelService } from "./";
+
+const usePapelForm = (id?: string | undefined) => {
+  const { papel, createPapelMutation, updatePapelMutation } =
+    usePapelService({ id, papel: { enabled: !!id } });
+
+  const { form: initialValues, selectOptions } = PapelFormAdapter({
+    papel: papel.data?.items[0],
+  });
+
+  const form = useForm({
+    initialValues,
+    validate: zod4Resolver(papelFormSchema),
+    validateInputOnBlur: true,
+  });
+
+  useEffect(() => {
+    if (id && papel.data?.items[0]) {
+      form.setValues(initialValues);
+    }
+    return () => { form.reset(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [papel.data, id]);
+
+  const submit = useCallback(
+    async (formData: typeof initialValues) => {
+      const parsed = papelFormSchema.parse(formData);
+      const dto = PapelMapper.toPapelCreationDto(parsed);
+      if (id) {
+        await updatePapelMutation.mutateAsync({ id, payload: dto });
+        return;
+      }
+      await createPapelMutation.mutateAsync(dto);
+    },
+    [id, createPapelMutation, updatePapelMutation]
+  );
+
+
+
+  return { ...form, selectOptions, submit };
+};
+
+export default usePapelForm;
