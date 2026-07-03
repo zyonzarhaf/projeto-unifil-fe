@@ -2,6 +2,7 @@ import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
 import { PapelMapper } from "@/infrastructure";
+import { useAuth } from "@/ui/context";
 
 import PapelFormAdapter from "../adapters/PapelFormAdapter";
 import papelFormSchema from "../schemas/papelFormSchema";
@@ -9,6 +10,9 @@ import papelFormSchema from "../schemas/papelFormSchema";
 import { usePapelService } from "./";
 
 const usePapelForm = (id?: string | undefined) => {
+  const auth = useAuth();
+  const currentUser = auth.data?.items[0];
+
   const { papel, createPapelMutation, updatePapelMutation } =
     usePapelService({ id, papel: { enabled: !!id } });
 
@@ -33,17 +37,18 @@ const usePapelForm = (id?: string | undefined) => {
   const submit = useCallback(
     async (formData: typeof initialValues) => {
       const parsed = papelFormSchema.parse(formData);
-      const dto = PapelMapper.toPapelCreationDto(parsed);
+      const dto = PapelMapper.toPapelCreationDto({
+        ...parsed,
+        projetoId: currentUser!.projetoId!,
+      });
       if (id) {
         await updatePapelMutation.mutateAsync({ id, dto });
         return;
       }
       await createPapelMutation.mutateAsync(dto);
     },
-    [id, createPapelMutation, updatePapelMutation]
+    [id, currentUser, createPapelMutation, updatePapelMutation]
   );
-
-
 
   return {
     ...form,

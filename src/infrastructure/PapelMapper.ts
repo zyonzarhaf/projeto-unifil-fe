@@ -13,6 +13,7 @@ const PapelMapper = {
     dtos.map(PapelMapper.toPapel),
 
   toPapelCreationDto: (form: PapelCreationForm): PapelCreationDto => ({
+    projeto_id: form.projetoId,
     descricao: form.descricao,
   }),
 };
