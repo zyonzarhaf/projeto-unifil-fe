@@ -1,61 +1,102 @@
 import {
+  ActionIcon,
   AppShell,
-  Burger,
+  Box,
   Group,
   ScrollArea,
-  useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Outlet } from "react-router";
 
-import { NavLinks } from "@/ui/components";
+import DesktopAccountMenu from "@/ui/components/DesktopAccountMenu";
 import Logo from "@/ui/components/Logo";
+import MobileAccountMenu from "@/ui/components/MobileAccountMenu";
+import { filterLinks } from "@/ui/components/nav/helpers";
+import { groups, links } from "@/ui/components/nav/links";
+import NavLinks from "@/ui/components/nav/NavLinks";
+import type { FlatLinkDef } from "@/ui/components/nav/types";
 import ThemeToggle from "@/ui/components/ThemeToggle";
-import UserProfile from "@/ui/components/UserProfile";
+import { useAuth } from "@/ui/context";
+import usePermissions from "@/ui/hooks/usePermissions";
 
 const MainLayout = () => {
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const [opened, { toggle }] = useDisclosure();
+  const [mobileOpened, { toggle: toggleMobile }] = useDisclosure();
+  const [desktopOpened, { toggle: toggleDesktop }] = useDisclosure(true);
+  const { can } = usePermissions();
+  const auth = useAuth();
+  const me = auth.data?.items[0];
+
+  const isVisible = (link: FlatLinkDef) => {
+    if (link.requiresOrganizacao && !me?.organizacaoId) return false;
+    if (link.requiresProjeto && !me?.projetoId) return false;
+    if (link.requiredPermissions.length > 0) return can(link.requiredPermissions);
+    return true;
+  };
+
+  const visible = filterLinks(links, isVisible);
+  const showNavbar = visible.length > 0;
 
   return (
     <AppShell
       layout="default"
       padding="md"
       header={{ height: 60 }}
-      navbar={{
-        width: { sm: 356 },
-        breakpoint: "sm",
-        collapsed: { mobile: !opened, desktop: !opened },
-      }}
+      {...(showNavbar && {
+        navbar: {
+          width: { sm: 284 },
+          breakpoint: "sm",
+          collapsed: { mobile: !mobileOpened, desktop: !desktopOpened },
+        },
+      })}
     >
-      <AppShell.Header
-        style={{
-          background: "#1a1a1a",
-          borderBottom: "var(--brutal-border)",
-        }}
-      >
-        <Group justify="space-between" h="100%" px="md" gap="xs" c="white">
-          <Group h="100%">
-            <Burger size="md" color="white" opened={opened} onClick={toggle} />
+      <AppShell.Header>
+        <Group h="100%" px="lg" wrap="nowrap" justify="space-between">
+          <Group wrap="nowrap" gap="sm">
+            {showNavbar && (
+              <ActionIcon
+                variant="subtle"
+                onClick={() => {
+                  toggleMobile();
+                  toggleDesktop();
+                }}
+                aria-label="Recolher menu"
+              >
+                {(mobileOpened || desktopOpened)
+                  ? <IconChevronLeft size={20} />
+                  : <IconChevronRight size={20} />}
+              </ActionIcon>
+            )}
             <Logo />
           </Group>
-          <Group gap="xs">
-            <ThemeToggle
-              colorScheme={colorScheme}
-              onToggle={() => setColorScheme(colorScheme === "light" ? "dark" : "light")}
-            />
-            <UserProfile />
+          <Group wrap="nowrap" gap="sm">
+            <Box visibleFrom="sm">
+              <Group wrap="nowrap" gap="sm">
+                <ThemeToggle />
+                <DesktopAccountMenu />
+              </Group>
+            </Box>
+            <Box hiddenFrom="sm">
+              <MobileAccountMenu />
+            </Box>
           </Group>
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="md">
-        <AppShell.Section pr="sm" grow component={ScrollArea}>
-          <NavLinks />
-        </AppShell.Section>
-      </AppShell.Navbar>
+      {showNavbar && (
+        <AppShell.Navbar p="md">
+          <AppShell.Section
+            grow
+            component={ScrollArea}
+            scrollbarSize={6}
+            offsetScrollbars
+          >
+            <NavLinks links={visible} groups={groups} />
+          </AppShell.Section>
+        </AppShell.Navbar>
+      )}
 
-      <AppShell.Main bg={colorScheme === "light" ? "white" : "dark.9"}>
+      <AppShell.Main bg="var(--mantine-color-body)">
         <Outlet />
       </AppShell.Main>
     </AppShell>

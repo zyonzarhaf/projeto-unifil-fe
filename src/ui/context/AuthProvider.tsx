@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { ReactNode } from "react";
 
-import { useAuthenticationService } from "@/features/usuarios/ui/hooks";
+import { useAuthenticationService } from "@/features/auth/ui/hooks";
 
 import { AuthContext } from "./AuthContext";
 

@@ -3,6 +3,60 @@ import { createContext } from "react";
 import { CreateLaravelApiResponseTransformer } from "@/infrastructure";
 
 export const createFactories = () => ({
+  authenticationService: async () => {
+    const [
+      { default: AuthenticationServiceFactory },
+      { AxiosAuthenticator, MeMapper },
+    ] = await Promise.all([
+      import("@/features/auth/application-services/AuthenticationServiceFactory"),
+      import("@/features/auth/infrastructure"),
+    ]);
+    return AuthenticationServiceFactory({
+      authenticator: AxiosAuthenticator(
+        CreateLaravelApiResponseTransformer({
+          toDomain: MeMapper.toMe,
+          toDomainCollection: MeMapper.toMeCollection,
+        })
+      ),
+    });
+  },
+
+  organizacaoCtxService: async () => {
+    const [
+      { default: OrganizacaoCtxServiceFactory },
+      { AxiosOrganizacaoCtxRepository, OrganizacaoCtxMapper },
+    ] = await Promise.all([
+      import("@/features/ctx/application-services/OrganizacaoCtxServiceFactory"),
+      import("@/features/ctx/infrastructure"),
+    ]);
+    return OrganizacaoCtxServiceFactory({
+      organizacaoCtxRepository: AxiosOrganizacaoCtxRepository(
+        CreateLaravelApiResponseTransformer({
+          toDomain: OrganizacaoCtxMapper.toOrganizacaoCtx,
+          toDomainCollection: OrganizacaoCtxMapper.toOrganizacaoCtxCollection,
+        })
+      ),
+    });
+  },
+
+  projetoCtxService: async () => {
+    const [
+      { default: ProjetoCtxServiceFactory },
+      { AxiosProjetoCtxRepository, ProjetoCtxMapper },
+    ] = await Promise.all([
+      import("@/features/ctx/application-services/ProjetoCtxServiceFactory"),
+      import("@/features/ctx/infrastructure"),
+    ]);
+    return ProjetoCtxServiceFactory({
+      projetoCtxRepository: AxiosProjetoCtxRepository(
+        CreateLaravelApiResponseTransformer({
+          toDomain: ProjetoCtxMapper.toProjetoCtx,
+          toDomainCollection: ProjetoCtxMapper.toProjetoCtxCollection,
+        })
+      ),
+    });
+  },
+
   statusService: async () => {
     const [
       { default: StatusServiceFactory },
@@ -63,26 +117,6 @@ export const createFactories = () => ({
     });
   },
 
-  projetoService: async () => {
-    const [
-      { default: ProjetoServiceFactory },
-      { default: AxiosProjetoRepository },
-      { default: ProjetoMapper },
-    ] = await Promise.all([
-      import("@/application-services/ProjetoServiceFactory"),
-      import("@/infrastructure/AxiosProjetoRepository"),
-      import("@/infrastructure/ProjetoMapper"),
-    ]);
-    return ProjetoServiceFactory({
-      projetoRepository: AxiosProjetoRepository(
-        CreateLaravelApiResponseTransformer({
-          toDomain: ProjetoMapper.toProjeto,
-          toDomainCollection: ProjetoMapper.toProjetoCollection,
-        })
-      ),
-    });
-  },
-
   etapaService: async () => {
     const [
       { default: EtapaServiceFactory },
@@ -98,6 +132,26 @@ export const createFactories = () => ({
         CreateLaravelApiResponseTransformer({
           toDomain: EtapaMapper.toEtapa,
           toDomainCollection: EtapaMapper.toEtapaCollection,
+        })
+      ),
+    });
+  },
+
+  projetoService: async () => {
+    const [
+      { default: ProjetoServiceFactory },
+      { default: AxiosProjetoRepository },
+      { default: ProjetoMapper },
+    ] = await Promise.all([
+      import("@/application-services/ProjetoServiceFactory"),
+      import("@/infrastructure/AxiosProjetoRepository"),
+      import("@/infrastructure/ProjetoMapper"),
+    ]);
+    return ProjetoServiceFactory({
+      projetoRepository: AxiosProjetoRepository(
+        CreateLaravelApiResponseTransformer({
+          toDomain: ProjetoMapper.toProjeto,
+          toDomainCollection: ProjetoMapper.toProjetoCollection,
         })
       ),
     });
@@ -143,38 +197,16 @@ export const createFactories = () => ({
     });
   },
 
-  authenticationService: async () => {
+  usuarioService: async () => {
     const [
-      { default: AuthenticationServiceFactory },
-      { default: AxiosAuthenticator },
-      { default: MeMapper },
+      { default: UsuarioServiceFactory },
+      { AxiosUsuarioRepository, UsuarioMapper },
     ] = await Promise.all([
-      import("@/features/usuarios/application-services/AuthenticationServiceFactory"),
-      import("@/features/usuarios/infrastructure/AxiosAuthenticator"),
-      import("@/features/usuarios/infrastructure/MeMapper"),
+      import("@/features/usuarios/application-services/UsuarioServiceFactory"),
+      import("@/features/usuarios/infrastructure"),
     ]);
-    return AuthenticationServiceFactory({
-      authenticator: AxiosAuthenticator(
-        CreateLaravelApiResponseTransformer({
-          toDomain: MeMapper.toMe,
-          toDomainCollection: MeMapper.toMeCollection,
-        })
-      ),
-    });
-  },
-
-  tenantUsuarioService: async () => {
-    const [
-      { default: TenantUsuarioServiceFactory },
-      { default: AxiosTenantUsuarioRepository },
-      { default: UsuarioMapper },
-    ] = await Promise.all([
-      import("@/application-services/TenantUsuarioServiceFactory"),
-      import("@/infrastructure/AxiosTenantUsuarioRepository"),
-      import("@/infrastructure/UsuarioMapper"),
-    ]);
-    return TenantUsuarioServiceFactory({
-      tenantUsuarioRepository: AxiosTenantUsuarioRepository(
+    return UsuarioServiceFactory({
+      usuarioRepository: AxiosUsuarioRepository(
         CreateLaravelApiResponseTransformer({
           toDomain: UsuarioMapper.toUsuario,
           toDomainCollection: UsuarioMapper.toUsuarioCollection,
@@ -183,43 +215,16 @@ export const createFactories = () => ({
     });
   },
 
-  projetoUsuarioService: async () => {
+  canvasService: async () => {
     const [
-      { default: ProjetoUsuarioServiceFactory },
-      { default: AxiosProjetoUsuarioRepository },
-      { default: UsuarioMapper },
+      { default: CanvasServiceFactory },
+      { AxiosCanvasRepository },
     ] = await Promise.all([
-      import("@/application-services/ProjetoUsuarioServiceFactory"),
-      import("@/infrastructure/AxiosProjetoUsuarioRepository"),
-      import("@/infrastructure/UsuarioMapper"),
+      import("@/features/metodologias/application-services/CanvasServiceFactory"),
+      import("@/features/metodologias/infrastructure"),
     ]);
-    return ProjetoUsuarioServiceFactory({
-      projetoUsuarioRepository: AxiosProjetoUsuarioRepository(
-        CreateLaravelApiResponseTransformer({
-          toDomain: UsuarioMapper.toUsuario,
-          toDomainCollection: UsuarioMapper.toUsuarioCollection,
-        })
-      ),
-    });
-  },
-
-  tenantService: async () => {
-    const [
-      { default: TenantServiceFactory },
-      { default: AxiosTenantRepository },
-      { default: TenantMapper },
-    ] = await Promise.all([
-      import("@/features/tenants/application-services/TenantServiceFactory"),
-      import("@/features/tenants/infrastructure/AxiosTenantRepository"),
-      import("@/features/tenants/infrastructure/TenantMapper"),
-    ]);
-    return TenantServiceFactory({
-      tenantRepository: AxiosTenantRepository(
-        CreateLaravelApiResponseTransformer({
-          toDomain: TenantMapper.toTenant,
-          toDomainCollection: TenantMapper.toTenantCollection,
-        })
-      ),
+    return CanvasServiceFactory({
+      canvasRepository: AxiosCanvasRepository(),
     });
   },
 });

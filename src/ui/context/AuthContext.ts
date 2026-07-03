@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { Me } from "@/features/usuarios/domain-model";
+import type { Me } from "@/features/auth/domain-model";
 import type { CanonicalResponse } from "@/types";
 
 type AuthContextValue = {
