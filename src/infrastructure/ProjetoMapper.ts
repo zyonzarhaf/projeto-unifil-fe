@@ -1,11 +1,8 @@
 import type { Projeto } from "@/domain-model";
 
-import MetodologiaMapper from "./MetodologiaMapper";
 import type { ProjetoCreationDto } from "./ProjetoCreationDto";
 import type { ProjetoCreationForm } from "./ProjetoCreationForm";
 import type { ProjetoResponseDto } from "./ProjetoResponseDto";
-import StatusMapper from "./StatusMapper";
-import TarefaMapper from "./TarefaMapper";
 
 const ProjetoMapper = {
   toProjeto: (dto: ProjetoResponseDto): Projeto => ({
@@ -17,14 +14,11 @@ const ProjetoMapper = {
     dataInicio: dto.data_inicio,
     dataFim: dto.data_fim,
     dataVencimento: dto.data_vencimento,
-    tarefasCount: dto.tarefas_count ?? null,
-    metodologia: dto.metodologia ? MetodologiaMapper.toMetodologia(dto.metodologia) : null,
-    status: dto.status ? StatusMapper.toStatus(dto.status) : null,
-    tarefas: dto.tarefas ? TarefaMapper.toTarefaCollection(dto.tarefas) : null,
-    usuarios: dto.usuarios
-      ? dto.usuarios.map(u => ({ id: u.id, nome: u.nome, sobrenome: u.sobrenome, email: u.email }))
-      : null,
+    tarefasCount: dto.tarefas_count,
+    metodologiaDescricao: dto.metodologia_descricao,
+    statusDescricao: dto.status_descricao,
   }),
+
   toProjetoCollection: (dtos: ProjetoResponseDto[]): Projeto[] =>
     dtos.map(ProjetoMapper.toProjeto),
 

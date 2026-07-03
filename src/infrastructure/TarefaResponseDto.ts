@@ -1,23 +1,16 @@
-import type { ComentarioResponseDto } from "./ComentarioResponseDto";
-import type { EtapaResponseDto } from "./EtapaResponseDto";
-import type { ProjetoResponseDto } from "./ProjetoResponseDto";
-import type { StatusResponseDto } from "./StatusResponseDto";
-import type { UsuarioResponseDto } from "./UsuarioResponseDto";
-
 export type TarefaResponseDto = {
   id: number;
   projeto_id: number;
   status_id: number;
-  user_id: number;
+  usuario_id: number | null;
+  etapa_id: number | null;
   titulo: string;
   descricao: string | null;
   data_inicio: string | null;
   data_fim: string | null;
-  data_vencimento: string | null;
-  etapa_id: number | null;
-  projeto?: ProjetoResponseDto;
-  status?: StatusResponseDto;
-  etapa?: EtapaResponseDto;
-  user?: UsuarioResponseDto;
-  comentarios?: ComentarioResponseDto[];
+  prioridade: string | null;
+  projeto_titulo: string | null;
+  status_descricao: string | null;
+  etapa_descricao: string | null;
+  usuario_nome: string | null;
 };

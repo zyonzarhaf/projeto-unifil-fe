@@ -1,7 +1,3 @@
-import type { MetodologiaResponseDto } from "./MetodologiaResponseDto";
-import type { StatusResponseDto } from "./StatusResponseDto";
-import type { TarefaResponseDto } from "./TarefaResponseDto";
-
 export type ProjetoResponseDto = {
   id: number;
   metodologia_id: number;
@@ -11,9 +7,7 @@ export type ProjetoResponseDto = {
   data_inicio: string | null;
   data_fim: string | null;
   data_vencimento: string | null;
-  tarefas_count?: number;
-  metodologia?: MetodologiaResponseDto;
-  status?: StatusResponseDto;
-  tarefas?: TarefaResponseDto[];
-  usuarios?: { id: number; nome: string | null; sobrenome: string | null; usuario: string | null; email: string | null }[];
+  tarefas_count: number | null;
+  metodologia_descricao: string | null;
+  status_descricao: string | null;
 };

@@ -1,14 +1,13 @@
-import type { User } from "./User";
-
 export type Comentario = {
   id: number;
   tarefaId: number;
-  userId: number;
+  usuarioId: number;
   parentId: number | null;
   conteudo: string;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  user: User | null;
-  replies: Comentario[] | null;
+  tarefaTitulo: string | null;
+  usuarioNome: string | null;
+  usuarioEmail: string | null;
 };

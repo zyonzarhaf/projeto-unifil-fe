@@ -6,19 +6,17 @@ const ComentarioMapper = {
   toComentario: (dto: ComentarioResponseDto): Comentario => ({
     id: dto.id,
     tarefaId: dto.tarefa_id,
-    userId: dto.user_id,
+    usuarioId: dto.usuario_id,
     parentId: dto.parent_id,
     conteudo: dto.conteudo,
     deletedAt: dto.deleted_at,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
-    user: dto.user
-      ? { id: dto.user.id, nome: dto.user.nome, sobrenome: dto.user.sobrenome, usuario: dto.user.usuario, email: dto.user.email }
-      : null,
-    replies: dto.replies
-      ? ComentarioMapper.toComentarioCollection(dto.replies)
-      : null,
+    tarefaTitulo: dto.tarefa_titulo,
+    usuarioNome: dto.usuario_nome,
+    usuarioEmail: dto.usuario_email,
   }),
+
   toComentarioCollection: (dtos: ComentarioResponseDto[]): Comentario[] =>
     dtos.map(ComentarioMapper.toComentario),
 };

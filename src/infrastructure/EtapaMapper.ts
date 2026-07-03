@@ -9,6 +9,7 @@ const EtapaMapper = {
     id: dto.id,
     descricao: dto.descricao,
     metodologiaId: dto.metodologia_id,
+    metodologiaDescricao: dto.metodologia_descricao,
     ordem: dto.ordem,
     duracao: dto.duracao,
   }),

@@ -4,5 +4,5 @@ export type EtapaResponseDto = {
   descricao: string;
   ordem: number | null;
   duracao: number | null;
-  metodologia?: { id: number; descricao: string };
+  metodologia_descricao: string | null;
 };

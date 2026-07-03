@@ -1,3 +1,8 @@
+/**
+ * Barrel file for domain model exports.
+ * Centralizes all domain model type definitions
+ * for easy importing.
+ */
 export type { Comentario } from "./Comentario";
 export type { Etapa } from "./Etapa";
 export type { Metodologia } from "./Metodologia";

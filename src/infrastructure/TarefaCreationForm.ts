@@ -7,5 +7,4 @@ export type TarefaCreationForm = {
   descricao?: string | null | undefined;
   dataInicio: string | null;
   dataFim: string | null;
-  dataVencimento: string | null;
 };
