@@ -35,7 +35,7 @@ const useStatusForm = (id?: string | undefined) => {
       const parsed = statusFormSchema.parse(formData);
       const dto = StatusMapper.toStatusCreationDto(parsed);
       if (id) {
-        await updateStatusMutation.mutateAsync({ id, payload: dto });
+        await updateStatusMutation.mutateAsync({ id, dto });
         return;
       }
       await createStatusMutation.mutateAsync(dto);

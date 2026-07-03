@@ -4,6 +4,7 @@ export { default as DeleteButton } from "./DeleteButton";
 export { default as DesktopAccountMenu } from "./DesktopAccountMenu";
 export { default as EditButton } from "./EditButton";
 export { default as EmptyIcon } from "./EmptyIcon";
+export { default as InfiniteSelect } from "./InfiniteSelect";
 export { default as Logo } from "./Logo";
 export { default as MobileAccountMenu } from "./MobileAccountMenu";
 export { default as NoData } from "./NoData";

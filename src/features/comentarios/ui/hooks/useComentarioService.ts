@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import { useService } from "@/ui/context";
@@ -10,12 +10,14 @@ type Options = {
   id?: string | undefined;
   comentario?: QueryConfig;
   comentarios?: QueryConfig;
+  comentariosInfinite?: QueryConfig;
 };
 
 const useComentarioService = ({
   id = undefined,
   comentario = { enabled: false },
   comentarios = { enabled: false },
+  comentariosInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const comentarioService = useService("comentarioService");
   const queryClient = useQueryClient();
@@ -31,6 +33,18 @@ const useComentarioService = ({
     queryKey: ["comentarios", comentarios.params],
     queryFn: () => comentarioService.findComentarios(comentarios.params),
     enabled: comentarios.enabled,
+  });
+
+  const comentariosInfiniteQuery = useInfiniteQuery({
+    queryKey: ["comentarios", "infinite", comentariosInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      comentarioService.findComentarios({ ...comentariosInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: comentariosInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -50,8 +64,8 @@ const useComentarioService = ({
   });
 
   const updateComentarioMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
-      comentarioService.updateComentarioById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+      comentarioService.updateComentarioById(Number(id), dto),
     onSuccess: () => handleSuccess("Comentário atualizado com sucesso!", true),
     onError: handleError,
   });
@@ -74,6 +88,13 @@ const useComentarioService = ({
       error: comentariosQuery.error,
       isError: comentariosQuery.isError,
       isPending: comentariosQuery.isPending,
+    },
+    comentariosInfinite: {
+      data: comentariosInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: comentariosInfiniteQuery.fetchNextPage,
+      hasNextPage: comentariosInfiniteQuery.hasNextPage,
+      isFetchingNextPage: comentariosInfiniteQuery.isFetchingNextPage,
+      isPending: comentariosInfiniteQuery.isPending,
     },
     createComentarioMutation,
     updateComentarioMutation,

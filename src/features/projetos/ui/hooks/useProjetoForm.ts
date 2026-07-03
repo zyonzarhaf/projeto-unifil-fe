@@ -53,7 +53,7 @@ const useProjetoForm = (id?: string | undefined) => {
       const dto = ProjetoMapper.toProjetoCreationDto(parsed);
 
       if (id) {
-        await updateProjetoMutation.mutateAsync({ id, payload: dto });
+        await updateProjetoMutation.mutateAsync({ id, dto });
         return;
       }
       await createProjetoMutation.mutateAsync(dto);

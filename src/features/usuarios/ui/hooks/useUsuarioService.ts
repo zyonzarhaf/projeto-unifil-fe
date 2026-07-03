@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useService } from "@/ui/context";
 
@@ -14,6 +14,7 @@ type Options = {
   id?: string | undefined;
   usuario?: QueryConfig;
   usuarios?: QueryConfig;
+  usuariosInfinite?: QueryConfig;
   onCreateSuccess?: () => void;
   onUpdateSuccess?: () => void;
   onDeleteSuccess?: () => void;
@@ -23,6 +24,7 @@ const useUsuarioService = ({
   id = undefined,
   usuario = { enabled: false },
   usuarios = { enabled: false, params: {} },
+  usuariosInfinite = { enabled: false, params: {} },
   onCreateSuccess,
   onUpdateSuccess,
   onDeleteSuccess,
@@ -58,6 +60,18 @@ const useUsuarioService = ({
     queryKey: ["usuarios", usuarios.params],
     queryFn: () => usuarioService.findUsuarios(usuarios.params),
     enabled: usuarios.enabled,
+  });
+
+  const usuariosInfiniteQuery = useInfiniteQuery({
+    queryKey: ["usuarios", "infinite", usuariosInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      usuarioService.findUsuarios({ ...usuariosInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: usuariosInfinite.enabled,
   });
 
   const createUsuarioMutation = useMutation({
@@ -104,6 +118,13 @@ const useUsuarioService = ({
       isError: usuariosQuery.isError,
       isPending: usuariosQuery.isPending,
       refetch: usuariosQuery.refetch,
+    },
+    usuariosInfinite: {
+      data: usuariosInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: usuariosInfiniteQuery.fetchNextPage,
+      hasNextPage: usuariosInfiniteQuery.hasNextPage,
+      isFetchingNextPage: usuariosInfiniteQuery.isFetchingNextPage,
+      isPending: usuariosInfiniteQuery.isPending,
     },
     createUsuarioMutation,
     deleteUsuarioMutation,

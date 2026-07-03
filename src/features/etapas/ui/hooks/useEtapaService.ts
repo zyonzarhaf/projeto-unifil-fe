@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import type { EtapaCreationDto } from "@/infrastructure";
@@ -11,12 +11,14 @@ type Options = {
   id?: string | undefined;
   etapa?: QueryConfig;
   etapas?: QueryConfig;
+  etapasInfinite?: QueryConfig;
 };
 
 const useEtapaService = ({
   id = undefined,
   etapa = { enabled: false },
   etapas = { enabled: false },
+  etapasInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const etapaService = useService("etapaService");
   const queryClient = useQueryClient();
@@ -32,6 +34,18 @@ const useEtapaService = ({
     queryKey: ["etapas", etapas.params],
     queryFn: () => etapaService.findEtapas(etapas.params),
     enabled: etapas.enabled,
+  });
+
+  const etapasInfiniteQuery = useInfiniteQuery({
+    queryKey: ["etapas", "infinite", etapasInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      etapaService.findEtapas({ ...etapasInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: etapasInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -51,8 +65,8 @@ const useEtapaService = ({
   });
 
   const updateEtapaMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<EtapaCreationDto> }) =>
-      etapaService.updateEtapaById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<EtapaCreationDto> }) =>
+      etapaService.updateEtapaById(Number(id), dto),
     onSuccess: () => handleSuccess("Etapa atualizada com sucesso!", true),
     onError: handleError,
   });
@@ -75,6 +89,13 @@ const useEtapaService = ({
       error: etapasQuery.error,
       isError: etapasQuery.isError,
       isPending: etapasQuery.isPending,
+    },
+    etapasInfinite: {
+      data: etapasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: etapasInfiniteQuery.fetchNextPage,
+      hasNextPage: etapasInfiniteQuery.hasNextPage,
+      isFetchingNextPage: etapasInfiniteQuery.isFetchingNextPage,
+      isPending: etapasInfiniteQuery.isPending,
     },
     createEtapaMutation,
     updateEtapaMutation,

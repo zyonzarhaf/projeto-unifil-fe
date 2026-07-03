@@ -46,7 +46,7 @@ const useEtapaForm = (id?: string) => {
       const dto = EtapaMapper.toEtapaCreationDto(parsed);
 
       if (id) {
-        await updateEtapaMutation.mutateAsync({ id, payload: dto });
+        await updateEtapaMutation.mutateAsync({ id, dto });
         return;
       }
       await createEtapaMutation.mutateAsync(dto);

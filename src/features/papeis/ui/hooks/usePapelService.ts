@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import type { PapelCreationDto } from "@/infrastructure";
@@ -11,12 +11,14 @@ type Options = {
   id?: string | undefined;
   papel?: QueryConfig;
   papeis?: QueryConfig;
+  papeisInfinite?: QueryConfig;
 };
 
 const usePapelService = ({
   id = undefined,
   papel = { enabled: false },
   papeis = { enabled: false },
+  papeisInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const papelService = useService("papelService");
   const queryClient = useQueryClient();
@@ -32,6 +34,18 @@ const usePapelService = ({
     queryKey: ["papeis", papeis.params],
     queryFn: () => papelService.findPapeis(papeis.params),
     enabled: papeis.enabled,
+  });
+
+  const papeisInfiniteQuery = useInfiniteQuery({
+    queryKey: ["papeis", "infinite", papeisInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      papelService.findPapeis({ ...papeisInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: papeisInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -51,8 +65,8 @@ const usePapelService = ({
   });
 
   const updatePapelMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<PapelCreationDto> }) =>
-      papelService.updatePapelById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<PapelCreationDto> }) =>
+      papelService.updatePapelById(Number(id), dto),
     onSuccess: () => handleSuccess("Papel atualizado com sucesso!", true),
     onError: handleError,
   });
@@ -75,6 +89,13 @@ const usePapelService = ({
       error: papeisQuery.error,
       isError: papeisQuery.isError,
       isPending: papeisQuery.isPending,
+    },
+    papeisInfinite: {
+      data: papeisInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: papeisInfiniteQuery.fetchNextPage,
+      hasNextPage: papeisInfiniteQuery.hasNextPage,
+      isFetchingNextPage: papeisInfiniteQuery.isFetchingNextPage,
+      isPending: papeisInfiniteQuery.isPending,
     },
     createPapelMutation,
     updatePapelMutation,

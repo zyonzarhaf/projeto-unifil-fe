@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import type { StatusCreationDto } from "@/infrastructure";
@@ -11,12 +11,14 @@ type Options = {
   id?: string | undefined;
   status?: QueryConfig;
   statusList?: QueryConfig;
+  statusListInfinite?: QueryConfig;
 };
 
 const useStatusService = ({
   id = undefined,
   status = { enabled: false },
   statusList = { enabled: false },
+  statusListInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const statusService = useService("statusService");
   const queryClient = useQueryClient();
@@ -32,6 +34,18 @@ const useStatusService = ({
     queryKey: ["status", statusList.params],
     queryFn: () => statusService.findStatus(statusList.params),
     enabled: statusList.enabled,
+  });
+
+  const statusListInfiniteQuery = useInfiniteQuery({
+    queryKey: ["status", "infinite", statusListInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      statusService.findStatus({ ...statusListInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: statusListInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -51,8 +65,8 @@ const useStatusService = ({
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<StatusCreationDto> }) =>
-      statusService.updateStatusById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<StatusCreationDto> }) =>
+      statusService.updateStatusById(Number(id), dto),
     onSuccess: () => handleSuccess("Status atualizado com sucesso!", true),
     onError: handleError,
   });
@@ -75,6 +89,13 @@ const useStatusService = ({
       error: statusListQuery.error,
       isError: statusListQuery.isError,
       isPending: statusListQuery.isPending,
+    },
+    statusListInfinite: {
+      data: statusListInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: statusListInfiniteQuery.fetchNextPage,
+      hasNextPage: statusListInfiniteQuery.hasNextPage,
+      isFetchingNextPage: statusListInfiniteQuery.isFetchingNextPage,
+      isPending: statusListInfiniteQuery.isPending,
     },
     createStatusMutation,
     updateStatusMutation,

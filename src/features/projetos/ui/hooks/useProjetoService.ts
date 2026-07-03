@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import { useService } from "@/ui/context";
@@ -10,12 +10,14 @@ type Options = {
   id?: string | undefined;
   projeto?: QueryConfig;
   projetos?: QueryConfig;
+  projetosInfinite?: QueryConfig;
 };
 
 const useProjetoService = ({
   id = undefined,
   projeto = { enabled: false },
   projetos = { enabled: false },
+  projetosInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const projetoService = useService("projetoService");
   const queryClient = useQueryClient();
@@ -31,6 +33,18 @@ const useProjetoService = ({
     queryKey: ["projetos", projetos.params],
     queryFn: () => projetoService.findProjetos(projetos.params),
     enabled: projetos.enabled,
+  });
+
+  const projetosInfiniteQuery = useInfiniteQuery({
+    queryKey: ["projetos", "infinite", projetosInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      projetoService.findProjetos({ ...projetosInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: projetosInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -50,8 +64,8 @@ const useProjetoService = ({
   });
 
   const updateProjetoMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
-      projetoService.updateProjetoById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+      projetoService.updateProjetoById(Number(id), dto),
     onSuccess: () => handleSuccess("Projeto atualizado com sucesso!", true),
     onError: handleError,
   });
@@ -74,6 +88,13 @@ const useProjetoService = ({
       error: projetosQuery.error,
       isError: projetosQuery.isError,
       isPending: projetosQuery.isPending,
+    },
+    projetosInfinite: {
+      data: projetosInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: projetosInfiniteQuery.fetchNextPage,
+      hasNextPage: projetosInfiniteQuery.hasNextPage,
+      isFetchingNextPage: projetosInfiniteQuery.isFetchingNextPage,
+      isPending: projetosInfiniteQuery.isPending,
     },
     createProjetoMutation,
     updateProjetoMutation,

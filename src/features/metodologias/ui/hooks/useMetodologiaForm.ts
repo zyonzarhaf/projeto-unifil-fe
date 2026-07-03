@@ -35,7 +35,7 @@ const useMetodologiaForm = (id?: string | undefined) => {
       const parsed = metodologiaFormSchema.parse(formData);
       const dto = MetodologiaMapper.toMetodologiaCreationDto(parsed);
       if (id) {
-        await updateMetodologiaMutation.mutateAsync({ id, payload: dto });
+        await updateMetodologiaMutation.mutateAsync({ id, dto });
         return;
       }
       await createMetodologiaMutation.mutateAsync(dto);

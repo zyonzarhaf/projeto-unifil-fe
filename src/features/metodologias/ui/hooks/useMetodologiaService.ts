@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import type { MetodologiaCreationDto } from "@/infrastructure";
@@ -11,12 +11,14 @@ type Options = {
   id?: string | undefined;
   metodologia?: QueryConfig;
   metodologias?: QueryConfig;
+  metodologiasInfinite?: QueryConfig;
 };
 
 const useMetodologiaService = ({
   id = undefined,
   metodologia = { enabled: false },
   metodologias = { enabled: false },
+  metodologiasInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
   const metodologiaService = useService("metodologiaService");
   const queryClient = useQueryClient();
@@ -32,6 +34,18 @@ const useMetodologiaService = ({
     queryKey: ["metodologias", metodologias.params],
     queryFn: () => metodologiaService.findMetodologias(metodologias.params),
     enabled: metodologias.enabled,
+  });
+
+  const metodologiasInfiniteQuery = useInfiniteQuery({
+    queryKey: ["metodologias", "infinite", metodologiasInfinite.params],
+    queryFn: ({ pageParam = 1 }) =>
+      metodologiaService.findMetodologias({ ...metodologiasInfinite.params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
+        ? lastPage.pagination.page + 1
+        : undefined,
+    enabled: metodologiasInfinite.enabled,
   });
 
   const handleSuccess = (message: string, redirect?: boolean) => {
@@ -51,8 +65,8 @@ const useMetodologiaService = ({
   });
 
   const updateMetodologiaMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<MetodologiaCreationDto> }) =>
-      metodologiaService.updateMetodologiaById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<MetodologiaCreationDto> }) =>
+      metodologiaService.updateMetodologiaById(Number(id), dto),
     onSuccess: () => handleSuccess("Metodologia atualizada com sucesso!", true),
     onError: handleError,
   });
@@ -75,6 +89,13 @@ const useMetodologiaService = ({
       error: metodologiasQuery.error,
       isError: metodologiasQuery.isError,
       isPending: metodologiasQuery.isPending,
+    },
+    metodologiasInfinite: {
+      data: metodologiasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
+      fetchNextPage: metodologiasInfiniteQuery.fetchNextPage,
+      hasNextPage: metodologiasInfiniteQuery.hasNextPage,
+      isFetchingNextPage: metodologiasInfiniteQuery.isFetchingNextPage,
+      isPending: metodologiasInfiniteQuery.isPending,
     },
     createMetodologiaMutation,
     updateMetodologiaMutation,

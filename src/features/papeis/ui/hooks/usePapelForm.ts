@@ -35,7 +35,7 @@ const usePapelForm = (id?: string | undefined) => {
       const parsed = papelFormSchema.parse(formData);
       const dto = PapelMapper.toPapelCreationDto(parsed);
       if (id) {
-        await updatePapelMutation.mutateAsync({ id, payload: dto });
+        await updatePapelMutation.mutateAsync({ id, dto });
         return;
       }
       await createPapelMutation.mutateAsync(dto);

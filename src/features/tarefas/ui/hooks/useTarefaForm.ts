@@ -97,8 +97,8 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   });
 
   const updateTarefaMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
-      tarefaService.updateTarefaById(Number(id), payload),
+    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+      tarefaService.updateTarefaById(Number(id), dto),
     onSuccess: () => {
       notifications.show({ title: "Tarefas", message: "Tarefa atualizada com sucesso!", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["tarefas"] });
@@ -115,7 +115,7 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
       const dto = TarefaMapper.toTarefaCreationDto(parsed);
 
       if (id) {
-        await updateTarefaMutation.mutateAsync({ id, payload: dto });
+        await updateTarefaMutation.mutateAsync({ id, dto });
         return;
       }
       await createTarefaMutation.mutateAsync(dto);
