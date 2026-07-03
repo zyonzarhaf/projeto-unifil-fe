@@ -1,5 +1,5 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useEtapaService } from "@/features/etapas/ui/hooks";
 import { useProjetoService } from "@/features/projetos/ui/hooks";
@@ -50,12 +50,18 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     },
   });
 
+  const selectedMetodologiaId = useMemo(() => {
+    if (!selectedProjetoId) return null;
+    const projeto = projetosInfinite.data.find((p) => p.id === Number(selectedProjetoId));
+    return projeto?.metodologiaId ?? null;
+  }, [selectedProjetoId, projetosInfinite.data]);
+
   const { etapasInfinite } = useEtapaService({
     etapasInfinite: {
       enabled: true,
       params: {
         ...(searchEtapas && { "filter[descricao]": searchEtapas }),
-        ...(selectedProjetoId && { "filter[projeto_id]": selectedProjetoId }),
+        ...(selectedMetodologiaId && { "filter[metodologia_id]": selectedMetodologiaId }),
       },
     },
   });
