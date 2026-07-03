@@ -9,7 +9,7 @@ const MetodologiaMapper = {
   toMetodologia: (dto: MetodologiaResponseDto): Metodologia => ({
     id: dto.id,
     descricao: dto.descricao,
-    ...(dto.etapas && { etapas: EtapaMapper.toEtapaCollection(dto.etapas) }),
+    etapas: dto.etapas ? EtapaMapper.toEtapaCollection(dto.etapas) : null,
   }),
   toMetodologiaCollection: (dtos: MetodologiaResponseDto[]): Metodologia[] =>
     dtos.map(MetodologiaMapper.toMetodologia),

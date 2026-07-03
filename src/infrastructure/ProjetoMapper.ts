@@ -17,11 +17,13 @@ const ProjetoMapper = {
     dataInicio: dto.data_inicio,
     dataFim: dto.data_fim,
     dataVencimento: dto.data_vencimento,
-    ...(dto.tarefas_count != null && { tarefasCount: dto.tarefas_count }),
-    ...(dto.metodologia && { metodologia: MetodologiaMapper.toMetodologia(dto.metodologia) }),
-    ...(dto.status && { status: StatusMapper.toStatus(dto.status) }),
-    ...(dto.tarefas && { tarefas: TarefaMapper.toTarefaCollection(dto.tarefas) }),
-    ...(dto.usuarios && { usuarios: dto.usuarios.map(u => ({ id: u.id, nome: u.nome, sobrenome: u.sobrenome, email: u.email })) }),
+    tarefasCount: dto.tarefas_count ?? null,
+    metodologia: dto.metodologia ? MetodologiaMapper.toMetodologia(dto.metodologia) : null,
+    status: dto.status ? StatusMapper.toStatus(dto.status) : null,
+    tarefas: dto.tarefas ? TarefaMapper.toTarefaCollection(dto.tarefas) : null,
+    usuarios: dto.usuarios
+      ? dto.usuarios.map(u => ({ id: u.id, nome: u.nome, sobrenome: u.sobrenome, email: u.email }))
+      : null,
   }),
   toProjetoCollection: (dtos: ProjetoResponseDto[]): Projeto[] =>
     dtos.map(ProjetoMapper.toProjeto),

@@ -37,12 +37,12 @@ type InfiniteSelectProps = {
   required?: boolean;
   searchable?: boolean;
   styles?: Record<string, unknown> | undefined;
-  value: string | null;
+  value?: string | null;
 };
 
 const findOptionByValue = (
   data: SelectOption[],
-  value: string | null
+  value: string | null | undefined
 ) => data.find((item) => item.value === value);
 
 const InfiniteSelect = ({

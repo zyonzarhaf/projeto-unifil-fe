@@ -15,6 +15,7 @@ const EtapaTableAdapter = ({ etapas, pagination }: Props) => ({
     duracao: e.duracao != null ? `${e.duracao}d` : "—",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default EtapaTableAdapter;

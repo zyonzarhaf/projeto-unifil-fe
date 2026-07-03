@@ -1,6 +1,5 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import type { PapelCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
@@ -12,17 +11,22 @@ type Options = {
   papel?: QueryConfig;
   papeis?: QueryConfig;
   papeisInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const usePapelService = ({
   id = undefined,
   papel = { enabled: false },
-  papeis = { enabled: false },
+  papeis = { enabled: false, params: {} },
   papeisInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const papelService = useService("papelService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const papelQuery = useQuery({
     queryKey: ["papel", id],
@@ -48,33 +52,37 @@ const usePapelService = ({
     enabled: papeisInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Papéis", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["papeis"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["papel"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Papéis", message: error.message, color: "red" });
   };
 
   const createPapelMutation = useMutation({
     mutationFn: (dto: PapelCreationDto) => papelService.createPapel(dto),
-    onSuccess: () => handleSuccess("Papel criado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Papel criado com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updatePapelMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<PapelCreationDto> }) =>
       papelService.updatePapelById(Number(id), dto),
-    onSuccess: () => handleSuccess("Papel atualizado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Papel atualizado com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deletePapelMutation = useMutation({
     mutationFn: (id: number) => papelService.deletePapelById(id),
-    onSuccess: () => handleSuccess("Papel removido com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Papel removido com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -89,6 +97,7 @@ const usePapelService = ({
       error: papeisQuery.error,
       isError: papeisQuery.isError,
       isPending: papeisQuery.isPending,
+      refetch: papeisQuery.refetch,
     },
     papeisInfinite: {
       data: papeisInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

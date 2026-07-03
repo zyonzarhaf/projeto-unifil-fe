@@ -1,6 +1,5 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import { useService } from "@/ui/context";
 
@@ -11,17 +10,22 @@ type Options = {
   comentario?: QueryConfig;
   comentarios?: QueryConfig;
   comentariosInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useComentarioService = ({
   id = undefined,
   comentario = { enabled: false },
-  comentarios = { enabled: false },
+  comentarios = { enabled: false, params: {} },
   comentariosInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const comentarioService = useService("comentarioService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const comentarioQuery = useQuery({
     queryKey: ["comentario", id],
@@ -47,33 +51,37 @@ const useComentarioService = ({
     enabled: comentariosInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Comentários", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["comentarios"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["comentario"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Comentários", message: error.message, color: "red" });
   };
 
   const createComentarioMutation = useMutation({
     mutationFn: (dto: unknown) => comentarioService.createComentario(dto),
-    onSuccess: () => handleSuccess("Comentário criado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Comentário criado com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateComentarioMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
       comentarioService.updateComentarioById(Number(id), dto),
-    onSuccess: () => handleSuccess("Comentário atualizado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Comentário atualizado com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteComentarioMutation = useMutation({
     mutationFn: (id: number) => comentarioService.deleteComentarioById(id),
-    onSuccess: () => handleSuccess("Comentário removido com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Comentário removido com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -88,6 +96,7 @@ const useComentarioService = ({
       error: comentariosQuery.error,
       isError: comentariosQuery.isError,
       isPending: comentariosQuery.isPending,
+      refetch: comentariosQuery.refetch,
     },
     comentariosInfinite: {
       data: comentariosInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

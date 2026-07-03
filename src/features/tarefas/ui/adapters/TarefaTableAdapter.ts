@@ -16,6 +16,7 @@ const TarefaTableAdapter = ({ tarefas, pagination }: Props) => ({
     dataVencimento: t.dataVencimento != null ? isoDateStringToLocalDateString(t.dataVencimento, "dd/MM/yyyy") : "N/a",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default TarefaTableAdapter;

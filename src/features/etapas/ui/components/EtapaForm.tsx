@@ -1,4 +1,6 @@
-import { Button, Grid, Group, NumberInput, Paper, Select, Stack, TextInput } from "@mantine/core";
+import { Button, Grid, Group, NumberInput, Paper, Stack, TextInput } from "@mantine/core";
+
+import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
 import { useEtapaForm } from "../hooks";
 
@@ -19,14 +21,13 @@ const EtapaForm = ({ id }: { id?: string | undefined }) => {
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 6 }}>
-              <Select
-                comboboxProps={{ transitionProps: { transition: "pop", duration: 200 } }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable
                 label="Metodologia"
                 placeholder="(Selecione)"
                 data={form.selectOptions.metodologias}
+                onSearchChange={form.setSearchMetodologias}
+                infiniteScroll={form.metodologiasInfiniteScroll}
                 {...form.getInputProps("metodologiaId")}
               />
             </Grid.Col>

@@ -1,6 +1,5 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import type { StatusCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
@@ -12,17 +11,22 @@ type Options = {
   status?: QueryConfig;
   statusList?: QueryConfig;
   statusListInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useStatusService = ({
   id = undefined,
   status = { enabled: false },
-  statusList = { enabled: false },
+  statusList = { enabled: false, params: {} },
   statusListInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const statusService = useService("statusService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const statusQuery = useQuery({
     queryKey: ["status", id],
@@ -48,33 +52,36 @@ const useStatusService = ({
     enabled: statusListInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Status", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["status"] });
-    if (redirect) navigate(-1);
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Status", message: error.message, color: "red" });
   };
 
   const createStatusMutation = useMutation({
     mutationFn: (dto: StatusCreationDto) => statusService.createStatus(dto),
-    onSuccess: () => handleSuccess("Status criado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Status criado com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<StatusCreationDto> }) =>
       statusService.updateStatusById(Number(id), dto),
-    onSuccess: () => handleSuccess("Status atualizado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Status atualizado com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteStatusMutation = useMutation({
     mutationFn: (id: number) => statusService.deleteStatusById(id),
-    onSuccess: () => handleSuccess("Status removido com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Status removido com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -89,6 +96,7 @@ const useStatusService = ({
       error: statusListQuery.error,
       isError: statusListQuery.isError,
       isPending: statusListQuery.isPending,
+      refetch: statusListQuery.refetch,
     },
     statusListInfinite: {
       data: statusListInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

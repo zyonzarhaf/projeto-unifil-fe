@@ -9,6 +9,8 @@ import {
   Textarea,
 } from "@mantine/core";
 
+import InfiniteSelect from "@/ui/components/InfiniteSelect";
+
 import { useTarefaForm } from "../hooks";
 
 type Props = {
@@ -33,27 +35,24 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 3 }}>
-              <Select
-                comboboxProps={{ transitionProps: { transition: "pop", duration: 200 } }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable={!defaultProjetoId}
-                disabled={!!defaultProjetoId}
                 label="Projeto"
                 placeholder="(Selecione)"
                 data={form.selectOptions.projetos}
+                onSearchChange={form.setSearchProjetos}
+                infiniteScroll={form.projetosInfiniteScroll}
                 {...form.getInputProps("projetoId")}
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 3 }}>
-              <Select
-                comboboxProps={{ transitionProps: { transition: "pop", duration: 200 } }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable
                 label="Status"
                 placeholder="(Selecione)"
                 data={form.selectOptions.status}
+                onSearchChange={form.setSearchStatus}
+                infiniteScroll={form.statusInfiniteScroll}
                 {...form.getInputProps("statusId")}
               />
             </Grid.Col>
@@ -61,14 +60,13 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
 
           <Grid>
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <Select
-                comboboxProps={{ transitionProps: { transition: "pop", duration: 200 } }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable
                 label="Responsável"
                 placeholder="(Selecione)"
                 data={form.selectOptions.usuarios}
+                onSearchChange={form.setSearchUsuarios}
+                infiniteScroll={form.usuariosInfiniteScroll}
                 {...form.getInputProps("usuarioId")}
               />
             </Grid.Col>

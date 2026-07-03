@@ -20,11 +20,15 @@ const TarefaMapper = {
     dataFim: dto.data_fim,
     dataVencimento: dto.data_vencimento,
     etapaId: dto.etapa_id,
-    ...(dto.projeto && { projeto: ProjetoMapper.toProjeto(dto.projeto) }),
-    ...(dto.status && { status: StatusMapper.toStatus(dto.status) }),
-    ...(dto.etapa && { etapa: EtapaMapper.toEtapa(dto.etapa) }),
-    ...(dto.user && { user: { id: dto.user.id, nome: dto.user.nome, sobrenome: dto.user.sobrenome, usuario: dto.user.usuario, email: dto.user.email } }),
-    ...(dto.comentarios && { comentarios: ComentarioMapper.toComentarioCollection(dto.comentarios) }),
+    projeto: dto.projeto ? ProjetoMapper.toProjeto(dto.projeto) : null,
+    status: dto.status ? StatusMapper.toStatus(dto.status) : null,
+    etapa: dto.etapa ? EtapaMapper.toEtapa(dto.etapa) : null,
+    user: dto.user
+      ? { id: dto.user.id, nome: dto.user.nome, sobrenome: dto.user.sobrenome, usuario: dto.user.usuario, email: dto.user.email }
+      : null,
+    comentarios: dto.comentarios
+      ? ComentarioMapper.toComentarioCollection(dto.comentarios)
+      : null,
   }),
   toTarefaCollection: (dtos: TarefaResponseDto[]): Tarefa[] =>
     dtos.map(TarefaMapper.toTarefa),

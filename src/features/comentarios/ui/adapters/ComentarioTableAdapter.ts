@@ -15,6 +15,7 @@ const ComentarioTableAdapter = ({ comentarios, pagination }: Props) => ({
     criadoEm: new Date(c.createdAt).toLocaleString("pt-BR"),
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default ComentarioTableAdapter;

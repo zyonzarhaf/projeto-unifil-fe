@@ -1,11 +1,11 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { notifications } from "@mantine/notifications";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useProjetoService } from "@/features/projetos/ui/hooks";
+import { useStatusService } from "@/features/status/ui/hooks";
+import { useUsuarioService } from "@/features/usuarios/ui/hooks";
 import { TarefaMapper } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import TarefaFormAdapter from "../adapters/TarefaFormAdapter";
 import tarefaFormSchema from "../schemas/tarefaFormSchema";
@@ -18,35 +18,40 @@ type UseTarefaFormOptions = {
 
 const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const { defaultProjetoId } = options;
-  const projetoService = useService("projetoService");
-  const statusService = useService("statusService");
-  const usuarioService = useService("usuarioService");
-  const tarefaService = useService("tarefaService");
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
-  const { tarefa } = useTarefaService({ id, tarefa: { enabled: !!id } });
+  const [searchProjetos, setSearchProjetos] = useState("");
+  const [searchStatus, setSearchStatus] = useState("");
+  const [searchUsuarios, setSearchUsuarios] = useState("");
 
-  const projetosQuery = useQuery({
-    queryKey: ["projetos"],
-    queryFn: () => projetoService.findProjetos(),
+  const { tarefa, createTarefaMutation, updateTarefaMutation } =
+    useTarefaService({ id, tarefa: { enabled: !!id } });
+
+  const { projetosInfinite } = useProjetoService({
+    projetosInfinite: {
+      enabled: true,
+      params: searchProjetos ? { "filter[titulo]": searchProjetos } : {},
+    },
   });
 
-  const statusQuery = useQuery({
-    queryKey: ["status"],
-    queryFn: () => statusService.findStatus(),
+  const { statusListInfinite } = useStatusService({
+    statusListInfinite: {
+      enabled: true,
+      params: searchStatus ? { "filter[descricao]": searchStatus } : {},
+    },
   });
 
-  const usuariosQuery = useQuery({
-    queryKey: ["usuarios"],
-    queryFn: () => usuarioService.findUsuarios(),
+  const { usuariosInfinite } = useUsuarioService({
+    usuariosInfinite: {
+      enabled: true,
+      params: searchUsuarios ? { "filter[nome]": searchUsuarios } : {},
+    },
   });
 
   const { form: adapterValues, selectOptions } = TarefaFormAdapter({
     tarefa: tarefa.data?.items[0],
-    projetos: projetosQuery.data?.items ?? [],
-    status: statusQuery.data?.items ?? [],
-    usuarios: usuariosQuery.data?.items ?? [],
+    projetos: projetosInfinite.data,
+    status: statusListInfinite.data,
+    usuarios: usuariosInfinite.data,
   });
 
   const initialValues = {
@@ -63,8 +68,8 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const selectedProjeto = useMemo(() => {
     const pid = form.values.projetoId;
     if (!pid) return null;
-    return projetosQuery.data?.items?.find((p) => p.id === Number(pid)) ?? null;
-  }, [form.values.projetoId, projetosQuery.data]);
+    return projetosInfinite.data.find((p) => p.id === Number(pid)) ?? null;
+  }, [form.values.projetoId, projetosInfinite.data]);
 
   const etapasOptions = useMemo(
     () =>
@@ -83,32 +88,6 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tarefa.data, id]);
 
-  const createTarefaMutation = useMutation({
-    mutationFn: (dto: unknown) => tarefaService.createTarefa(dto),
-    onSuccess: () => {
-      notifications.show({ title: "Tarefas", message: "Tarefa criada com sucesso!", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["tarefas"] });
-      queryClient.invalidateQueries({ queryKey: ["projeto"] });
-      navigate(-1);
-    },
-    onError: (error: Error) => {
-      notifications.show({ title: "Tarefas", message: error.message, color: "red" });
-    },
-  });
-
-  const updateTarefaMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
-      tarefaService.updateTarefaById(Number(id), dto),
-    onSuccess: () => {
-      notifications.show({ title: "Tarefas", message: "Tarefa atualizada com sucesso!", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["tarefas"] });
-      navigate(-1);
-    },
-    onError: (error: Error) => {
-      notifications.show({ title: "Tarefas", message: error.message, color: "red" });
-    },
-  });
-
   const submit = useCallback(
     async (formData: typeof initialValues) => {
       const parsed = tarefaFormSchema.parse(formData);
@@ -126,16 +105,13 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   return {
     ...form,
     selectOptions: { ...selectOptions, etapas: etapasOptions },
-    error:
-      createTarefaMutation.error || updateTarefaMutation.error,
-    isError:
-      createTarefaMutation.isError ||
-      updateTarefaMutation.isError,
-    isPending:
-      createTarefaMutation.isPending ||
-      updateTarefaMutation.isPending,
     submit,
-    tarefa,
+    setSearchProjetos,
+    setSearchStatus,
+    setSearchUsuarios,
+    projetosInfiniteScroll: toInfiniteScroll(projetosInfinite),
+    statusInfiniteScroll: toInfiniteScroll(statusListInfinite),
+    usuariosInfiniteScroll: toInfiniteScroll(usuariosInfinite),
   };
 };
 

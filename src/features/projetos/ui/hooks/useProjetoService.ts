@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
+import type { ProjetoCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -11,17 +11,22 @@ type Options = {
   projeto?: QueryConfig;
   projetos?: QueryConfig;
   projetosInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useProjetoService = ({
   id = undefined,
   projeto = { enabled: false },
-  projetos = { enabled: false },
+  projetos = { enabled: false, params: {} },
   projetosInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const projetoService = useService("projetoService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const projetoQuery = useQuery({
     queryKey: ["projeto", id],
@@ -47,33 +52,37 @@ const useProjetoService = ({
     enabled: projetosInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Projetos", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["projetos"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["projeto"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Projetos", message: error.message, color: "red" });
   };
 
   const createProjetoMutation = useMutation({
-    mutationFn: (dto: unknown) => projetoService.createProjeto(dto),
-    onSuccess: () => handleSuccess("Projeto criado com sucesso!", true),
-    onError: handleError,
+    mutationFn: (dto: ProjetoCreationDto) => projetoService.createProjeto(dto),
+    onSuccess: () =>
+      handleMutationSuccess("Projeto criado com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateProjetoMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<ProjetoCreationDto> }) =>
       projetoService.updateProjetoById(Number(id), dto),
-    onSuccess: () => handleSuccess("Projeto atualizado com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Projeto atualizado com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteProjetoMutation = useMutation({
     mutationFn: (id: number) => projetoService.deleteProjetoById(id),
-    onSuccess: () => handleSuccess("Projeto removido com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Projeto removido com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -88,6 +97,7 @@ const useProjetoService = ({
       error: projetosQuery.error,
       isError: projetosQuery.isError,
       isPending: projetosQuery.isPending,
+      refetch: projetosQuery.refetch,
     },
     projetosInfinite: {
       data: projetosInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

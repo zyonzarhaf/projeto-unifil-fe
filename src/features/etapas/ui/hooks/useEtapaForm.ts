@@ -1,9 +1,9 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { useMetodologiaService } from "@/features/metodologias/ui/hooks";
 import { EtapaMapper } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import EtapaFormAdapter from "../adapters/EtapaFormAdapter";
 import etapaFormSchema from "../schemas/etapaFormSchema";
@@ -11,19 +11,21 @@ import etapaFormSchema from "../schemas/etapaFormSchema";
 import { useEtapaService } from "./";
 
 const useEtapaForm = (id?: string) => {
-  const metodologiaService = useService("metodologiaService");
+  const [searchMetodologias, setSearchMetodologias] = useState("");
 
   const { etapa, createEtapaMutation, updateEtapaMutation } =
     useEtapaService({ id, etapa: { enabled: !!id } });
 
-  const metodologiasQuery = useQuery({
-    queryKey: ["metodologias"],
-    queryFn: () => metodologiaService.findMetodologias(),
+  const { metodologiasInfinite } = useMetodologiaService({
+    metodologiasInfinite: {
+      enabled: true,
+      params: searchMetodologias ? { "filter[descricao]": searchMetodologias } : {},
+    },
   });
 
   const { form: initialValues, selectOptions } = EtapaFormAdapter({
     etapa: etapa.data?.items[0],
-    metodologias: metodologiasQuery.data?.items ?? [],
+    metodologias: metodologiasInfinite.data,
   });
 
   const form = useForm({
@@ -57,15 +59,9 @@ const useEtapaForm = (id?: string) => {
   return {
     ...form,
     selectOptions,
-    error:
-      createEtapaMutation.error || updateEtapaMutation.error,
-    isError:
-      createEtapaMutation.isError ||
-      updateEtapaMutation.isError,
-    isPending:
-      createEtapaMutation.isPending ||
-      updateEtapaMutation.isPending,
     submit,
+    setSearchMetodologias,
+    metodologiasInfiniteScroll: toInfiniteScroll(metodologiasInfinite),
   };
 };
 

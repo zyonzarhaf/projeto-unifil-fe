@@ -1,12 +1,14 @@
-import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
-import type { Projeto, Status, Tarefa } from "@/domain-model";
+import type { Projeto, Status } from "@/domain-model";
+import type { Usuario } from "@/features/usuarios/domain-model";
 import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
+
+import type { Tarefa } from "@/domain-model";
 
 type Props = {
   tarefa: Tarefa | undefined;
   projetos: Projeto[];
   status: Status[];
-  usuarios: TenantUsuario[];
+  usuarios: Usuario[];
 };
 
 const TarefaFormAdapter = ({ tarefa, projetos, status, usuarios }: Props) => ({

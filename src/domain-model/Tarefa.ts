@@ -15,9 +15,9 @@ export type Tarefa = {
   dataFim: string | null;
   dataVencimento: string | null;
   etapaId: number | null;
-  projeto?: Projeto;
-  status?: Status;
-  etapa?: Etapa;
-  user?: User;
-  comentarios?: Comentario[];
+  projeto: Projeto | null;
+  status: Status | null;
+  etapa: Etapa | null;
+  user: User | null;
+  comentarios: Comentario[] | null;
 };

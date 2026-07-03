@@ -1,6 +1,5 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import type { MetodologiaCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
@@ -12,17 +11,22 @@ type Options = {
   metodologia?: QueryConfig;
   metodologias?: QueryConfig;
   metodologiasInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useMetodologiaService = ({
   id = undefined,
   metodologia = { enabled: false },
-  metodologias = { enabled: false },
+  metodologias = { enabled: false, params: {} },
   metodologiasInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const metodologiaService = useService("metodologiaService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const metodologiaQuery = useQuery({
     queryKey: ["metodologia", id],
@@ -48,33 +52,37 @@ const useMetodologiaService = ({
     enabled: metodologiasInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Metodologias", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["metodologias"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["metodologia"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Metodologias", message: error.message, color: "red" });
   };
 
   const createMetodologiaMutation = useMutation({
     mutationFn: (dto: MetodologiaCreationDto) => metodologiaService.createMetodologia(dto),
-    onSuccess: () => handleSuccess("Metodologia criada com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Metodologia criada com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateMetodologiaMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<MetodologiaCreationDto> }) =>
       metodologiaService.updateMetodologiaById(Number(id), dto),
-    onSuccess: () => handleSuccess("Metodologia atualizada com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Metodologia atualizada com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteMetodologiaMutation = useMutation({
     mutationFn: (id: number) => metodologiaService.deleteMetodologiaById(id),
-    onSuccess: () => handleSuccess("Metodologia removida com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Metodologia removida com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -89,6 +97,7 @@ const useMetodologiaService = ({
       error: metodologiasQuery.error,
       isError: metodologiasQuery.isError,
       isPending: metodologiasQuery.isPending,
+      refetch: metodologiasQuery.refetch,
     },
     metodologiasInfinite: {
       data: metodologiasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
+import type { TarefaCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -11,17 +11,22 @@ type Options = {
   tarefa?: QueryConfig;
   tarefas?: QueryConfig;
   tarefasInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useTarefaService = ({
   id = undefined,
   tarefa = { enabled: false },
-  tarefas = { enabled: false },
+  tarefas = { enabled: false, params: {} },
   tarefasInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const tarefaService = useService("tarefaService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const tarefaQuery = useQuery({
     queryKey: ["tarefa", id],
@@ -47,33 +52,37 @@ const useTarefaService = ({
     enabled: tarefasInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Tarefas", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["tarefas"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["tarefa"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Tarefas", message: error.message, color: "red" });
   };
 
   const createTarefaMutation = useMutation({
-    mutationFn: (dto: unknown) => tarefaService.createTarefa(dto),
-    onSuccess: () => handleSuccess("Tarefa criada com sucesso!", true),
-    onError: handleError,
+    mutationFn: (dto: TarefaCreationDto) => tarefaService.createTarefa(dto),
+    onSuccess: () =>
+      handleMutationSuccess("Tarefa criada com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateTarefaMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<TarefaCreationDto> }) =>
       tarefaService.updateTarefaById(Number(id), dto),
-    onSuccess: () => handleSuccess("Tarefa atualizada com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Tarefa atualizada com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteTarefaMutation = useMutation({
     mutationFn: (id: number) => tarefaService.deleteTarefaById(id),
-    onSuccess: () => handleSuccess("Tarefa removida com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Tarefa removida com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -88,6 +97,7 @@ const useTarefaService = ({
       error: tarefasQuery.error,
       isError: tarefasQuery.isError,
       isPending: tarefasQuery.isPending,
+      refetch: tarefasQuery.refetch,
     },
     tarefasInfinite: {
       data: tarefasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

@@ -48,7 +48,7 @@ const ProjetoDetalhe = () => {
         <ProjetoHeader
           titulo={projeto.titulo}
           descricao={projeto.descricao}
-          status={projeto.status}
+          status={projeto.status ?? undefined}
           metodologia={projeto.metodologia?.descricao}
           dataInicio={projeto.dataInicio}
           dataFim={projeto.dataFim}

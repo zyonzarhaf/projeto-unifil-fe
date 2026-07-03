@@ -9,6 +9,6 @@ export type Comentario = {
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  user?: User;
-  replies?: Comentario[];
+  user: User | null;
+  replies: Comentario[] | null;
 };

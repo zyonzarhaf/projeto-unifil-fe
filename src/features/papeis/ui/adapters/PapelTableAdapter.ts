@@ -12,6 +12,7 @@ const PapelTableAdapter = ({ papeis, pagination }: Props) => ({
     descricao: p.descricao ?? "N/a",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default PapelTableAdapter;

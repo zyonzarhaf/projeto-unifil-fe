@@ -16,6 +16,7 @@ const UsuarioTableAdapter = (props: UsuarioTableAdapterProps) => ({
     email: usuario.email ?? "N/a",
   })),
   pagination: props.pagination,
+  selectOptions: {},
 });
 
 export default UsuarioTableAdapter;

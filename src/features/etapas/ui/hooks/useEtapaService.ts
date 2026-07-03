@@ -1,6 +1,5 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 
 import type { EtapaCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
@@ -12,17 +11,22 @@ type Options = {
   etapa?: QueryConfig;
   etapas?: QueryConfig;
   etapasInfinite?: QueryConfig;
+  onCreateSuccess?: () => void;
+  onUpdateSuccess?: () => void;
+  onDeleteSuccess?: () => void;
 };
 
 const useEtapaService = ({
   id = undefined,
   etapa = { enabled: false },
-  etapas = { enabled: false },
+  etapas = { enabled: false, params: {} },
   etapasInfinite = { enabled: false, params: {} },
+  onCreateSuccess,
+  onUpdateSuccess,
+  onDeleteSuccess,
 }: Options = {}) => {
   const etapaService = useService("etapaService");
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const etapaQuery = useQuery({
     queryKey: ["etapa", id],
@@ -48,33 +52,37 @@ const useEtapaService = ({
     enabled: etapasInfinite.enabled,
   });
 
-  const handleSuccess = (message: string, redirect?: boolean) => {
+  const handleMutationSuccess = (message: string, callback?: () => void) => {
     notifications.show({ title: "Etapas", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: ["etapas"] });
-    if (redirect) navigate(-1);
+    queryClient.invalidateQueries({ queryKey: ["etapa"] });
+    callback?.();
   };
 
-  const handleError = (error: Error) => {
+  const handleMutationError = (error: Error) => {
     notifications.show({ title: "Etapas", message: error.message, color: "red" });
   };
 
   const createEtapaMutation = useMutation({
     mutationFn: (dto: EtapaCreationDto) => etapaService.createEtapa(dto),
-    onSuccess: () => handleSuccess("Etapa criada com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Etapa criada com sucesso!", onCreateSuccess),
+    onError: handleMutationError,
   });
 
   const updateEtapaMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<EtapaCreationDto> }) =>
       etapaService.updateEtapaById(Number(id), dto),
-    onSuccess: () => handleSuccess("Etapa atualizada com sucesso!", true),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Etapa atualizada com sucesso!", onUpdateSuccess),
+    onError: handleMutationError,
   });
 
   const deleteEtapaMutation = useMutation({
     mutationFn: (id: number) => etapaService.deleteEtapaById(id),
-    onSuccess: () => handleSuccess("Etapa removida com sucesso!"),
-    onError: handleError,
+    onSuccess: () =>
+      handleMutationSuccess("Etapa removida com sucesso!", onDeleteSuccess),
+    onError: handleMutationError,
   });
 
   return {
@@ -89,6 +97,7 @@ const useEtapaService = ({
       error: etapasQuery.error,
       isError: etapasQuery.isError,
       isPending: etapasQuery.isPending,
+      refetch: etapasQuery.refetch,
     },
     etapasInfinite: {
       data: etapasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],

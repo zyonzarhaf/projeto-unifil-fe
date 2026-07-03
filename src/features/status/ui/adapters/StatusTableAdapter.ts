@@ -12,6 +12,7 @@ const StatusTableAdapter = ({ statusList, pagination }: Props) => ({
     descricao: s.descricao ?? "N/a",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default StatusTableAdapter;

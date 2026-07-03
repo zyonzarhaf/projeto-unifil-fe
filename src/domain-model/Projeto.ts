@@ -11,9 +11,9 @@ export type Projeto = {
   dataInicio: string | null;
   dataFim: string | null;
   dataVencimento: string | null;
-  tarefasCount?: number;
-  metodologia?: Metodologia;
-  status?: Status;
-  tarefas?: Tarefa[];
-  usuarios?: { id: number; nome: string | null; sobrenome: string | null; email: string | null }[];
+  tarefasCount: number | null;
+  metodologia: Metodologia | null;
+  status: Status | null;
+  tarefas: Tarefa[] | null;
+  usuarios: { id: number; nome: string | null; sobrenome: string | null; email: string | null }[] | null;
 };

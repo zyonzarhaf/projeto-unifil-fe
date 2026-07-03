@@ -3,11 +3,12 @@ import {
   Grid,
   Group,
   Paper,
-  Select,
   Stack,
   TextInput,
   Textarea,
 } from "@mantine/core";
+
+import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
 import { useProjetoForm } from "../hooks";
 
@@ -29,31 +30,25 @@ const ProjetoForm = ({ id }: { id?: string | undefined }) => {
             </Grid.Col>
 
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <Select
-                comboboxProps={{
-                  transitionProps: { transition: 'pop', duration: 200 } 
-                }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable
                 label="Metodologia"
                 placeholder="(Selecione uma metodologia)"
                 data={form.selectOptions.metodologias}
+                onSearchChange={form.setSearchMetodologias}
+                infiniteScroll={form.metodologiasInfiniteScroll}
                 {...form.getInputProps("metodologiaId")}
               />
             </Grid.Col>
 
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <Select
-                comboboxProps={{
-                  transitionProps: { transition: 'pop', duration: 200 } 
-                }}
+              <InfiniteSelect
                 required
-                searchable
-                clearable
                 label="Status"
                 placeholder="(Selecione um status)"
                 data={form.selectOptions.status}
+                onSearchChange={form.setSearchStatus}
+                infiniteScroll={form.statusInfiniteScroll}
                 {...form.getInputProps("statusId")}
               />
             </Grid.Col>

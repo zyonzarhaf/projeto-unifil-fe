@@ -1,9 +1,10 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { useMetodologiaService } from "@/features/metodologias/ui/hooks";
+import { useStatusService } from "@/features/status/ui/hooks";
 import { ProjetoMapper } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import ProjetoFormAdapter from "../adapters/ProjetoFormAdapter";
 import projetoFormSchema from "../schemas/projetoFormSchema";
@@ -11,26 +12,30 @@ import projetoFormSchema from "../schemas/projetoFormSchema";
 import { useProjetoService } from "./";
 
 const useProjetoForm = (id?: string | undefined) => {
-  const statusService = useService("statusService");
-  const metodologiaService = useService("metodologiaService");
+  const [searchMetodologias, setSearchMetodologias] = useState("");
+  const [searchStatus, setSearchStatus] = useState("");
 
   const { projeto, createProjetoMutation, updateProjetoMutation } =
     useProjetoService({ id, projeto: { enabled: !!id } });
 
-  const metodologiasQuery = useQuery({
-    queryKey: ["metodologias"],
-    queryFn: () => metodologiaService.findMetodologias(),
+  const { metodologiasInfinite } = useMetodologiaService({
+    metodologiasInfinite: {
+      enabled: true,
+      params: searchMetodologias ? { "filter[descricao]": searchMetodologias } : {},
+    },
   });
 
-  const statusQuery = useQuery({
-    queryKey: ["status"],
-    queryFn: () => statusService.findStatus(),
+  const { statusListInfinite } = useStatusService({
+    statusListInfinite: {
+      enabled: true,
+      params: searchStatus ? { "filter[descricao]": searchStatus } : {},
+    },
   });
 
   const { form: initialValues, selectOptions } = ProjetoFormAdapter({
     projeto: projeto.data?.items[0],
-    metodologias: metodologiasQuery.data?.items ?? [],
-    status: statusQuery.data?.items ?? [],
+    metodologias: metodologiasInfinite.data,
+    status: statusListInfinite.data,
   });
 
   const form = useForm({
@@ -61,20 +66,14 @@ const useProjetoForm = (id?: string | undefined) => {
     [id, createProjetoMutation, updateProjetoMutation]
   );
 
-
-
   return {
     ...form,
     selectOptions,
-    error:
-      createProjetoMutation.error || updateProjetoMutation.error,
-    isError:
-      createProjetoMutation.isError ||
-      updateProjetoMutation.isError,
-    isPending:
-      createProjetoMutation.isPending ||
-      updateProjetoMutation.isPending,
     submit,
+    setSearchMetodologias,
+    setSearchStatus,
+    metodologiasInfiniteScroll: toInfiniteScroll(metodologiasInfinite),
+    statusInfiniteScroll: toInfiniteScroll(statusListInfinite),
   };
 };
 

@@ -12,6 +12,7 @@ const MetodologiaTableAdapter = ({ metodologias, pagination }: Props) => ({
     descricao: m.descricao ?? "N/a",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default MetodologiaTableAdapter;

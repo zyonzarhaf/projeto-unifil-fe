@@ -17,6 +17,7 @@ const ProjetoTableAdapter = ({ projetos, pagination }: Props) => ({
     dataVencimento: p.dataVencimento != null ? isoDateStringToLocalDateString(p.dataVencimento, "dd/MM/yyyy") : "N/a",
   })),
   pagination,
+  selectOptions: {},
 });
 
 export default ProjetoTableAdapter;

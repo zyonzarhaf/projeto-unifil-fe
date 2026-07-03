@@ -12,8 +12,12 @@ const ComentarioMapper = {
     deletedAt: dto.deleted_at,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
-    ...(dto.user && { user: { id: dto.user.id, nome: dto.user.nome, sobrenome: dto.user.sobrenome, usuario: dto.user.usuario, email: dto.user.email } }),
-    ...(dto.replies && { replies: ComentarioMapper.toComentarioCollection(dto.replies) }),
+    user: dto.user
+      ? { id: dto.user.id, nome: dto.user.nome, sobrenome: dto.user.sobrenome, usuario: dto.user.usuario, email: dto.user.email }
+      : null,
+    replies: dto.replies
+      ? ComentarioMapper.toComentarioCollection(dto.replies)
+      : null,
   }),
   toComentarioCollection: (dtos: ComentarioResponseDto[]): Comentario[] =>
     dtos.map(ComentarioMapper.toComentario),
