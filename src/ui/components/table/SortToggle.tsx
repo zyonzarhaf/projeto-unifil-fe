@@ -11,7 +11,7 @@ type SortToggleProps = {
 };
 
 const SortToggle = ({ sorted, onToggle }: SortToggleProps) => (
-  <UnstyledButton onClick={onToggle}>
+  <UnstyledButton onClick={onToggle} display="flex">
     {sorted === "asc" 
       ? <IconSortAscending size={16} />
       : sorted === "desc" 

@@ -17,16 +17,16 @@
 
 .filterCellHidden {
   padding: 0 !important;
-  border-top: none !important;
-  border-bottom: none !important;
 }
 
 .filterInputVisible {
   height: auto;
+  border-bottom: 1px solid var(--mantine-color-dimmed);
 }
 
 .filterInputHidden {
   height: 0;
+  border-bottom: 0;
   overflow: hidden;
 }
 
