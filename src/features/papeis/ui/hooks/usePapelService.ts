@@ -2,6 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
+import type { PapelCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -44,13 +45,13 @@ const usePapelService = ({
   };
 
   const createPapelMutation = useMutation({
-    mutationFn: (dto: unknown) => papelService.createPapel(dto),
+    mutationFn: (dto: PapelCreationDto) => papelService.createPapel(dto),
     onSuccess: () => handleSuccess("Papel criado com sucesso!", true),
     onError: handleError,
   });
 
   const updatePapelMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<PapelCreationDto> }) =>
       papelService.updatePapelById(Number(id), payload),
     onSuccess: () => handleSuccess("Papel atualizado com sucesso!", true),
     onError: handleError,

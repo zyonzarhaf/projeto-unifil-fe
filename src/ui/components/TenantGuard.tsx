@@ -9,7 +9,7 @@ const TenantGuard = () => {
 
   if (auth.isPending) return <PageLoader message="Verificando tenant..." />;
 
-  if (!auth.data?.items[0]?.tenant) return <Navigate to="/tenants" replace />;
+  if (!auth.data?.items[0]?.organizacaoId) return <Navigate to="/organizacoes" replace />;
 
   return <Outlet />;
 };

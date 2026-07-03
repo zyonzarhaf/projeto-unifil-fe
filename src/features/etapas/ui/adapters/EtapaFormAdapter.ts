@@ -8,7 +8,7 @@ type Props = {
 const EtapaFormAdapter = ({ etapa, metodologias }: Props) => ({
   form: {
     descricao: etapa?.descricao ?? "",
-    metodologiaId: etapa?.metodologia?.id != null ? String(etapa.metodologia.id) : (etapa?.metodologiaId != null ? String(etapa.metodologiaId) : ""),
+    metodologiaId: etapa?.metodologiaId != null ? String(etapa.metodologiaId) : "",
     duracao: etapa?.duracao ?? "",
     ordem: etapa?.ordem ?? "",
   },

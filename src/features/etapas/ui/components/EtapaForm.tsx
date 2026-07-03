@@ -2,7 +2,7 @@ import { Button, Grid, Group, NumberInput, Paper, Select, Stack, TextInput } fro
 
 import { useEtapaForm } from "../hooks";
 
-const EtapaForm = ({ id }: { id?: string }) => {
+const EtapaForm = ({ id }: { id?: string | undefined }) => {
   const form = useEtapaForm(id);
 
   return (

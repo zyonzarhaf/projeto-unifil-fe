@@ -2,6 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
+import type { MetodologiaCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -44,13 +45,13 @@ const useMetodologiaService = ({
   };
 
   const createMetodologiaMutation = useMutation({
-    mutationFn: (dto: unknown) => metodologiaService.createMetodologia(dto),
+    mutationFn: (dto: MetodologiaCreationDto) => metodologiaService.createMetodologia(dto),
     onSuccess: () => handleSuccess("Metodologia criada com sucesso!", true),
     onError: handleError,
   });
 
   const updateMetodologiaMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<MetodologiaCreationDto> }) =>
       metodologiaService.updateMetodologiaById(Number(id), payload),
     onSuccess: () => handleSuccess("Metodologia atualizada com sucesso!", true),
     onError: handleError,

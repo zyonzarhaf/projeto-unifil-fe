@@ -2,6 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
+import type { EtapaCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -44,13 +45,13 @@ const useEtapaService = ({
   };
 
   const createEtapaMutation = useMutation({
-    mutationFn: (dto: unknown) => etapaService.createEtapa(dto),
+    mutationFn: (dto: EtapaCreationDto) => etapaService.createEtapa(dto),
     onSuccess: () => handleSuccess("Etapa criada com sucesso!", true),
     onError: handleError,
   });
 
   const updateEtapaMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<EtapaCreationDto> }) =>
       etapaService.updateEtapaById(Number(id), payload),
     onSuccess: () => handleSuccess("Etapa atualizada com sucesso!", true),
     onError: handleError,

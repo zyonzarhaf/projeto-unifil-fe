@@ -9,13 +9,13 @@ import ComentarioForm from "./ComentarioForm";
 
 type Props = {
   comentarios: Comentario[];
-  currentUserId?: number;
-  onReply?: (conteudo: string, parentId: number) => void;
-  onEdit?: (comentarioId: number, conteudo: string) => void;
-  onDelete?: (comentarioId: number) => void;
-  replyLoading?: boolean;
-  editLoading?: boolean;
-  deleteLoading?: boolean;
+  currentUserId?: number | undefined;
+  onReply?: ((conteudo: string, parentId: number) => void) | undefined;
+  onEdit?: ((comentarioId: number, conteudo: string) => void) | undefined;
+  onDelete?: ((comentarioId: number) => void) | undefined;
+  replyLoading?: boolean | undefined;
+  editLoading?: boolean | undefined;
+  deleteLoading?: boolean | undefined;
 };
 
 const LINE_COLOR = "var(--mantine-color-default-border)";
@@ -59,10 +59,10 @@ const CommentContent = ({
   deleteLoading,
 }: {
   comentario: Comentario;
-  currentUserId?: number;
-  onReply?: Props["onReply"];
-  onEdit?: Props["onEdit"];
-  onDelete?: Props["onDelete"];
+  currentUserId?: number | undefined;
+  onReply?: Props["onReply"] | undefined;
+  onEdit?: Props["onEdit"] | undefined;
+  onDelete?: Props["onDelete"] | undefined;
   replyLoading: boolean;
   editLoading: boolean;
   deleteLoading: boolean;
@@ -163,13 +163,13 @@ const SiblingGroup = ({
   depth,
 }: {
   comentarios: Comentario[];
-  currentUserId?: number;
-  onReply?: Props["onReply"];
-  onEdit?: Props["onEdit"];
-  onDelete?: Props["onDelete"];
-  replyLoading?: boolean;
-  editLoading?: boolean;
-  deleteLoading?: boolean;
+  currentUserId?: number | undefined;
+  onReply?: Props["onReply"] | undefined;
+  onEdit?: Props["onEdit"] | undefined;
+  onDelete?: Props["onDelete"] | undefined;
+  replyLoading?: boolean | undefined;
+  editLoading?: boolean | undefined;
+  deleteLoading?: boolean | undefined;
   depth: number;
 }) => (
   <>

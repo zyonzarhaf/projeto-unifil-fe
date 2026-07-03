@@ -4,7 +4,7 @@ export type TarefaCreationDto = {
   user_id: number | null;
   etapa_id: number | null;
   titulo: string;
-  descricao: string | null;
+  descricao?: string | null | undefined;
   data_inicio: string | null;
   data_fim: string | null;
   data_vencimento: string | null;

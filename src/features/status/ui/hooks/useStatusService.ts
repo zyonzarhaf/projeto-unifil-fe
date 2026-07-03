@@ -2,6 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
+import type { StatusCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -44,13 +45,13 @@ const useStatusService = ({
   };
 
   const createStatusMutation = useMutation({
-    mutationFn: (dto: unknown) => statusService.createStatus(dto),
+    mutationFn: (dto: StatusCreationDto) => statusService.createStatus(dto),
     onSuccess: () => handleSuccess("Status criado com sucesso!", true),
     onError: handleError,
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: unknown }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<StatusCreationDto> }) =>
       statusService.updateStatusById(Number(id), payload),
     onSuccess: () => handleSuccess("Status atualizado com sucesso!", true),
     onError: handleError,

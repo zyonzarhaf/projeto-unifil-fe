@@ -16,7 +16,7 @@ const ProjetoDetalhe = () => {
   const { id } = useParams<{ id: string }>();
   const { projetoQuery, projeto: rawProjeto } = useProjetoDetalhe(id!);
   const projeto = ProjetoDetailAdapter({ projeto: rawProjeto });
-  const { membros, availableUsuarios, addMembro, removeMembro } = useProjetoMembros(id!);
+  const { membros, availableUsuarios } = useProjetoMembros(id!);
 
   const tarefasPorEtapa = useMemo(() => {
     const map = new Map<number | null, Tarefa[]>();
@@ -56,14 +56,15 @@ const ProjetoDetalhe = () => {
         />
       )}
 
-      <MembrosSection
+      {/* TODO: Re-enable once useProjetoMembros implements addMembro/removeMembro */}
+      {/* <MembrosSection
         membros={membros}
         availableUsuarios={availableUsuarios}
         onAdd={(usuarioId) => addMembro.mutate(usuarioId)}
         onRemove={(usuarioId) => removeMembro.mutate(usuarioId)}
         adding={addMembro.isPending}
         removing={removeMembro.isPending}
-      />
+      /> */}
 
       {projeto && (
         <>

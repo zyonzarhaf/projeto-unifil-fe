@@ -13,14 +13,14 @@ import tarefaFormSchema from "../schemas/tarefaFormSchema";
 import { useTarefaService } from "./";
 
 type UseTarefaFormOptions = {
-  defaultProjetoId?: string;
+  defaultProjetoId?: string | undefined;
 };
 
 const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const { defaultProjetoId } = options;
   const projetoService = useService("projetoService");
   const statusService = useService("statusService");
-  const tenantUsuarioService = useService("tenantUsuarioService");
+  const usuarioService = useService("usuarioService");
   const tarefaService = useService("tarefaService");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -38,8 +38,8 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   });
 
   const usuariosQuery = useQuery({
-    queryKey: ["tenantUsuarios"],
-    queryFn: () => tenantUsuarioService.findTenantUsuarios(),
+    queryKey: ["usuarios"],
+    queryFn: () => usuarioService.findUsuarios(),
   });
 
   const { form: adapterValues, selectOptions } = TarefaFormAdapter({

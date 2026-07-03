@@ -9,7 +9,7 @@ const AuthGuard = () => {
 
   if (auth.isPending) return <PageLoader message="Autenticando..." />;
 
-  if (!auth.data?.items[0]?.usuario) return <Navigate to="/" replace />;
+  if (!auth.data?.items[0]?.usuarioId) return <Navigate to="/" replace />;
 
   return <Outlet />;
 };

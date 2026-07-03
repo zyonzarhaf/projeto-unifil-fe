@@ -12,8 +12,8 @@ import {
 import { useTarefaForm } from "../hooks";
 
 type Props = {
-  id?: string;
-  defaultProjetoId?: string;
+  id?: string | undefined;
+  defaultProjetoId?: string | undefined;
 };
 
 const TarefaForm = ({ id, defaultProjetoId }: Props) => {
