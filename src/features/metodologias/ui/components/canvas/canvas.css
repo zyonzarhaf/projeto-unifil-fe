@@ -1,0 +1,38 @@
+.rotatable-node {
+  transform-origin: center center;
+}
+
+.canvas-rotate-control {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--mantine-color-blue-5);
+  left: 50%;
+  top: -30px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: alias;
+  z-index: 10;
+}
+
+.canvas-rotate-control::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 30px;
+  background: var(--mantine-color-blue-5);
+  left: 4px;
+  top: 5px;
+}
+
+/* Hide default node styling for our custom nodes */
+.react-flow__node-rectangle,
+.react-flow__node-circle,
+.react-flow__node-diamond,
+.react-flow__node-text {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
