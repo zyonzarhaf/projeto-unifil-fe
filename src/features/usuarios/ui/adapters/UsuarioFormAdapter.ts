@@ -1,19 +1,23 @@
-import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
+import type { Usuario } from "../../domain-model";
 
-type Props = {
-  usuario: TenantUsuario | undefined;
+type UsuarioFormAdapterProps = {
+  usuario: Usuario | undefined;
 };
 
-const UsuarioFormAdapter = ({ usuario }: Props) => ({
-  form: {
-    nome: usuario?.nome ?? "",
-    sobrenome: usuario?.sobrenome ?? "",
-    usuario: usuario?.usuario ?? "",
-    email: usuario?.email ?? "",
-    password: "",
-    password_confirmation: "",
-  },
-  selectOptions: {},
-});
+const UsuarioFormAdapter = (props: UsuarioFormAdapterProps) => {
+  const { usuario } = props;
+  return {
+    form: {
+      nome: usuario?.nome ?? "",
+      sobrenome: usuario?.sobrenome ?? "",
+      usuario: usuario?.usuario ?? "",
+      email: usuario?.email ?? "",
+      senha: "",
+      confirmacaoDaSenha: "",
+      organizacaoIds: usuario?.organizacoes?.map((o) => String(o.id)) ?? [],
+      role: usuario?.role ?? null,
+    },
+  };
+};
 
 export default UsuarioFormAdapter;

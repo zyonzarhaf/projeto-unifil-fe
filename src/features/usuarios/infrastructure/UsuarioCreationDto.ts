@@ -1,8 +1,10 @@
 export type UsuarioCreationDto = {
-  nome: string;
-  sobrenome: string;
-  usuario: string;
   email: string;
-  password: string;
-  password_confirmation: string;
+  nome: string;
+  password?: string | undefined;
+  password_confirmation?: string | undefined;
+  sobrenome: string;
+  usuario?: string | null | undefined;
+  organizacao_ids?: number[] | undefined;
+  role?: string | null | undefined;
 };

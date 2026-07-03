@@ -1,19 +1,21 @@
-import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
 import type { Pagination } from "@/types";
 
-type Props = {
-  usuarios: TenantUsuario[];
+import type { Usuario } from "../../domain-model";
+
+type UsuarioTableAdapterProps = {
+  usuarios: Usuario[];
   pagination: Pagination | undefined;
 };
 
-const UsuarioTableAdapter = ({ usuarios, pagination }: Props) => ({
-  table: usuarios.map((u) => ({
-    id: u.id,
-    nome: [u.nome, u.sobrenome].filter(Boolean).join(" ") || "N/a",
-    usuario: u.usuario ?? "N/a",
-    email: u.email ?? "N/a",
+const UsuarioTableAdapter = (props: UsuarioTableAdapterProps) => ({
+  table: props.usuarios.map((usuario) => ({
+    id: usuario.id,
+    nome: usuario.nome ?? "N/a",
+    sobrenome: usuario.sobrenome ?? "N/a",
+    usuario: usuario.usuario ?? "N/a",
+    email: usuario.email ?? "N/a",
   })),
-  pagination,
+  pagination: props.pagination,
 });
 
 export default UsuarioTableAdapter;

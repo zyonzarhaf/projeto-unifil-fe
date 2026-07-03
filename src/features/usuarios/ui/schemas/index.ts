@@ -1,2 +1,1 @@
-export { loginFormSchema, type LoginFormSchema } from "./loginFormSchema";
-export { registerFormSchema, type RegisterFormSchema } from "./registerFormSchema";
+export { default as usuarioFormSchema, type UsuarioFormSchema } from "./usuarioFormSchema";
