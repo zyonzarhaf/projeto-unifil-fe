@@ -9,3 +9,12 @@ export { default as NodeContextMenu } from "./NodeContextMenu";
 export { default as RectangleNode } from "./RectangleNode";
 export { default as RotateControl } from "./RotateControl";
 export { default as TextNode } from "./TextNode";
+export type {
+  CanvasEdgeType,
+  CanvasNodeData,
+  CanvasNodeType,
+  CircleNode as CircleNodeType,
+  DiamondNode as DiamondNodeType,
+  RectangleNode as RectangleNodeType,
+  TextNode as TextNodeType,
+} from "./types";

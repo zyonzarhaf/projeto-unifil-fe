@@ -8,9 +8,9 @@ import type { RectangleNode as RectangleNodeType, ResolvedEtapa, ResolvedTarefa 
 
 function getStatusBorderColor(entityData: ResolvedTarefa): string {
   const desc = entityData.statusDescricao?.toLowerCase() ?? "";
-  if (desc.includes("conclu")) return "var(--mantine-color-green-5)";
-  if (desc.includes("andamento") || desc.includes("progresso")) return "var(--mantine-color-blue-5)";
-  if (desc.includes("bloque") || desc.includes("cancel")) return "var(--mantine-color-red-5)";
+  if (desc.includes("conclu")) return "var(--app-state-success)";
+  if (desc.includes("andamento") || desc.includes("progresso")) return "var(--app-accent-bg)";
+  if (desc.includes("bloque") || desc.includes("cancel")) return "var(--app-state-error)";
   return "var(--app-border-subtle)";
 }
 

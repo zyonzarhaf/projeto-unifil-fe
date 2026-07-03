@@ -13,6 +13,12 @@ const FloatingConnectionLine = ({
 
   if (!sourceNode) return null;
 
+  // Workaround: getEdgeParams expects two InternalNode objects, but during
+  // connection drawing we only have the cursor position (toX, toY). We create
+  // a minimal stub that satisfies the intersection math with a 1×1 measured
+  // node at the cursor position. This cast is fragile against React Flow
+  // internal type changes but there is no public API for floating connection
+  // line calculation without a real target node.
   const targetNode = {
     id: "connection-target",
     internals: { positionAbsolute: { x: toX, y: toY } },
@@ -33,7 +39,7 @@ const FloatingConnectionLine = ({
     <g>
       <path
         fill="none"
-        stroke="var(--mantine-color-blue-5)"
+        stroke="var(--app-accent-bg)"
         strokeWidth={1.5}
         d={path}
       />
@@ -42,7 +48,7 @@ const FloatingConnectionLine = ({
         cy={toY}
         fill="white"
         r={3}
-        stroke="var(--mantine-color-blue-5)"
+        stroke="var(--app-accent-bg)"
         strokeWidth={1.5}
       />
     </g>

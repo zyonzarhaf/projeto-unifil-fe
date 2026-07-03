@@ -1,7 +1,12 @@
-import { Box, Button, Group } from "@mantine/core";
-import { IconDeviceFloppy } from "@tabler/icons-react";
-import { Background, Controls, MiniMap, ReactFlow, type Viewport } from "@xyflow/react";
-import { useCallback, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { Box } from "@mantine/core";
+import {
+  Background,
+  Controls,
+  ReactFlow,
+  useReactFlow,
+  type Viewport,
+} from "@xyflow/react";
+import { useCallback, useState, type DragEvent, type MouseEvent } from "react";
 
 import "@xyflow/react/dist/style.css";
 
@@ -18,6 +23,7 @@ import FloatingEdge from "./FloatingEdge";
 import NodeContextMenu from "./NodeContextMenu";
 import RectangleNode from "./RectangleNode";
 import TextNode from "./TextNode";
+import type { CanvasEdgeType, CanvasNodeType } from "./types";
 
 type CanvasEditorProps = {
   metodologiaId: string;
@@ -25,13 +31,19 @@ type CanvasEditorProps = {
 
 type ContextMenuState = {
   nodeId: string;
-  x: number;
-  y: number;
 } | null;
 
+const nodeTypes = {
+  rectangle: RectangleNode,
+  circle: CircleNode,
+  diamond: DiamondNode,
+  text: TextNode,
+};
+
+const edgeTypes = { floating: FloatingEdge };
+
 const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
-  const reactFlowWrapper = useRef<HTMLDivElement>(null);
-  const reactFlowInstance = useRef<any>(null);
+  const { screenToFlowPosition } = useReactFlow<CanvasNodeType, CanvasEdgeType>();
   const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
   const [bindDrawerNodeId, setBindDrawerNodeId] = useState<string | null>(null);
 
@@ -44,6 +56,7 @@ const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
     saving,
     onNodesChange,
     onEdgesChange,
+    onNodesDelete,
     onConnect,
     addNode,
     deleteNode,
@@ -52,18 +65,6 @@ const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
     save,
     setViewport,
   } = useCanvasEditor(metodologiaId);
-
-  const nodeTypes = useMemo(
-    () => ({
-      rectangle: RectangleNode,
-      circle: CircleNode,
-      diamond: DiamondNode,
-      text: TextNode,
-    }),
-    []
-  );
-
-  const edgeTypes = useMemo(() => ({ floating: FloatingEdge }), []);
 
   const onDragOver = useCallback((event: DragEvent) => {
     event.preventDefault();
@@ -74,25 +75,21 @@ const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
     (event: DragEvent) => {
       event.preventDefault();
       const type = event.dataTransfer.getData("application/reactflow-type");
-      if (!type || !reactFlowInstance.current) return;
+      if (!type) return;
 
-      const bounds = reactFlowWrapper.current?.getBoundingClientRect();
-      if (!bounds) return;
-
-      const position = reactFlowInstance.current.screenToFlowPosition({
-        x: event.clientX - bounds.left,
-        y: event.clientY - bounds.top,
+      const position = screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
       });
 
       addNode(type, position);
     },
-    [addNode]
+    [addNode, screenToFlowPosition]
   );
 
-  const onNodeContextMenu = useCallback(
-    (event: MouseEvent, node: { id: string }) => {
-      event.preventDefault();
-      setContextMenu({ nodeId: node.id, x: event.clientX, y: event.clientY });
+  const onNodeClick = useCallback(
+    (_event: MouseEvent, node: { id: string }) => {
+      setContextMenu({ nodeId: node.id });
     },
     []
   );
@@ -111,18 +108,7 @@ const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
   return (
     <Box style={{ display: "flex", height: "calc(100vh - 140px)", gap: 12 }}>
       <CanvasToolbar />
-      <Box style={{ flex: 1, position: "relative" }} ref={reactFlowWrapper}>
-        <Group pos="absolute" top={10} right={10} style={{ zIndex: 5 }}>
-          <Button
-            size="compact-sm"
-            leftSection={<IconDeviceFloppy size={16} />}
-            disabled={!dirty}
-            loading={saving}
-            onClick={save}
-          >
-            Salvar
-          </Button>
-        </Group>
+      <Box style={{ flex: 1, position: "relative" }}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -132,47 +118,45 @@ const CanvasEditor = ({ metodologiaId }: CanvasEditorProps) => {
           connectionLineComponent={FloatingConnectionLine}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onNodesDelete={onNodesDelete}
           onConnect={onConnect}
           onDragOver={onDragOver}
           onDrop={onDrop}
-          onNodeContextMenu={onNodeContextMenu}
+          onNodeClick={onNodeClick}
           onPaneClick={onPaneClick}
           onMoveEnd={onMoveEnd}
-          onInit={(instance) => {
-            reactFlowInstance.current = instance;
-          }}
           defaultViewport={viewport}
           fitView={!nodes.length}
-          deleteKeyCode="Delete"
+          deleteKeyCode={["Delete", "Backspace"]}
         >
           <Background />
           <Controls />
-          <MiniMap />
         </ReactFlow>
-        {contextMenu && (
-          <NodeContextMenu
-            nodeId={contextMenu.nodeId}
-            x={contextMenu.x}
-            y={contextMenu.y}
-            hasBind={
-              !!nodes.find((n) => n.id === contextMenu.nodeId)?.data.entity_type
-            }
-            onClose={() => setContextMenu(null)}
-            onDelete={() => {
-              deleteNode(contextMenu.nodeId);
-              setContextMenu(null);
-            }}
-            onBind={() => {
-              setBindDrawerNodeId(contextMenu.nodeId);
-              setContextMenu(null);
-            }}
-            onUnbind={() => {
-              unbindEntity(contextMenu.nodeId);
-              setContextMenu(null);
-            }}
-          />
-        )}
       </Box>
+      {contextMenu && (
+        <NodeContextMenu
+          nodeId={contextMenu.nodeId}
+          hasBind={
+            !!nodes.find((n) => n.id === contextMenu.nodeId)?.data.entity_type
+          }
+          dirty={dirty}
+          saving={saving}
+          onClose={() => setContextMenu(null)}
+          onDelete={() => {
+            deleteNode(contextMenu.nodeId);
+            setContextMenu(null);
+          }}
+          onBind={() => {
+            setBindDrawerNodeId(contextMenu.nodeId);
+            setContextMenu(null);
+          }}
+          onUnbind={() => {
+            unbindEntity(contextMenu.nodeId);
+            setContextMenu(null);
+          }}
+          onSave={save}
+        />
+      )}
       <EntityBindDrawer
         opened={!!bindDrawerNodeId}
         onClose={() => setBindDrawerNodeId(null)}

@@ -1,4 +1,5 @@
 import { Button, Container, Group, Title } from "@mantine/core";
+import { ReactFlowProvider } from "@xyflow/react";
 import { NavLink, useParams } from "react-router";
 
 import { BreadCrumbs, PageLoader } from "@/ui/components";
@@ -35,7 +36,11 @@ const MetodologiaCanvas = () => {
           Voltar
         </Button>
       </Group>
-      {id && <CanvasEditor metodologiaId={id} />}
+      {id && (
+        <ReactFlowProvider>
+          <CanvasEditor metodologiaId={id} />
+        </ReactFlowProvider>
+      )}
     </Container>
   );
 };

@@ -6,7 +6,7 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  background: var(--mantine-color-blue-5);
+  background: var(--app-accent-bg);
   left: 50%;
   top: -30px;
   border-radius: 50%;
@@ -21,7 +21,7 @@
   position: absolute;
   width: 1px;
   height: 30px;
-  background: var(--mantine-color-blue-5);
+  background: var(--app-accent-bg);
   left: 4px;
   top: 5px;
 }
@@ -35,4 +35,27 @@
   box-shadow: none;
   background: transparent;
   padding: 0;
+}
+
+/* Controls toolbar — respect color scheme */
+.react-flow__controls {
+  background-color: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.react-flow__controls button {
+  background-color: var(--app-bg);
+  border-color: var(--app-border);
+  color: var(--app-text);
+  fill: var(--app-text);
+}
+
+.react-flow__controls button:hover {
+  background-color: var(--app-surface-hover);
+}
+
+.react-flow__controls button svg {
+  fill: currentColor;
 }
