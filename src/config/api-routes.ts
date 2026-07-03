@@ -1,22 +1,24 @@
 export const API_ROUTES = {
   // Auth
   CSRF_COOKIE: '/csrf-cookie',
+  FORGOT_PASSWORD: '/forgot-password',
   LOGIN: '/login',
   LOGOUT: '/logout',
-  REGISTER: '/register',
+  RESET_PASSWORD: '/reset-password',
   ME: '/me',
-  REFRESH: '/refresh',
+  PERFIL: '/perfil',
 
   // Context
-  TENANT_CONTEXT: '/tenant-context',
+  ORGANIZACAO_CONTEXT: '/organizacao-context',
+  PROJETO_CONTEXT: '/projeto-context',
 
   // Resources
-  PROJETOS: '/projetos',
-  ETAPAS: '/etapas',
-  TAREFAS: '/tarefas',
   COMENTARIOS: '/comentarios',
-  STATUS: '/status',
+  ETAPAS: '/etapas',
   METODOLOGIAS: '/metodologias',
   PAPEIS: '/papeis',
+  PROJETOS: '/projetos',
+  STATUS: '/status',
+  TAREFAS: '/tarefas',
   TENANT_USUARIOS: '/tenant-usuarios',
 } as const;
