@@ -1,5 +1,5 @@
 export type TarefaCreationForm = {
-  projetoId: number | null;
+  projetoId: number;
   statusId: number | null;
   usuarioId: number | null;
   etapaId: number | null;

@@ -1,5 +1,5 @@
 export type TarefaCreationDto = {
-  projeto_id: number | null;
+  projeto_id: number;
   status_id: number | null;
   usuario_id: number | null;
   etapa_id: number | null;

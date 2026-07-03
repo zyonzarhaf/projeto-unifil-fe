@@ -6,6 +6,7 @@ import { useProjetoService } from "@/features/projetos/ui/hooks";
 import { useStatusService } from "@/features/status/ui/hooks";
 import { useUsuarioService } from "@/features/usuarios/ui/hooks";
 import { TarefaMapper } from "@/infrastructure";
+import type { TarefaCreationForm } from "@/infrastructure";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import TarefaFormAdapter from "../adapters/TarefaFormAdapter";
@@ -100,7 +101,7 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const submit = useCallback(
     async (formData: typeof initialValues) => {
       const parsed = tarefaFormSchema.parse(formData);
-      const dto = TarefaMapper.toTarefaCreationDto(parsed);
+      const dto = TarefaMapper.toTarefaCreationDto(parsed as TarefaCreationForm);
 
       if (id) {
         await updateTarefaMutation.mutateAsync({ id, dto });

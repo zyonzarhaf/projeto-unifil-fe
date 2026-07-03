@@ -25,8 +25,8 @@ const TarefaDetalhe = () => {
 
   const handleComment = (conteudo: string, parentId?: number) => {
     createComentarioMutation.mutate({
+      projeto_id: currentUser!.projetoId!,
       tarefa_id: Number(id),
-      user_id: currentUser?.usuarioId,
       conteudo,
       ...(parentId && { parent_id: parentId }),
     });
