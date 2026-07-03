@@ -7,7 +7,7 @@ const NotFound = () => {
   return (
     <Stack h="100vh" justify="center" align="center">
       <Group>
-        <Title order={2} c="dark.8">
+        <Title order={2}>
           404
         </Title>
         <Divider orientation="vertical" />

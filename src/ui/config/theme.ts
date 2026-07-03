@@ -28,143 +28,63 @@ export const theme = createTheme({
     xl: "1.25rem",
   },
   radius: {
-    xs: "0",
-    sm: "0",
-    md: "0",
-    lg: "0",
-    xl: "0",
+    xs: "2px",
+    sm: "4px",
+    md: "6px",
+    lg: "8px",
+    xl: "12px",
   },
-  defaultRadius: 0,
-  shadows: {
-    xs: "none",
-    sm: "none",
-    md: "none",
-    lg: "none",
-    xl: "none",
-  },
+  defaultRadius: "sm",
   cursorType: "pointer",
   components: {
-    Paper: {
-      defaultProps: { shadow: "none", radius: 0 },
-      styles: () => ({ root: { border: "var(--brutal-border)" } }),
-    },
     Button: {
-      defaultProps: { radius: 0, variant: "outline" },
-      styles: () => ({
-        root: {
-          fontWeight: 700,
-          textTransform: "uppercase" as const,
-          letterSpacing: "0.05em",
-        },
-      }),
-    },
-    ActionIcon: {
-      defaultProps: { radius: 0, variant: "outline" },
-    },
-    TextInput: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ input: { border: "var(--brutal-border)" } }),
-    },
-    PasswordInput: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ input: { border: "var(--brutal-border)" } }),
-    },
-    Textarea: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ input: { border: "var(--brutal-border)" } }),
-    },
-    Select: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ input: { border: "var(--brutal-border)" } }),
-    },
-    NumberInput: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ input: { border: "var(--brutal-border)" } }),
-    },
-    Table: {
-      styles: () => ({
-        table: { borderCollapse: "collapse" as const, border: "var(--brutal-border)" },
-        th: {
-          border: "var(--brutal-border)",
-          fontWeight: 900,
-          textTransform: "uppercase" as const,
-          letterSpacing: "0.03em",
-          fontSize: "0.75rem",
-        },
-        td: { border: "var(--brutal-border)" },
-      }),
-    },
-    Badge: {
-      defaultProps: { radius: 0, variant: "outline" },
-      styles: () => ({
-        root: {
-          fontWeight: 900,
-          textTransform: "uppercase" as const,
-          letterSpacing: "0.05em",
-        },
-      }),
-    },
-    Modal: {
-      defaultProps: { radius: 0 },
-      styles: () => ({
-        content: { border: "var(--brutal-border)" },
-        header: { fontWeight: 900 },
-      }),
-    },
-    Menu: {
-      styles: () => ({
-        dropdown: { border: "var(--brutal-border)", borderRadius: 0 },
-      }),
-    },
-    Notification: {
-      defaultProps: { radius: 0 },
-      styles: () => ({ root: { border: "var(--brutal-border)" } }),
-    },
-    NavLink: {
-      styles: () => ({
-        root: { borderRadius: 0 },
-      }),
-    },
-    Avatar: {
       defaultProps: {
-        radius: 0,
+        radius: "sm",
       },
     },
-    Divider: {
-      styles: () => ({
-        root: {
-          borderTopWidth: "2px",
-          borderColor: "var(--mantine-color-text)",
-        },
-      }),
+    Paper: {
+      defaultProps: {
+        radius: "sm",
+      },
     },
-    Alert: {
-      defaultProps: { radius: 0, variant: "outline" },
-      styles: () => ({ root: { border: "var(--brutal-border)" } }),
+    Card: {
+      defaultProps: {
+        radius: "sm",
+      },
     },
-    ThemeIcon: {
-      defaultProps: { radius: 0, variant: "outline" },
+    TextInput: {
+      defaultProps: {
+        radius: "sm",
+      },
     },
-    Switch: {
-      defaultProps: { radius: 0 },
-      styles: () => ({
-        track: {
-          borderRadius: 0,
-          border: "var(--brutal-border)",
-        },
-        thumb: {
-          borderRadius: 0,
-          border: "var(--brutal-border)",
-        },
-      }),
+    Select: {
+      defaultProps: {
+        radius: "sm",
+      },
     },
-    Pagination: {
-      styles: () => ({
-        control: {
-          borderRadius: 0,
-          border: "var(--brutal-border)",
+    NumberInput: {
+      defaultProps: {
+        radius: "sm",
+      },
+    },
+    Table: {
+      defaultProps: {
+        withRowBorders: true,
+        withColumnBorders: false,
+        withTableBorder: false,
+      },
+      styles: {
+        table: {
+          fontSize: "var(--mantine-font-size-md)",
         },
-      }),
+      },
+    },
+    NavLink: {
+      styles: {
+        label: {
+          fontSize: "var(--mantine-font-size-md)",
+        },
+      },
     },
   },
 });
@@ -172,19 +92,19 @@ export const theme = createTheme({
 export const cssVarResolver = () => ({
   variables: {},
   light: {
-    "--mantine-color-text": "#000",
-    "--mantine-color-body": "#fff",
-    "--mantine-color-dimmed": "#555",
-    "--brutal-border": "2px solid #000",
-    "--brutal-header-bg": "#000",
-    "--brutal-header-text": "#fff",
+    "--mantine-color-text": "var(--mantine-color-dark-6)",
+    "--mantine-color-error": "var(--mantine-color-red-6)",
+    "--app-color-surface-accent": "var(--mantine-color-gray-0)",
+    "--app-color-border-subtle": "var(--mantine-color-gray-3)",
+    "--app-color-selected-bg": "var(--mantine-primary-color-light)",
+    "--app-color-selected-border": "var(--mantine-primary-color-filled)",
   },
   dark: {
-    "--mantine-color-text": "#fff",
-    "--mantine-color-body": "#1a1a1a",
-    "--mantine-color-dimmed": "#aaa",
-    "--brutal-border": "1px solid #555",
-    "--brutal-header-bg": "#1a1a1a",
-    "--brutal-header-text": "#fff",
+    "--mantine-color-text": "var(--mantine-color-dark-1)",
+    "--mantine-color-error": "var(--mantine-color-red-4)",
+    "--app-color-surface-accent": "var(--mantine-color-dark-5)",
+    "--app-color-border-subtle": "var(--mantine-color-dark-4)",
+    "--app-color-selected-bg": "var(--mantine-primary-color-light)",
+    "--app-color-selected-border": "var(--mantine-primary-color-filled)",
   },
 });

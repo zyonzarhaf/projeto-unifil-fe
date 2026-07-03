@@ -3,29 +3,31 @@ import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { API_ROUTES } from "@/config/api-routes";
+import { apiClient } from "@/infrastructure";
 import { useAuth } from "@/ui/context";
 
 const Perfil = () => {
   const auth = useAuth();
-  const tenantUsuarioService = useService("tenantUsuarioService");
   const queryClient = useQueryClient();
-  const me = auth.data?.items[0]?.usuario;
+  const me = auth.data?.items[0];
 
   const form = useForm({
     initialValues: {
-      nome: me?.nome ?? "",
-      sobrenome: me?.sobrenome ?? "",
-      usuario: me?.usuario ?? "",
-      email: me?.email ?? "",
+      nome: me?.usuarioNome ?? "",
+      sobrenome: me?.usuarioSobrenome ?? "",
+      usuario: me?.usuarioUsuario ?? "",
+      email: me?.usuarioEmail ?? "",
       password: "",
       password_confirmation: "",
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: (payload: Record<string, unknown>) =>
-      tenantUsuarioService.updateTenantUsuarioById(me!.id, payload),
+    mutationFn: async (payload: Record<string, unknown>) => {
+      const { data } = await apiClient.put(API_ROUTES.PERFIL, payload);
+      return data;
+    },
     onSuccess: () => {
       notifications.show({ title: "Perfil", message: "Perfil atualizado com sucesso!", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["me"] });
