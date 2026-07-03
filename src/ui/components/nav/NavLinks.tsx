@@ -14,10 +14,6 @@ type NavLinksProps = {
   groups: NavigationGroup[];
 };
 
-const navStyles = {
-  root: { borderRadius: "var(--mantine-radius-sm)" },
-};
-
 const GroupLabel = ({ children }: { children: string }) => (
   <Text size="sm" my="sm" pl="sm" fw="bold" tt="uppercase">
     {children}
@@ -29,7 +25,6 @@ const CollapsibleLink = ({ link, links }: CollapsibleLinkProps) => (
     label={link.label}
     leftSection={<link.icon size={18} />}
     childrenOffset={28}
-    styles={navStyles}
   >
     {resolveLinks(link.links!, links).map((child) => {
       if (!child.url) return null;
@@ -38,7 +33,6 @@ const CollapsibleLink = ({ link, links }: CollapsibleLinkProps) => (
           key={child.id}
           component={RouterNavLink}
           label={child.label}
-          styles={navStyles}
           to={child.url}
         />
       );
@@ -68,7 +62,6 @@ const NavLinks = ({ links, groups }: NavLinksProps) => {
                 component={RouterNavLink}
                 label={link.label}
                 leftSection={<link.icon size={18} />}
-                styles={navStyles}
                 to={link.url!}
               />
             )

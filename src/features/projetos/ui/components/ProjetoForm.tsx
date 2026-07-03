@@ -9,6 +9,7 @@ import {
 } from "@mantine/core";
 import { useNavigate } from "react-router";
 
+import DateInput from "@/ui/components/form/DateInput";
 import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
 import { useProjetoForm } from "../hooks";
@@ -18,7 +19,7 @@ const ProjetoForm = ({ id }: { id?: string | undefined }) => {
   const navigate = useNavigate();
 
   return (
-    <Paper shadow="sm" p="xl" radius="md" mt="lg">
+    <Paper p="xl" mt="lg">
       <form
         onSubmit={form.onSubmit(async (formData) => {
           await form.submit(formData);
@@ -74,28 +75,22 @@ const ProjetoForm = ({ id }: { id?: string | undefined }) => {
 
           <Grid mb="lg">
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
+              <DateInput
                 label="Data de Início"
-                placeholder="Selecione a data"
                 {...form.getInputProps("dataInicio")}
               />
             </Grid.Col>
 
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
+              <DateInput
                 label="Data de Fim"
-                placeholder="Selecione a data"
                 {...form.getInputProps("dataFim")}
               />
             </Grid.Col>
 
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
+              <DateInput
                 label="Data de Vencimento"
-                placeholder="Selecione a data"
                 {...form.getInputProps("dataVencimento")}
               />
             </Grid.Col>

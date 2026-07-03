@@ -16,7 +16,7 @@ const CtxPicker = <T extends { id: number }>({
   onSelect,
   renderItem,
 }: CtxPickerProps<T>) => (
-  <Paper radius="md" withBorder style={{ overflow: "hidden" }}>
+  <Paper withBorder style={{ overflow: "hidden" }}>
     <Stack gap={0}>
       {items.map((item) => (
         <CtxItem

@@ -14,7 +14,7 @@ const NoData = ({
 }: NoDataProps) => (
   <Center h="60vh">
     <Stack align="center" maw={400}>
-      <ThemeIcon variant="light" color="gray" size={100} radius="50%">
+      <ThemeIcon variant="light" color="gray" size={100}>
         <IconFileSearch size={54} stroke={1.5} />
       </ThemeIcon>
       <Stack align="center" gap="xs">

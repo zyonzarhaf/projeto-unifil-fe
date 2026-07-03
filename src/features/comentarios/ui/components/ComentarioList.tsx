@@ -1,11 +1,15 @@
 import { Box, Divider, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconCornerDownRight, IconPencil, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { Comentario } from "@/domain-model";
 
+import { toLocalDateString } from "@/ui/utils/formatters";
+
 import ComentarioForm from "./ComentarioForm";
+
+type ComentarioNode = Comentario & { replies: ComentarioNode[] };
 
 type Props = {
   comentarios: Comentario[];
@@ -18,7 +22,32 @@ type Props = {
   deleteLoading?: boolean | undefined;
 };
 
-const LINE_COLOR = "var(--mantine-color-default-border)";
+function buildTree(comentarios: Comentario[]): ComentarioNode[] {
+  const map = new Map<number, ComentarioNode>();
+  const roots: ComentarioNode[] = [];
+
+  for (const c of comentarios) {
+    map.set(c.id, { ...c, replies: [] });
+  }
+
+  for (const c of comentarios) {
+    const node = map.get(c.id)!;
+    if (c.parentId != null) {
+      const parent = map.get(c.parentId);
+      if (parent) {
+        parent.replies.push(node);
+      } else {
+        roots.push(node);
+      }
+    } else {
+      roots.push(node);
+    }
+  }
+
+  return roots;
+}
+
+const LINE_COLOR = "var(--app-border-subtle)";
 const CONNECTOR_WIDTH = 24;
 const LINE_WIDTH = 2;
 const LINE_LEFT = CONNECTOR_WIDTH / 2 - LINE_WIDTH / 2;
@@ -58,7 +87,7 @@ const CommentContent = ({
   editLoading,
   deleteLoading,
 }: {
-  comentario: Comentario;
+  comentario: ComentarioNode;
   currentUserId?: number | undefined;
   onReply?: Props["onReply"] | undefined;
   onEdit?: Props["onEdit"] | undefined;
@@ -78,11 +107,13 @@ const CommentContent = ({
     );
   }
 
+  const userName = c.usuarioNome ?? `Usuário #${c.usuarioId}`;
+
   return (
     <>
       <Group gap={6} mb={2}>
-        <Text fw={600} size="sm">{c.user ? [c.user.nome, c.user.sobrenome].filter(Boolean).join(" ") : `Usuário #${c.userId}`}</Text>
-        <Text size="xs" c="dimmed">· {new Date(c.createdAt).toLocaleString("pt-BR")}</Text>
+        <Text fw={600} size="sm">{userName}</Text>
+        <Text size="xs" c="dimmed">· {toLocalDateString(c.createdAt, { datetime: true }) ?? c.createdAt}</Text>
       </Group>
       {editing && onEdit ? (
         <Box mb="xs">
@@ -108,7 +139,7 @@ const CommentContent = ({
             </Group>
           </UnstyledButton>
         )}
-        {onEdit && !editing && (!currentUserId || c.userId === currentUserId) && (
+        {onEdit && !editing && (!currentUserId || c.usuarioId === currentUserId) && (
           <UnstyledButton onClick={() => setEditing(true)}>
             <Group gap={4}>
               <IconPencil size={14} />
@@ -116,7 +147,7 @@ const CommentContent = ({
             </Group>
           </UnstyledButton>
         )}
-        {onDelete && (!currentUserId || c.userId === currentUserId) && (
+        {onDelete && (!currentUserId || c.usuarioId === currentUserId) && (
           <UnstyledButton
             onClick={() =>
               modals.openConfirmModal({
@@ -162,7 +193,7 @@ const SiblingGroup = ({
   deleteLoading = false,
   depth,
 }: {
-  comentarios: Comentario[];
+  comentarios: ComentarioNode[];
   currentUserId?: number | undefined;
   onReply?: Props["onReply"] | undefined;
   onEdit?: Props["onEdit"] | undefined;
@@ -175,7 +206,6 @@ const SiblingGroup = ({
   <>
     {comentarios.map((c, i) => {
       const isLast = i === comentarios.length - 1;
-      const replies = c.replies ?? [];
 
       return (
         <Box key={c.id}>
@@ -196,7 +226,7 @@ const SiblingGroup = ({
           </Box>
 
           {/* Replies: indented under this comment, with sibling connector lines */}
-          {replies.length > 0 && (
+          {c.replies.length > 0 && (
             <Box style={{ display: "flex" }}>
               {/* Continue parent's vertical line if this isn't the last sibling */}
               {!isLast ? (
@@ -217,7 +247,7 @@ const SiblingGroup = ({
               )}
               <Box style={{ flex: 1, minWidth: 0 }}>
                 <SiblingGroup
-                  comentarios={replies}
+                  comentarios={c.replies}
                   currentUserId={currentUserId}
                   onReply={onReply}
                   onEdit={onEdit}
@@ -246,46 +276,45 @@ const ComentarioList = ({
   editLoading = false,
   deleteLoading = false,
 }: Props) => {
-  if (comentarios.length === 0) {
+  const tree = useMemo(() => buildTree(comentarios), [comentarios]);
+
+  if (tree.length === 0) {
     return <Text c="dimmed">Nenhum comentário ainda.</Text>;
   }
 
   return (
     <Stack gap={0}>
-      {comentarios.map((c, i) => {
-        const replies = c.replies ?? [];
-        return (
-          <Box key={c.id}>
-            {/* Root comment (no connector) */}
-            <Box style={{ paddingTop: 4, paddingBottom: 4 }}>
-              <CommentContent
-                comentario={c}
-                currentUserId={currentUserId}
-                onReply={onReply}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                replyLoading={replyLoading}
-                editLoading={editLoading}
-                deleteLoading={deleteLoading}
-              />
-            </Box>
-            {replies.length > 0 && (
-              <SiblingGroup
-                comentarios={replies}
-                currentUserId={currentUserId}
-                onReply={onReply}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                replyLoading={replyLoading}
-                editLoading={editLoading}
-                deleteLoading={deleteLoading}
-                depth={1}
-              />
-            )}
-            {i < comentarios.length - 1 && <Divider my="xs" />}
+      {tree.map((c, i) => (
+        <Box key={c.id}>
+          {/* Root comment (no connector) */}
+          <Box style={{ paddingTop: 4, paddingBottom: 4 }}>
+            <CommentContent
+              comentario={c}
+              currentUserId={currentUserId}
+              onReply={onReply}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              replyLoading={replyLoading}
+              editLoading={editLoading}
+              deleteLoading={deleteLoading}
+            />
           </Box>
-        );
-      })}
+          {c.replies.length > 0 && (
+            <SiblingGroup
+              comentarios={c.replies}
+              currentUserId={currentUserId}
+              onReply={onReply}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              replyLoading={replyLoading}
+              editLoading={editLoading}
+              deleteLoading={deleteLoading}
+              depth={1}
+            />
+          )}
+          {i < tree.length - 1 && <Divider my="xs" />}
+        </Box>
+      ))}
     </Stack>
   );
 };

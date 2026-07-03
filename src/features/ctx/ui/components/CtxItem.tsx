@@ -11,7 +11,7 @@ type CtxItemProps = {
 const CtxItem = ({ selected, onClick, children }: CtxItemProps) => (
   <UnstyledButton
     onClick={onClick}
-    {...(selected && { bg: "var(--app-color-selected-bg)" })}
+    {...(selected && { bg: "var(--app-surface-selected)" })}
     p="md"
     w="100%"
   >

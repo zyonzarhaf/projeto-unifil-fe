@@ -38,7 +38,7 @@ const SelecionarProjeto = () => {
 
   return (
     <Container fluid>
-      <Paper shadow="sm" mb="lg" p="lg" radius="md">
+      <Paper mb="lg" p="lg">
         <Title order={3}>Selecionar Projeto</Title>
         <Text c="dimmed">Escolha o projeto no qual você deseja trabalhar</Text>
       </Paper>

@@ -56,7 +56,7 @@ const MembrosSection = ({ membros, availableUsuarios, onAdd, onRemove, adding, r
           value={selected}
           onChange={setSelected}
           searchable
-          style={{ flex: 1 }}
+          flex={1}
         />
         <Button
           onClick={() => {

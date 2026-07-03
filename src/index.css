@@ -1,25 +1,6 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Courier New', Courier, monospace;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: unset;
-}
-
 /* Brutalist icons: thick strokes, no rounding */
 .tabler-icon {
   stroke-width: 2.5 !important;
   stroke-linecap: square !important;
   stroke-linejoin: miter !important;
-}
-
-/* Pagination active page */
-[data-active][data-pagination-control] {
-  background-color: var(--mantine-color-text) !important;
-  color: var(--mantine-color-body) !important;
-  border-color: var(--mantine-color-text) !important;
 }

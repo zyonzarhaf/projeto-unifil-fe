@@ -37,7 +37,7 @@ const RedefinicaoDeSenhaForm = ({ token, email }: { token: string; email: string
         />
 
         {form.error && (
-          <Text c="var(--mantine-color-error)" ta="center" mt="sm">
+          <Text c="var(--app-state-error)" ta="center" mt="sm">
             {form.error}
           </Text>
         )}

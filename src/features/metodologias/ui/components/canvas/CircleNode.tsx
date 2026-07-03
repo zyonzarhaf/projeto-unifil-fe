@@ -1,21 +1,40 @@
 import { Badge, Text } from "@mantine/core";
-import type { NodeProps } from "@xyflow/react";
 import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
 import RotateControl from "./RotateControl";
+import type { CircleNode as CircleNodeType, ResolvedEtapa, ResolvedTarefa } from "./types";
 
-const CircleNode = ({ id, data, selected }: NodeProps) => {
+function getStatusBorderColor(entityData: ResolvedTarefa): string {
+  const desc = entityData.statusDescricao?.toLowerCase() ?? "";
+  if (desc.includes("conclu")) return "var(--mantine-color-green-5)";
+  if (desc.includes("andamento") || desc.includes("progresso")) return "var(--mantine-color-blue-5)";
+  if (desc.includes("bloque") || desc.includes("cancel")) return "var(--mantine-color-red-5)";
+  return "var(--app-border-subtle)";
+}
+
+const CircleNode = ({ id, data, selected }: NodeProps<CircleNodeType>) => {
   const { updateNodeData } = useReactFlow();
-  const rotation = (data.rotation as number) ?? 0;
+  const rotation = data.rotation ?? 0;
 
   const onRotate = useCallback(
     (deg: number) => updateNodeData(id, { rotation: deg }),
     [id, updateNodeData]
   );
 
+  const entityData = data.entityData;
+  const isTarefa = data.entity_type === "tarefa" && entityData;
+  const isEtapa = data.entity_type === "etapa" && entityData;
+
+  let borderColor = "var(--app-border-subtle)";
+  if (isTarefa) {
+    borderColor = getStatusBorderColor(entityData as ResolvedTarefa);
+  }
+
   return (
     <>
+      <NodeResizer isVisible={selected} minWidth={80} minHeight={80} />
       <div
         className="rotatable-node"
         style={{
@@ -28,21 +47,45 @@ const CircleNode = ({ id, data, selected }: NodeProps) => {
           alignItems: "center",
           justifyContent: "center",
           padding: 8,
+          border: `2px solid ${borderColor}`,
+          backgroundColor: "var(--app-bg)",
         }}
       >
         {selected && (
           <RotateControl nodeId={id} rotation={rotation} onRotate={onRotate} />
         )}
-        <NodeResizer isVisible={selected} minWidth={80} minHeight={80} />
         <Handle type="target" position={Position.Left} />
-        <Text size="xs" ta="center" lineClamp={2}>
-          {String(data.label ?? "")}
-        </Text>
-        {data.entity_type ? (
-          <Badge size="xs" variant="light" mt={4}>
-            {String(data.entity_type)}
-          </Badge>
-        ) : null}
+
+        {isTarefa && (
+          <>
+            {(entityData as ResolvedTarefa).statusDescricao && (
+              <Badge size="xs" variant="light">
+                {(entityData as ResolvedTarefa).statusDescricao}
+              </Badge>
+            )}
+            <Text size="10px" fw={600} ta="center" lineClamp={2}>
+              {(entityData as ResolvedTarefa).titulo || data.label}
+            </Text>
+          </>
+        )}
+
+        {isEtapa && (
+          <>
+            <Badge size="xs" variant="light" color="violet">
+              Etapa {(entityData as ResolvedEtapa).ordem ?? ""}
+            </Badge>
+            <Text size="10px" fw={600} ta="center" lineClamp={2}>
+              {(entityData as ResolvedEtapa).descricao || data.label}
+            </Text>
+          </>
+        )}
+
+        {!isTarefa && !isEtapa && (
+          <Text size="xs" ta="center" lineClamp={2}>
+            {data.label}
+          </Text>
+        )}
+
         <Handle type="source" position={Position.Right} />
       </div>
     </>

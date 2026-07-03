@@ -8,11 +8,11 @@ type ServerErrorProps = {
 const ServerError = ({ onRetry }: ServerErrorProps) => (
   <Center h="60vh">
     <Stack align="center" maw={400}>
-      <ThemeIcon variant="light" color="red" size={100} radius="50%">
+      <ThemeIcon variant="light" color="red" size={100}>
         <IconAlertTriangle size={54} stroke={1.5} />
       </ThemeIcon>
       <Stack align="center" gap="xs">
-        <Title order={4} c="var(--mantine-color-error)">
+        <Title order={4} c="var(--app-state-error)">
           Erro ao carregar
         </Title>
         <Text size="md" ta="center" c="dimmed">

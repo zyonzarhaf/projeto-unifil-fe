@@ -57,7 +57,7 @@ const Perfil = () => {
       <Title order={3} mb="xs">Meu Perfil</Title>
       <Text c="dimmed" mb="lg">Atualize suas informações pessoais</Text>
 
-      <Paper shadow="sm" p="xl" radius="md">
+      <Paper p="xl">
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
             <Grid>

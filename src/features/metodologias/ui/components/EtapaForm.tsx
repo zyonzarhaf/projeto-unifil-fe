@@ -10,7 +10,7 @@ type Props = {
 };
 
 const EtapaForm = ({ form, onSubmit, loading }: Props) => (
-  <Paper shadow="sm" p="xl" radius="md" mt="lg">
+  <Paper p="xl" mt="lg">
     <form onSubmit={form.onSubmit(onSubmit)}>
       <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>

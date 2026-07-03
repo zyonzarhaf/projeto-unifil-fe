@@ -73,7 +73,7 @@ const Table = <TData,>({ serverTable }: TableProps<TData>) => {
         />
       </Group>
 
-      <Paper radius="sm" shadow="none">
+      <Paper shadow="none" withBorder={false}>
         <ScrollArea>
           <MantineTable
             highlightOnHover

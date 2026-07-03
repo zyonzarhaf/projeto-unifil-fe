@@ -15,7 +15,7 @@ const StatusForm = ({ id }: { id?: string | undefined }) => {
   const navigate = useNavigate();
 
   return (
-    <Paper shadow="sm" p="xl" radius="md" mt="lg">
+    <Paper p="xl" mt="lg">
       <form
         onSubmit={form.onSubmit(async (formData) => {
           await form.submit(formData);

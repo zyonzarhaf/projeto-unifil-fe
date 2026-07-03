@@ -3,13 +3,13 @@ import {
   Grid,
   Group,
   Paper,
-  Select,
   Stack,
   TextInput,
   Textarea,
 } from "@mantine/core";
 import { useNavigate } from "react-router";
 
+import DateInput from "@/ui/components/form/DateInput";
 import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
 import { useTarefaForm } from "../hooks";
@@ -24,7 +24,7 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
   const navigate = useNavigate();
 
   return (
-    <Paper shadow="sm" p="xl" radius="md" mt="lg">
+    <Paper p="xl" mt="lg">
       <form
         onSubmit={form.onSubmit(async (formData) => {
           await form.submit(formData);
@@ -78,14 +78,12 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <Select
-                comboboxProps={{ transitionProps: { transition: "pop", duration: 200 } }}
-                searchable
-                clearable
+              <InfiniteSelect
                 label="Etapa"
-                placeholder={form.values.projetoId ? "(Selecione)" : "(Selecione um projeto primeiro)"}
-                disabled={!form.values.projetoId}
+                placeholder="(Selecione)"
                 data={form.selectOptions.etapas}
+                onSearchChange={form.setSearchEtapas}
+                infiniteScroll={form.etapasInfiniteScroll}
                 {...form.getInputProps("etapaId")}
               />
             </Grid.Col>
@@ -103,25 +101,16 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
           </Grid>
 
           <Grid>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
+            <Grid.Col span={{ base: 12, sm: 6 }}>
+              <DateInput
                 label="Data de Início"
                 {...form.getInputProps("dataInicio")}
               />
             </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
+            <Grid.Col span={{ base: 12, sm: 6 }}>
+              <DateInput
                 label="Data de Fim"
                 {...form.getInputProps("dataFim")}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                type="date"
-                label="Data de Vencimento"
-                {...form.getInputProps("dataVencimento")}
               />
             </Grid.Col>
           </Grid>

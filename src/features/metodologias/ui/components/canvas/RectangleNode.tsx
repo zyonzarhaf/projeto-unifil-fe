@@ -1,40 +1,116 @@
-import { Badge, Text } from "@mantine/core";
-import type { NodeProps } from "@xyflow/react";
+import { Badge, Group, Text } from "@mantine/core";
 import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
 import RotateControl from "./RotateControl";
+import type { RectangleNode as RectangleNodeType, ResolvedEtapa, ResolvedTarefa } from "./types";
 
-const RectangleNode = ({ id, data, selected }: NodeProps) => {
+function getStatusBorderColor(entityData: ResolvedTarefa): string {
+  const desc = entityData.statusDescricao?.toLowerCase() ?? "";
+  if (desc.includes("conclu")) return "var(--mantine-color-green-5)";
+  if (desc.includes("andamento") || desc.includes("progresso")) return "var(--mantine-color-blue-5)";
+  if (desc.includes("bloque") || desc.includes("cancel")) return "var(--mantine-color-red-5)";
+  return "var(--app-border-subtle)";
+}
+
+const RectangleNode = ({ id, data, selected }: NodeProps<RectangleNodeType>) => {
   const { updateNodeData } = useReactFlow();
-  const rotation = (data.rotation as number) ?? 0;
+  const rotation = data.rotation ?? 0;
 
   const onRotate = useCallback(
     (deg: number) => updateNodeData(id, { rotation: deg }),
     [id, updateNodeData]
   );
 
+  const entityData = data.entityData;
+  const isTarefa = data.entity_type === "tarefa" && entityData;
+  const isEtapa = data.entity_type === "etapa" && entityData;
+
+  let borderColor = "var(--app-border-subtle)";
+  if (isTarefa) {
+    borderColor = getStatusBorderColor(entityData as ResolvedTarefa);
+  }
+
   return (
     <>
+      <NodeResizer isVisible={selected} minWidth={80} minHeight={40} />
       <div
         className="rotatable-node"
-        style={{ transform: `rotate(${rotation}deg)` }}
+        style={{
+          transform: `rotate(${rotation}deg)`,
+          width: "100%",
+          height: "100%",
+          border: `2px solid ${borderColor}`,
+          backgroundColor: "var(--app-bg)",
+          borderRadius: 4,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 8,
+          gap: 4,
+        }}
       >
         {selected && (
           <RotateControl nodeId={id} rotation={rotation} onRotate={onRotate} />
         )}
-        <NodeResizer isVisible={selected} minWidth={80} minHeight={40} />
         <Handle type="target" position={Position.Left} />
-        <div className="nodrag" style={{ padding: 8, textAlign: "center" }}>
-          <Text size="sm" lineClamp={2}>
-            {String(data.label ?? "")}
-          </Text>
-          {data.entity_type ? (
-            <Badge size="xs" variant="light" mt={4}>
-              {String(data.entity_type)}
+
+        {isTarefa && (
+          <>
+            {(entityData as ResolvedTarefa).statusDescricao && (
+              <Badge size="xs" color={borderColor === "var(--app-border-subtle)" ? "gray" : "blue"} variant="light">
+                {(entityData as ResolvedTarefa).statusDescricao}
+              </Badge>
+            )}
+            <Text size="xs" fw={600} ta="center" lineClamp={2}>
+              {(entityData as ResolvedTarefa).titulo || data.label}
+            </Text>
+            <Group gap={4} justify="center" wrap="nowrap">
+              {(entityData as ResolvedTarefa).userName && (
+                <Text size="10px" c="dimmed" lineClamp={1}>
+                  {(entityData as ResolvedTarefa).userName}
+                </Text>
+              )}
+              {(entityData as ResolvedTarefa).prioridade && (
+                <Text size="10px" c="dimmed">
+                  {(entityData as ResolvedTarefa).prioridade}
+                </Text>
+              )}
+            </Group>
+          </>
+        )}
+
+        {isEtapa && (
+          <>
+            <Badge size="xs" variant="light" color="violet">
+              Etapa {(entityData as ResolvedEtapa).ordem ?? ""}
             </Badge>
-          ) : null}
-        </div>
+            <Text size="xs" fw={600} ta="center" lineClamp={2}>
+              {(entityData as ResolvedEtapa).descricao || data.label}
+            </Text>
+            {(entityData as ResolvedEtapa).duracao != null && (
+              <Text size="10px" c="dimmed">
+                {(entityData as ResolvedEtapa).duracao} dias
+              </Text>
+            )}
+          </>
+        )}
+
+        {!isTarefa && !isEtapa && (
+          <>
+            <Text size="sm" lineClamp={2} ta="center">
+              {data.label}
+            </Text>
+            {data.entity_type && (
+              <Badge size="xs" variant="light" mt={2}>
+                {data.entity_type}
+              </Badge>
+            )}
+          </>
+        )}
+
         <Handle type="source" position={Position.Right} />
       </div>
     </>

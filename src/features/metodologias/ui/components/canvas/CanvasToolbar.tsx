@@ -21,7 +21,7 @@ const onDragStart = (event: DragEvent, type: string) => {
 };
 
 const CanvasToolbar = () => (
-  <Paper shadow="sm" p="sm" radius="md" withBorder w={140}>
+  <Paper p="sm" w={140}>
     <Text size="xs" fw={700} c="dimmed" mb="xs">
       Formas
     </Text>
@@ -33,7 +33,7 @@ const CanvasToolbar = () => (
           onDragStart={(e) => onDragStart(e, item.type)}
           style={{ cursor: "grab" }}
         >
-          <Paper p="xs" radius="sm" withBorder>
+          <Paper p="xs">
             <Stack gap={2} align="center">
               <item.icon size={20} />
               <Text size="xs">{item.label}</Text>

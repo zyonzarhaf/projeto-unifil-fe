@@ -38,7 +38,6 @@ const ThemeToggle = ({
       <ActionIcon
         size="lg"
         variant="default"
-        radius="md"
         aria-label="Toggle color scheme"
         onClick={toggle}
       >

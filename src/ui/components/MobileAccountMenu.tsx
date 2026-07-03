@@ -43,7 +43,6 @@ const MobileAccountMenu = () => {
         <ActionIcon
           variant="filled"
           size="lg"
-          radius="md"
           aria-label="Menu"
         >
           <IconDotsVertical size={18} />

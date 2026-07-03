@@ -1,4 +1,4 @@
-import { Anchor, Box, Card, Text, Title } from "@mantine/core";
+import { Anchor, Card, Center, Text, Title } from "@mantine/core";
 import { Link, useSearchParams } from "react-router";
 
 import AuthCard from "../components/AuthCard";
@@ -11,14 +11,7 @@ const RedefinicaoDeSenha = () => {
 
   if (!token || !email) {
     return (
-      <Box
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
+      <Center mih="100vh">
         <Card shadow="xl" w={400} maw="90vw" ta="center" p="xl">
           <Title order={4} mb="sm">
             Link inválido
@@ -30,7 +23,7 @@ const RedefinicaoDeSenha = () => {
             Voltar ao login
           </Anchor>
         </Card>
-      </Box>
+      </Center>
     );
   }
 

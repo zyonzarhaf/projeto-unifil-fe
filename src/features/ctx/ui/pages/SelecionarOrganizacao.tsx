@@ -38,7 +38,7 @@ const SelecionarOrganizacao = () => {
 
   return (
     <Container fluid>
-      <Paper shadow="sm" mb="lg" p="lg" radius="md">
+      <Paper mb="lg" p="lg">
         <Title order={3}>Selecionar Organização</Title>
         <Text c="dimmed">Escolha a organização na qual você deseja trabalhar</Text>
       </Paper>

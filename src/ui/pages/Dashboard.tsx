@@ -1,4 +1,4 @@
-import { Badge, Container, Grid, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Badge, Box, Container, Grid, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { IconChecklist, IconClipboard, IconMessage, IconUsers } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { NavLink } from "react-router";
@@ -25,7 +25,7 @@ type RecentTarefa = {
 };
 
 const StatCard = ({ title, value, icon: Icon }: { title: string; value: number; icon: typeof IconClipboard }) => (
-  <Paper shadow="sm" p="lg" radius="md" withBorder>
+  <Paper p="lg">
     <Group justify="space-between">
       <div>
         <Text size="xs" c="dimmed" tt="uppercase" fw={700}>{title}</Text>
@@ -63,7 +63,7 @@ const Dashboard = () => {
 
       <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Paper shadow="sm" p="lg" radius="md" withBorder>
+          <Paper p="lg">
             <Title order={4} mb="md">Tarefas por Status</Title>
             <Stack gap="sm">
               <Group justify="space-between">
@@ -83,7 +83,7 @@ const Dashboard = () => {
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Paper shadow="sm" p="lg" radius="md" withBorder>
+          <Paper p="lg">
             <Title order={4} mb="md">Atividade Recente</Title>
             {recentTarefas.length === 0 ? (
               <Text size="sm" c="dimmed">Nenhuma atividade recente</Text>
@@ -91,20 +91,20 @@ const Dashboard = () => {
               <Stack gap="xs">
                 {recentTarefas.map((t) => (
                   <Group key={t.id} justify="space-between" wrap="nowrap">
-                    <div style={{ minWidth: 0 }}>
-                      <Text
-                        size="sm"
-                        truncate
+                    <Box miw={0}>
+                      <Anchor
                         component={NavLink}
                         to={`/tarefas/${t.id}`}
-                        c="var(--mantine-color-text)"
-                        style={{ textDecoration: "none" }}
+                        size="sm"
+                        c="var(--app-text)"
+                        underline="never"
+                        truncate
                       >
                         {t.titulo}
-                      </Text>
+                      </Anchor>
                       <Text size="xs" c="dimmed">{t.projeto}</Text>
-                    </div>
-                    <Badge size="sm" variant="light" style={{ flexShrink: 0 }}>
+                    </Box>
+                    <Badge size="sm" variant="light" flex="0 0 auto">
                       {t.status}
                     </Badge>
                   </Group>

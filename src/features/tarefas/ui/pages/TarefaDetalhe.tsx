@@ -10,7 +10,7 @@ import { useTarefaDetalhe } from "../hooks";
 
 const TarefaDetalhe = () => {
   const { id } = useParams<{ id: string }>();
-  const { tarefaQuery, tarefa: rawTarefa, createComentarioMutation, deleteComentarioMutation, updateComentarioMutation } = useTarefaDetalhe(id!);
+  const { tarefaQuery, tarefa: rawTarefa, comentarios, createComentarioMutation, deleteComentarioMutation, updateComentarioMutation } = useTarefaDetalhe(id!);
   const tarefa = TarefaDetailAdapter({ tarefa: rawTarefa });
   const auth = useAuth();
   const currentUser = auth.data?.items[0];
@@ -41,19 +41,18 @@ const TarefaDetalhe = () => {
       </Group>
 
       {tarefa && (
-        <Paper shadow="sm" p="xl" radius="md" mb="lg">
+        <Paper p="xl" mb="lg">
           <Stack gap="xs">
             <Title order={3}>{tarefa.titulo}</Title>
             {tarefa.descricao && <Text>{tarefa.descricao}</Text>}
             <Group gap="sm">
-              {tarefa.status && <Badge>{tarefa.status.descricao}</Badge>}
-              {tarefa.etapa && <Badge variant="outline">{tarefa.etapa.descricao}</Badge>}
+              {tarefa.statusDescricao && <Badge>{tarefa.statusDescricao}</Badge>}
+              {tarefa.etapaDescricao && <Badge variant="outline">{tarefa.etapaDescricao}</Badge>}
             </Group>
-            <Text size="sm" c="dimmed">Responsável: {tarefa.user ? [tarefa.user.nome, tarefa.user.sobrenome].filter(Boolean).join(" ") : `Usuário #${tarefa.userId}`}</Text>
+            <Text size="sm" c="dimmed">Responsável: {tarefa.usuarioNome ?? `Usuário #${tarefa.usuarioId}`}</Text>
             <Group gap="lg">
               {tarefa.dataInicio && <Text size="sm">Início: {tarefa.dataInicio}</Text>}
               {tarefa.dataFim && <Text size="sm">Fim: {tarefa.dataFim}</Text>}
-              {tarefa.dataVencimento && <Text size="sm">Vencimento: {tarefa.dataVencimento}</Text>}
             </Group>
           </Stack>
         </Paper>
@@ -61,7 +60,7 @@ const TarefaDetalhe = () => {
 
       <Title order={4} mb="sm">Comentários</Title>
       <ComentarioList
-        comentarios={tarefa?.comentarios ?? []}
+        comentarios={comentarios}
         currentUserId={currentUser?.usuarioId}
         onReply={(conteudo, parentId) => handleComment(conteudo, parentId)}
         onEdit={(comentarioId, conteudo) => updateComentarioMutation.mutate({ comentarioId, conteudo })}

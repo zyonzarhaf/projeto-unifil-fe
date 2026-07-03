@@ -1,13 +1,22 @@
 import { Badge, Text } from "@mantine/core";
-import type { NodeProps } from "@xyflow/react";
 import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
+import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
 import RotateControl from "./RotateControl";
+import type { DiamondNode as DiamondNodeType, ResolvedEtapa, ResolvedTarefa } from "./types";
 
-const DiamondNode = ({ id, data, selected }: NodeProps) => {
+function getStatusBorderColor(entityData: ResolvedTarefa): string {
+  const desc = entityData.statusDescricao?.toLowerCase() ?? "";
+  if (desc.includes("conclu")) return "var(--mantine-color-green-5)";
+  if (desc.includes("andamento") || desc.includes("progresso")) return "var(--mantine-color-blue-5)";
+  if (desc.includes("bloque") || desc.includes("cancel")) return "var(--mantine-color-red-5)";
+  return "var(--app-border-subtle)";
+}
+
+const DiamondNode = ({ id, data, selected }: NodeProps<DiamondNodeType>) => {
   const { updateNodeData } = useReactFlow();
-  const rotation = (data.rotation as number) ?? 0;
+  const rotation = data.rotation ?? 0;
   const totalRotation = 45 + rotation;
 
   const onRotate = useCallback(
@@ -15,33 +24,76 @@ const DiamondNode = ({ id, data, selected }: NodeProps) => {
     [id, updateNodeData]
   );
 
+  const entityData = data.entityData;
+  const isTarefa = data.entity_type === "tarefa" && entityData;
+  const isEtapa = data.entity_type === "etapa" && entityData;
+
+  let borderColor = "var(--app-border-subtle)";
+  if (isTarefa) {
+    borderColor = getStatusBorderColor(entityData as ResolvedTarefa);
+  }
+
   return (
     <>
+      <NodeResizer isVisible={selected} minWidth={80} minHeight={80} />
       <div
         className="rotatable-node"
-        style={{ transform: `rotate(${totalRotation}deg)` }}
+        style={{
+          transform: `rotate(${totalRotation}deg)`,
+          width: "100%",
+          height: "100%",
+          border: `2px solid ${borderColor}`,
+          backgroundColor: "var(--app-bg)",
+          position: "relative",
+        }}
       >
         {selected && (
           <RotateControl nodeId={id} rotation={rotation} onRotate={onRotate} />
         )}
-        <NodeResizer isVisible={selected} minWidth={80} minHeight={80} />
         <Handle type="target" position={Position.Top} />
         <div
-          className="nodrag"
           style={{
             transform: `rotate(-${totalRotation}deg)`,
             textAlign: "center",
             padding: 8,
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            pointerEvents: "none",
           }}
         >
-          <Text size="xs" lineClamp={2}>
-            {String(data.label ?? "")}
-          </Text>
-          {data.entity_type ? (
-            <Badge size="xs" variant="light" mt={4}>
-              {String(data.entity_type)}
-            </Badge>
-          ) : null}
+          {isTarefa && (
+            <>
+              {(entityData as ResolvedTarefa).statusDescricao && (
+                <Badge size="xs" variant="light">
+                  {(entityData as ResolvedTarefa).statusDescricao}
+                </Badge>
+              )}
+              <Text size="10px" fw={600} ta="center" lineClamp={2}>
+                {(entityData as ResolvedTarefa).titulo || data.label}
+              </Text>
+            </>
+          )}
+
+          {isEtapa && (
+            <>
+              <Badge size="xs" variant="light" color="violet">
+                Etapa {(entityData as ResolvedEtapa).ordem ?? ""}
+              </Badge>
+              <Text size="10px" fw={600} ta="center" lineClamp={2}>
+                {(entityData as ResolvedEtapa).descricao || data.label}
+              </Text>
+            </>
+          )}
+
+          {!isTarefa && !isEtapa && (
+            <Text size="xs" lineClamp={2}>
+              {data.label}
+            </Text>
+          )}
         </div>
         <Handle type="source" position={Position.Bottom} />
       </div>

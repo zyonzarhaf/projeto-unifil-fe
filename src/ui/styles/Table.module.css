@@ -21,7 +21,7 @@
 
 .filterInputVisible {
   height: auto;
-  border-bottom: 1px solid var(--mantine-color-dimmed);
+  border-bottom: 2px solid var(--app-border-subtle);
 }
 
 .filterInputHidden {

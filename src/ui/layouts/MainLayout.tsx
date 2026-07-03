@@ -10,7 +10,6 @@ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Outlet } from "react-router";
 
 import DesktopAccountMenu from "@/ui/components/DesktopAccountMenu";
-import Logo from "@/ui/components/Logo";
 import MobileAccountMenu from "@/ui/components/MobileAccountMenu";
 import { filterLinks } from "@/ui/components/nav/helpers";
 import { groups, links } from "@/ui/components/nav/links";
@@ -67,7 +66,7 @@ const MainLayout = () => {
                   : <IconChevronRight size={20} />}
               </ActionIcon>
             )}
-            <Logo />
+
           </Group>
           <Group wrap="nowrap" gap="sm">
             <Box visibleFrom="sm">
@@ -96,7 +95,7 @@ const MainLayout = () => {
         </AppShell.Navbar>
       )}
 
-      <AppShell.Main bg="var(--mantine-color-body)">
+      <AppShell.Main bg="var(--app-bg)">
         <Outlet />
       </AppShell.Main>
     </AppShell>

@@ -47,7 +47,6 @@ const DesktopAccountMenu = () => {
         <Avatar
           size={32}
           radius="xl"
-          style={{ cursor: "pointer" }}
         >
           <IconUser size={18} />
         </Avatar>

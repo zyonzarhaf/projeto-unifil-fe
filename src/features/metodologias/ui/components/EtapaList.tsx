@@ -19,7 +19,7 @@ const EtapaList = ({ etapas, onMove, onDelete, deleting }: Props) => {
   return (
     <Stack gap="sm" mt="md">
       {etapas.map((etapa, index) => (
-        <Paper key={etapa.id} shadow="xs" p="sm" radius="md" withBorder>
+        <Paper key={etapa.id} p="sm">
           <Group justify="space-between" wrap="nowrap">
             <Group gap="md">
               <Text fw={700} c="dimmed" w={30}>{index + 1}</Text>

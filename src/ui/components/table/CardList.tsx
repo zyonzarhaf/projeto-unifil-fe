@@ -25,7 +25,7 @@ import TablePagination from "./TablePagination";
 const borderStyle = {
   padding: "6px 0",
   borderBottom:
-    "1px solid var(--mantine-color-default-border)",
+    "2px solid var(--app-border-subtle)",
 };
 
 const lastRowStyle = { padding: "6px 0" };
@@ -173,7 +173,7 @@ const CardList = <TData,>({ serverTable }: CardListProps<TData>) => {
             .filter((cell) => cell.column.id !== "acoes");
 
           return (
-            <Paper key={row.id} withBorder p="sm" radius="sm">
+            <Paper key={row.id} withBorder p="sm">
               <Group justify="space-between" mb="xs">
                 <Text fw={700} size="sm">
                   {dataCells[0] &&

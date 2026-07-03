@@ -52,6 +52,7 @@ const EditarPapel = lazy(() => import("@/features/papeis/ui/pages/EditarPapel"))
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/dates/styles.css";
+import "@/index.css";
 
 const queryClient = new QueryClient();
 
