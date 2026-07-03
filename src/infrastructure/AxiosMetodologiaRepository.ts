@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosMetodologiaRepository = (
   apiResponseTransformer: ApiResponseTransformer<Metodologia>
 ): MetodologiaRepository => ({
-  findMetodologias: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.METODOLOGIAS, { params });
+  findMetodologias: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.METODOLOGIAS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getMetodologiaById: async (id) => {

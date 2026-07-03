@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosComentarioRepository = (
   apiResponseTransformer: ApiResponseTransformer<Comentario>
 ): ComentarioRepository => ({
-  findComentarios: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.COMENTARIOS, { params });
+  findComentarios: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.COMENTARIOS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getComentarioById: async (id) => {

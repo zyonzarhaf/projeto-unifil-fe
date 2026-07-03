@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosTarefaRepository = (
   apiResponseTransformer: ApiResponseTransformer<Tarefa>
 ): TarefaRepository => ({
-  findTarefas: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.TAREFAS, { params });
+  findTarefas: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.TAREFAS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getTarefaById: async (id) => {

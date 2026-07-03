@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosStatusRepository = (
   apiResponseTransformer: ApiResponseTransformer<Status>
 ): StatusRepository => ({
-  findStatus: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.STATUS, { params });
+  findStatus: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.STATUS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getStatusById: async (id) => {

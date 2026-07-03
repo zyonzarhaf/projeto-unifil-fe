@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosEtapaRepository = (
   apiResponseTransformer: ApiResponseTransformer<Etapa>
 ): EtapaRepository => ({
-  findEtapas: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.ETAPAS, { params });
+  findEtapas: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.ETAPAS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getEtapaById: async (id) => {

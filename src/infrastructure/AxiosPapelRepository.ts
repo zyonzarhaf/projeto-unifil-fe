@@ -7,8 +7,8 @@ import type { ApiResponseTransformer } from "@/types";
 const AxiosPapelRepository = (
   apiResponseTransformer: ApiResponseTransformer<Papel>
 ): PapelRepository => ({
-  findPapeis: async (params = {}) => {
-    const { data } = await apiClient.get(API_ROUTES.PAPEIS, { params });
+  findPapeis: async (params = {}, options) => {
+    const { data } = await apiClient.get(API_ROUTES.PAPEIS, { params, ...(options?.signal && { signal: options.signal }) });
     return apiResponseTransformer.transformApiResponse(data);
   },
   getPapelById: async (id) => {
