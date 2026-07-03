@@ -5,8 +5,8 @@ import { ComentarioForm, ComentarioList } from "@/features/comentarios/ui/compon
 import { BreadCrumbs, PageLoader } from "@/ui/components";
 import { useAuth } from "@/ui/context";
 
-import { useTarefaDetalhe } from "../hooks";
 import TarefaDetailAdapter from "../adapters/TarefaDetailAdapter";
+import { useTarefaDetalhe } from "../hooks";
 
 const TarefaDetalhe = () => {
   const { id } = useParams<{ id: string }>();

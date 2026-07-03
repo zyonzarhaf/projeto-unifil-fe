@@ -1,6 +1,5 @@
-import { useForm } from "@mantine/form";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
-import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useCallback, useEffect } from "react";
 
 import { ProjetoMapper } from "@/infrastructure";
@@ -36,7 +35,7 @@ const useProjetoForm = (id?: string | undefined) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(projetoFormSchema),
+    validate: schemaResolver(projetoFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -64,7 +63,19 @@ const useProjetoForm = (id?: string | undefined) => {
 
 
 
-  return { ...form, selectOptions, submit };
+  return {
+    ...form,
+    selectOptions,
+    error:
+      createProjetoMutation.error || updateProjetoMutation.error,
+    isError:
+      createProjetoMutation.isError ||
+      updateProjetoMutation.isError,
+    isPending:
+      createProjetoMutation.isPending ||
+      updateProjetoMutation.isPending,
+    submit,
+  };
 };
 
 export default useProjetoForm;

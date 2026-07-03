@@ -1,5 +1,4 @@
-import { useForm } from "@mantine/form";
-import { zod4Resolver } from "mantine-form-zod-resolver";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
 import { PapelMapper } from "@/infrastructure";
@@ -19,7 +18,7 @@ const usePapelForm = (id?: string | undefined) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(papelFormSchema),
+    validate: schemaResolver(papelFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -46,7 +45,19 @@ const usePapelForm = (id?: string | undefined) => {
 
 
 
-  return { ...form, selectOptions, submit };
+  return {
+    ...form,
+    selectOptions,
+    error:
+      createPapelMutation.error || updatePapelMutation.error,
+    isError:
+      createPapelMutation.isError ||
+      updatePapelMutation.isError,
+    isPending:
+      createPapelMutation.isPending ||
+      updatePapelMutation.isPending,
+    submit,
+  };
 };
 
 export default usePapelForm;

@@ -18,7 +18,7 @@ type Props = {
   deleteLoading?: boolean;
 };
 
-const LINE_COLOR = "var(--mantine-color-gray-4)";
+const LINE_COLOR = "var(--mantine-color-default-border)";
 const CONNECTOR_WIDTH = 24;
 const LINE_WIDTH = 2;
 const LINE_LEFT = CONNECTOR_WIDTH / 2 - LINE_WIDTH / 2;

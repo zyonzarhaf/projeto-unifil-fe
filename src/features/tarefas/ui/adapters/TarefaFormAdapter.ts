@@ -1,6 +1,6 @@
+import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
 import type { Projeto, Status, Tarefa } from "@/domain-model";
 import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
-import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
 
 type Props = {
   tarefa: Tarefa | undefined;

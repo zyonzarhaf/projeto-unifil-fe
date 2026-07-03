@@ -6,10 +6,10 @@ import { NavLink, useParams } from "react-router";
 import type { Tarefa } from "@/domain-model";
 import { BreadCrumbs, PageLoader } from "@/ui/components";
 
+import ProjetoDetailAdapter from "../adapters/ProjetoDetailAdapter";
 import MembrosSection from "../components/MembrosSection";
 import ProjetoHeader from "../components/ProjetoHeader";
 import TarefasPorEtapa from "../components/TarefasPorEtapa";
-import ProjetoDetailAdapter from "../adapters/ProjetoDetailAdapter";
 import { useProjetoDetalhe, useProjetoMembros } from "../hooks";
 
 const ProjetoDetalhe = () => {

@@ -1,6 +1,6 @@
 import type { Tarefa } from "@/domain-model";
-import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
 import type { Pagination } from "@/types";
+import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
 
 type Props = {
   tarefas: Tarefa[];

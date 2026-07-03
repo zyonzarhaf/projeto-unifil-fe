@@ -1,5 +1,4 @@
-import { useForm } from "@mantine/form";
-import { zod4Resolver } from "mantine-form-zod-resolver";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
 import { StatusMapper } from "@/infrastructure";
@@ -19,7 +18,7 @@ const useStatusForm = (id?: string | undefined) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(statusFormSchema),
+    validate: schemaResolver(statusFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -46,7 +45,19 @@ const useStatusForm = (id?: string | undefined) => {
 
 
 
-  return { ...form, selectOptions, submit };
+  return {
+    ...form,
+    selectOptions,
+    error:
+      createStatusMutation.error || updateStatusMutation.error,
+    isError:
+      createStatusMutation.isError ||
+      updateStatusMutation.isError,
+    isPending:
+      createStatusMutation.isPending ||
+      updateStatusMutation.isPending,
+    submit,
+  };
 };
 
 export default useStatusForm;

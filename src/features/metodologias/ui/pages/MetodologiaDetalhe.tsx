@@ -68,6 +68,7 @@ const MetodologiaDetalhe = () => {
         </Box>
         <Group>
           <Button variant="light" component={NavLink} to="/metodologias">Voltar</Button>
+          <Button variant="outline" component={NavLink} to={`/metodologias/${id}/canvas`}>Canvas</Button>
           <Button component={NavLink} to={`/metodologias/${id}/editar`}>Editar</Button>
         </Group>
       </Group>

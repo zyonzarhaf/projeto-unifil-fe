@@ -1,7 +1,7 @@
 import { ActionIcon, Button, Group, Paper, Select, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import { useState } from "react";
 import { IconX } from "@tabler/icons-react";
+import { useState } from "react";
 
 import type { TenantUsuario } from "@/application-services/TenantUsuarioRepository";
 

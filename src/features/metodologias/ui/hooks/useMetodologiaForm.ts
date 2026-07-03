@@ -1,5 +1,4 @@
-import { useForm } from "@mantine/form";
-import { zod4Resolver } from "mantine-form-zod-resolver";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
 import { MetodologiaMapper } from "@/infrastructure";
@@ -19,7 +18,7 @@ const useMetodologiaForm = (id?: string | undefined) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(metodologiaFormSchema),
+    validate: schemaResolver(metodologiaFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -46,7 +45,19 @@ const useMetodologiaForm = (id?: string | undefined) => {
 
 
 
-  return { ...form, selectOptions, submit };
+  return {
+    ...form,
+    selectOptions,
+    error:
+      createMetodologiaMutation.error || updateMetodologiaMutation.error,
+    isError:
+      createMetodologiaMutation.isError ||
+      updateMetodologiaMutation.isError,
+    isPending:
+      createMetodologiaMutation.isPending ||
+      updateMetodologiaMutation.isPending,
+    submit,
+  };
 };
 
 export default useMetodologiaForm;

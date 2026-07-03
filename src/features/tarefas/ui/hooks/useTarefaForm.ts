@@ -1,7 +1,6 @@
-import { useForm } from "@mantine/form";
+import { schemaResolver, useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useCallback, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 
@@ -57,7 +56,7 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(tarefaFormSchema),
+    validate: schemaResolver(tarefaFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -127,6 +126,14 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   return {
     ...form,
     selectOptions: { ...selectOptions, etapas: etapasOptions },
+    error:
+      createTarefaMutation.error || updateTarefaMutation.error,
+    isError:
+      createTarefaMutation.isError ||
+      updateTarefaMutation.isError,
+    isPending:
+      createTarefaMutation.isPending ||
+      updateTarefaMutation.isPending,
     submit,
     tarefa,
   };

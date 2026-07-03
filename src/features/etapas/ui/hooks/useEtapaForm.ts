@@ -1,6 +1,5 @@
-import { useForm } from "@mantine/form";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
-import { zod4Resolver } from "mantine-form-zod-resolver";
 import { useCallback, useEffect } from "react";
 
 import { EtapaMapper } from "@/infrastructure";
@@ -29,7 +28,7 @@ const useEtapaForm = (id?: string) => {
 
   const form = useForm({
     initialValues,
-    validate: zod4Resolver(etapaFormSchema),
+    validate: schemaResolver(etapaFormSchema),
     validateInputOnBlur: true,
   });
 
@@ -55,7 +54,19 @@ const useEtapaForm = (id?: string) => {
     [id, createEtapaMutation, updateEtapaMutation]
   );
 
-  return { ...form, selectOptions, submit };
+  return {
+    ...form,
+    selectOptions,
+    error:
+      createEtapaMutation.error || updateEtapaMutation.error,
+    isError:
+      createEtapaMutation.isError ||
+      updateEtapaMutation.isError,
+    isPending:
+      createEtapaMutation.isPending ||
+      updateEtapaMutation.isPending,
+    submit,
+  };
 };
 
 export default useEtapaForm;
