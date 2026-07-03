@@ -9,16 +9,16 @@ const AxiosUsuarioRepository = (
   apiResponseTransformer: ApiResponseTransformer<Usuario>
 ): UsuarioRepository => ({
   createUsuario: async (dto) => {
-    const { data } = await apiClient.post(API_ROUTES.TENANT_USUARIOS, dto);
+    const { data } = await apiClient.post(API_ROUTES.USUARIOS, dto);
     return apiResponseTransformer.transformApiResponse(data);
   },
 
   deleteUsuarioById: async (id) => {
-    await apiClient.delete(`${API_ROUTES.TENANT_USUARIOS}/${id}`);
+    await apiClient.delete(`${API_ROUTES.USUARIOS}/${id}`);
   },
 
   findUsuarios: async (params = {}, options) => {
-    const { data } = await apiClient.get(API_ROUTES.TENANT_USUARIOS, {
+    const { data } = await apiClient.get(API_ROUTES.USUARIOS, {
       params,
       ...(options?.signal && { signal: options.signal }),
     });
@@ -26,12 +26,12 @@ const AxiosUsuarioRepository = (
   },
 
   getUsuarioById: async (id) => {
-    const { data } = await apiClient.get(`${API_ROUTES.TENANT_USUARIOS}/${id}`);
+    const { data } = await apiClient.get(`${API_ROUTES.USUARIOS}/${id}`);
     return apiResponseTransformer.transformApiResponse(data);
   },
 
   updateUsuarioById: async (id, dto) => {
-    const { data } = await apiClient.put(`${API_ROUTES.TENANT_USUARIOS}/${id}`, dto);
+    const { data } = await apiClient.put(`${API_ROUTES.USUARIOS}/${id}`, dto);
     return apiResponseTransformer.transformApiResponse(data);
   },
 });

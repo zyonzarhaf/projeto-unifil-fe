@@ -20,5 +20,5 @@ export const API_ROUTES = {
   PROJETOS: '/projetos',
   STATUS: '/status',
   TAREFAS: '/tarefas',
-  TENANT_USUARIOS: '/tenant-usuarios',
+  USUARIOS: '/usuarios',
 } as const;
