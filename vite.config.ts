@@ -18,7 +18,7 @@ export const viteConfig = defineConfig({
           'vendor-mantine-core': ['@mantine/core', '@mantine/hooks'],
           'vendor-mantine-extras': ['@mantine/form', '@mantine/notifications', '@mantine/modals', '@mantine/dates'],
           'vendor-query': ['@tanstack/react-query'],
-          'vendor-utils': ['axios', 'luxon', 'zod'],
+          'vendor-utils': ['axios', 'dayjs', 'zod'],
         },
       },
     }
