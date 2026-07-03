@@ -6,15 +6,22 @@ import {
   Stack,
   TextInput,
 } from "@mantine/core";
+import { useNavigate } from "react-router";
 
 import { useMetodologiaForm } from "../hooks";
 
 const MetodologiaForm = ({ id }: { id?: string | undefined }) => {
   const form = useMetodologiaForm(id);
+  const navigate = useNavigate();
 
   return (
     <Paper shadow="sm" p="xl" radius="md" mt="lg">
-      <form onSubmit={form.onSubmit(formData => form.submit(formData))}>
+      <form
+        onSubmit={form.onSubmit(async (formData) => {
+          await form.submit(formData);
+          navigate("/metodologias");
+        })}
+      >
         <Stack gap="md">
           <Grid>
             <Grid.Col span={{ base: 12, md: 6 }}>
@@ -35,8 +42,24 @@ const MetodologiaForm = ({ id }: { id?: string | undefined }) => {
             >
               Apagar Tudo
             </Button>
+
+            {!id && (
+              <Button
+                variant="outline"
+                loading={form.submitting}
+                onClick={() =>
+                  form.onSubmit(async (formData) => {
+                    await form.submit(formData);
+                    form.reset();
+                  })()
+                }
+              >
+                Salvar e Continuar
+              </Button>
+            )}
+
             <Button type="submit" loading={form.submitting}>
-              {id ? 'Atualizar' : 'Criar'}
+              {id ? "Atualizar" : "Salvar e Sair"}
             </Button>
           </Group>
         </Stack>

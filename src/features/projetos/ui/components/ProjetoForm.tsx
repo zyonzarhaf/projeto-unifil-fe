@@ -7,6 +7,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
+import { useNavigate } from "react-router";
 
 import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
@@ -14,10 +15,16 @@ import { useProjetoForm } from "../hooks";
 
 const ProjetoForm = ({ id }: { id?: string | undefined }) => {
   const form = useProjetoForm(id);
+  const navigate = useNavigate();
 
   return (
     <Paper shadow="sm" p="xl" radius="md" mt="lg">
-      <form onSubmit={form.onSubmit(formData => form.submit(formData))}>
+      <form
+        onSubmit={form.onSubmit(async (formData) => {
+          await form.submit(formData);
+          navigate("/projetos");
+        })}
+      >
         <Stack gap="md">
           <Grid mb="lg">
             <Grid.Col span={{ base: 12, sm: 4 }}>
@@ -102,8 +109,24 @@ const ProjetoForm = ({ id }: { id?: string | undefined }) => {
             >
               Apagar Tudo
             </Button>
+
+            {!id && (
+              <Button
+                variant="outline"
+                loading={form.submitting}
+                onClick={() =>
+                  form.onSubmit(async (formData) => {
+                    await form.submit(formData);
+                    form.reset();
+                  })()
+                }
+              >
+                Salvar e Continuar
+              </Button>
+            )}
+
             <Button type="submit" loading={form.submitting}>
-              {id ? 'Atualizar' : 'Criar'}
+              {id ? "Atualizar" : "Salvar e Sair"}
             </Button>
           </Group>
         </Stack>

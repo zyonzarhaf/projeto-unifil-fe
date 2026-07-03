@@ -8,6 +8,7 @@ import {
   TextInput,
   Textarea,
 } from "@mantine/core";
+import { useNavigate } from "react-router";
 
 import InfiniteSelect from "@/ui/components/InfiniteSelect";
 
@@ -20,10 +21,16 @@ type Props = {
 
 const TarefaForm = ({ id, defaultProjetoId }: Props) => {
   const form = useTarefaForm(id, { defaultProjetoId });
+  const navigate = useNavigate();
 
   return (
     <Paper shadow="sm" p="xl" radius="md" mt="lg">
-      <form onSubmit={form.onSubmit((formData) => form.submit(formData))}>
+      <form
+        onSubmit={form.onSubmit(async (formData) => {
+          await form.submit(formData);
+          navigate("/tarefas");
+        })}
+      >
         <Stack gap="md">
           <Grid>
             <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -120,11 +127,31 @@ const TarefaForm = ({ id, defaultProjetoId }: Props) => {
           </Grid>
 
           <Group justify="flex-end" mt="xl">
-            <Button variant="light" onClick={form.reset} disabled={form.submitting}>
+            <Button
+              variant="light"
+              onClick={form.reset}
+              disabled={form.submitting}
+            >
               Apagar Tudo
             </Button>
+
+            {!id && (
+              <Button
+                variant="outline"
+                loading={form.submitting}
+                onClick={() =>
+                  form.onSubmit(async (formData) => {
+                    await form.submit(formData);
+                    form.reset();
+                  })()
+                }
+              >
+                Salvar e Continuar
+              </Button>
+            )}
+
             <Button type="submit" loading={form.submitting}>
-              {id ? "Atualizar" : "Criar"}
+              {id ? "Atualizar" : "Salvar e Sair"}
             </Button>
           </Group>
         </Stack>

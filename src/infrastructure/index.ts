@@ -10,6 +10,7 @@ export { default as TarefaMapper } from "./TarefaMapper";
 export { default as UsuarioMapper } from "./UsuarioMapper";
 export { default as AxiosTenantUsuarioRepository } from "./AxiosTenantUsuarioRepository";
 export { default as AxiosProjetoUsuarioRepository } from "./AxiosProjetoUsuarioRepository";
+export type { ComentarioCreationDto } from "./ComentarioCreationDto";
 export type { ComentarioResponseDto } from "./ComentarioResponseDto";
 export type { EtapaResponseDto } from "./EtapaResponseDto";
 export type { EtapaCreationDto } from "./EtapaCreationDto";

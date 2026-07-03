@@ -1,6 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { ComentarioCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 const useTarefaDetalhe = (id: string) => {
@@ -15,7 +16,7 @@ const useTarefaDetalhe = (id: string) => {
   });
 
   const createComentarioMutation = useMutation({
-    mutationFn: (dto: unknown) => comentarioService.createComentario(dto),
+    mutationFn: (dto: ComentarioCreationDto) => comentarioService.createComentario(dto),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário adicionado!", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["tarefa", id] });

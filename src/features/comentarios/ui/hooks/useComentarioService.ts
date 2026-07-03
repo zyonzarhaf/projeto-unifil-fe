@@ -1,6 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+import type { ComentarioCreationDto } from "@/infrastructure";
 import { useService } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
@@ -63,14 +64,14 @@ const useComentarioService = ({
   };
 
   const createComentarioMutation = useMutation({
-    mutationFn: (dto: unknown) => comentarioService.createComentario(dto),
+    mutationFn: (dto: ComentarioCreationDto) => comentarioService.createComentario(dto),
     onSuccess: () =>
       handleMutationSuccess("Comentário criado com sucesso!", onCreateSuccess),
     onError: handleMutationError,
   });
 
   const updateComentarioMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: unknown }) =>
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<ComentarioCreationDto> }) =>
       comentarioService.updateComentarioById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Comentário atualizado com sucesso!", onUpdateSuccess),
