@@ -28,10 +28,6 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
     header: "Status",
     meta: { input: { type: "text" }, sortable: true },
   }),
-  columnHelper.accessor("dataVencimento", {
-    header: "Vencimento",
-    meta: { sortable: true },
-  }),
   columnHelper.display({
     id: "acoes",
     header: "Ações",

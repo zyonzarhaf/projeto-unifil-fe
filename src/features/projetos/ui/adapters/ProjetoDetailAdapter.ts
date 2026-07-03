@@ -1,8 +1,5 @@
 import type { Projeto } from "@/domain-model";
-import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
-
-const fmt = (iso: string | null) =>
-  iso != null ? isoDateStringToLocalDateString(iso, "dd/MM/yyyy") : null;
+import { toLocalDateString } from "@/ui/utils/formatters";
 
 type Props = {
   projeto: Projeto | undefined;
@@ -13,17 +10,9 @@ const ProjetoDetailAdapter = ({ projeto }: Props) => {
 
   return {
     ...projeto,
-    dataInicio: fmt(projeto.dataInicio),
-    dataFim: fmt(projeto.dataFim),
-    dataVencimento: fmt(projeto.dataVencimento),
-    ...(projeto.tarefas && {
-      tarefas: projeto.tarefas.map((t) => ({
-        ...t,
-        dataInicio: fmt(t.dataInicio),
-        dataFim: fmt(t.dataFim),
-        dataVencimento: fmt(t.dataVencimento),
-      })),
-    }),
+    dataInicio: projeto.dataInicio ? toLocalDateString(projeto.dataInicio) : null,
+    dataFim: projeto.dataFim ? toLocalDateString(projeto.dataFim) : null,
+    dataVencimento: projeto.dataVencimento ? toLocalDateString(projeto.dataVencimento) : null,
   };
 };
 

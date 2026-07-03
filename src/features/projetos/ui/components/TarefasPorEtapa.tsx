@@ -13,8 +13,7 @@ const TarefaRow = ({ tarefa }: { tarefa: Tarefa }) => (
   <Group justify="space-between" p="xs">
     <Text size="sm">{tarefa.titulo}</Text>
     <Group gap="xs">
-      {tarefa.status && <Badge size="sm" variant="light">{tarefa.status.descricao}</Badge>}
-      {tarefa.dataVencimento && <Text size="xs" c="dimmed">{tarefa.dataVencimento}</Text>}
+      {tarefa.statusDescricao && <Badge size="sm" variant="light">{tarefa.statusDescricao}</Badge>}
       <ActionIcon variant="subtle" size="sm" component={NavLink} to={`/tarefas/${tarefa.id}`} title="Ver">
         <IconEye size={14} />
       </ActionIcon>

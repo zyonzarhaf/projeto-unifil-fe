@@ -1,7 +1,5 @@
 import { z } from "zod/v4";
 
-import { localDateStringToIsoDateString } from "@/ui/utils/formatters";
-
 const tarefaFormSchema = z.object({
   titulo: z.string().trim().min(1, { message: "Título é obrigatório" }),
 
@@ -28,9 +26,8 @@ const tarefaFormSchema = z.object({
     .nullish()
     .transform((val) => (val ? Number(val) : null)),
 
-  dataInicio: z.union([z.literal(""), z.iso.date()]).transform((val) => val !== "" ? localDateStringToIsoDateString(val) : null),
-  dataFim: z.union([z.literal(""), z.iso.date()]).transform((val) => val !== "" ? localDateStringToIsoDateString(val) : null),
-  dataVencimento: z.union([z.literal(""), z.iso.date()]).transform((val) => val !== "" ? localDateStringToIsoDateString(val) : null),
+  dataInicio: z.string().transform((val) => val || null),
+  dataFim: z.string().transform((val) => val || null),
 });
 
 export default tarefaFormSchema;

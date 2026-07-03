@@ -1,8 +1,5 @@
 import type { Tarefa } from "@/domain-model";
-import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
-
-const fmt = (iso: string | null) =>
-  iso != null ? isoDateStringToLocalDateString(iso, "dd/MM/yyyy") : null;
+import { toLocalDateString } from "@/ui/utils/formatters";
 
 type Props = {
   tarefa: Tarefa | undefined;
@@ -13,9 +10,8 @@ const TarefaDetailAdapter = ({ tarefa }: Props) => {
 
   return {
     ...tarefa,
-    dataInicio: fmt(tarefa.dataInicio),
-    dataFim: fmt(tarefa.dataFim),
-    dataVencimento: fmt(tarefa.dataVencimento),
+    dataInicio: tarefa.dataInicio ? toLocalDateString(tarefa.dataInicio) : null,
+    dataFim: tarefa.dataFim ? toLocalDateString(tarefa.dataFim) : null,
   };
 };
 

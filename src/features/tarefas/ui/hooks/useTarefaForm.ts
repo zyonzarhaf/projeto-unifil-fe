@@ -1,6 +1,7 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { useEtapaService } from "@/features/etapas/ui/hooks";
 import { useProjetoService } from "@/features/projetos/ui/hooks";
 import { useStatusService } from "@/features/status/ui/hooks";
 import { useUsuarioService } from "@/features/usuarios/ui/hooks";
@@ -22,6 +23,8 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const [searchProjetos, setSearchProjetos] = useState("");
   const [searchStatus, setSearchStatus] = useState("");
   const [searchUsuarios, setSearchUsuarios] = useState("");
+  const [searchEtapas, setSearchEtapas] = useState("");
+  const [selectedProjetoId, setSelectedProjetoId] = useState(defaultProjetoId ?? "");
 
   const { tarefa, createTarefaMutation, updateTarefaMutation } =
     useTarefaService({ id, tarefa: { enabled: !!id } });
@@ -47,11 +50,22 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     },
   });
 
+  const { etapasInfinite } = useEtapaService({
+    etapasInfinite: {
+      enabled: true,
+      params: {
+        ...(searchEtapas && { "filter[descricao]": searchEtapas }),
+        ...(selectedProjetoId && { "filter[projeto_id]": selectedProjetoId }),
+      },
+    },
+  });
+
   const { form: adapterValues, selectOptions } = TarefaFormAdapter({
     tarefa: tarefa.data?.items[0],
     projetos: projetosInfinite.data,
     status: statusListInfinite.data,
     usuarios: usuariosInfinite.data,
+    etapas: etapasInfinite.data,
   });
 
   const initialValues = {
@@ -65,20 +79,9 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     validateInputOnBlur: true,
   });
 
-  const selectedProjeto = useMemo(() => {
-    const pid = form.values.projetoId;
-    if (!pid) return null;
-    return projetosInfinite.data.find((p) => p.id === Number(pid)) ?? null;
-  }, [form.values.projetoId, projetosInfinite.data]);
-
-  const etapasOptions = useMemo(
-    () =>
-      (selectedProjeto?.metodologia?.etapas ?? []).map((e) => ({
-        value: String(e.id),
-        label: e.descricao,
-      })),
-    [selectedProjeto]
-  );
+  useEffect(() => {
+    setSelectedProjetoId(form.values.projetoId);
+  }, [form.values.projetoId]);
 
   useEffect(() => {
     if (id && tarefa.data?.items[0]) {
@@ -104,14 +107,16 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
 
   return {
     ...form,
-    selectOptions: { ...selectOptions, etapas: etapasOptions },
+    selectOptions,
     submit,
     setSearchProjetos,
     setSearchStatus,
     setSearchUsuarios,
+    setSearchEtapas,
     projetosInfiniteScroll: toInfiniteScroll(projetosInfinite),
     statusInfiniteScroll: toInfiniteScroll(statusListInfinite),
     usuariosInfiniteScroll: toInfiniteScroll(usuariosInfinite),
+    etapasInfiniteScroll: toInfiniteScroll(etapasInfinite),
   };
 };
 

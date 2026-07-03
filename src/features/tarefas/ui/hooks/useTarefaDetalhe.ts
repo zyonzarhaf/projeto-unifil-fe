@@ -15,11 +15,17 @@ const useTarefaDetalhe = (id: string) => {
     enabled: !!id,
   });
 
+  const comentariosQuery = useQuery({
+    queryKey: ["comentarios", { tarefa_id: id }],
+    queryFn: () => comentarioService.findComentarios({ "filter[tarefa_id]": id }),
+    enabled: !!id,
+  });
+
   const createComentarioMutation = useMutation({
     mutationFn: (dto: ComentarioCreationDto) => comentarioService.createComentario(dto),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário adicionado!", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["tarefa", id] });
+      queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });
     },
     onError: (error: Error) => {
       notifications.show({ title: "Comentários", message: error.message, color: "red" });
@@ -30,7 +36,7 @@ const useTarefaDetalhe = (id: string) => {
     mutationFn: (comentarioId: number) => comentarioService.deleteComentarioById(comentarioId),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário removido.", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["tarefa", id] });
+      queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });
     },
     onError: (error: Error) => {
       notifications.show({ title: "Comentários", message: error.message, color: "red" });
@@ -42,7 +48,7 @@ const useTarefaDetalhe = (id: string) => {
       comentarioService.updateComentarioById(comentarioId, { conteudo }),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário editado.", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["tarefa", id] });
+      queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });
     },
     onError: (error: Error) => {
       notifications.show({ title: "Comentários", message: error.message, color: "red" });
@@ -52,6 +58,7 @@ const useTarefaDetalhe = (id: string) => {
   return {
     tarefaQuery,
     tarefa: tarefaQuery.data?.items[0],
+    comentarios: comentariosQuery.data?.items ?? [],
     createComentarioMutation,
     deleteComentarioMutation,
     updateComentarioMutation,

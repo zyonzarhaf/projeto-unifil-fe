@@ -7,26 +7,24 @@ import type { Tarefa } from "@/domain-model";
 import { BreadCrumbs, PageLoader } from "@/ui/components";
 
 import ProjetoDetailAdapter from "../adapters/ProjetoDetailAdapter";
-import MembrosSection from "../components/MembrosSection";
 import ProjetoHeader from "../components/ProjetoHeader";
 import TarefasPorEtapa from "../components/TarefasPorEtapa";
-import { useProjetoDetalhe, useProjetoMembros } from "../hooks";
+import { useProjetoDetalhe } from "../hooks";
 
 const ProjetoDetalhe = () => {
   const { id } = useParams<{ id: string }>();
-  const { projetoQuery, projeto: rawProjeto } = useProjetoDetalhe(id!);
+  const { projetoQuery, projeto: rawProjeto, tarefas, etapas } = useProjetoDetalhe(id!);
   const projeto = ProjetoDetailAdapter({ projeto: rawProjeto });
-  const { membros, availableUsuarios } = useProjetoMembros(id!);
 
   const tarefasPorEtapa = useMemo(() => {
     const map = new Map<number | null, Tarefa[]>();
-    for (const tarefa of (projeto?.tarefas ?? []) as Tarefa[]) {
+    for (const tarefa of tarefas) {
       const key = tarefa.etapaId;
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(tarefa);
     }
     return map;
-  }, [projeto?.tarefas]);
+  }, [tarefas]);
 
   if (projetoQuery.isPending) return <PageLoader />;
 
@@ -48,23 +46,13 @@ const ProjetoDetalhe = () => {
         <ProjetoHeader
           titulo={projeto.titulo}
           descricao={projeto.descricao}
-          status={projeto.status ?? undefined}
-          metodologia={projeto.metodologia?.descricao}
+          status={projeto.statusDescricao ?? undefined}
+          metodologia={projeto.metodologiaDescricao ?? undefined}
           dataInicio={projeto.dataInicio}
           dataFim={projeto.dataFim}
           dataVencimento={projeto.dataVencimento}
         />
       )}
-
-      {/* TODO: Re-enable once useProjetoMembros implements addMembro/removeMembro */}
-      {/* <MembrosSection
-        membros={membros}
-        availableUsuarios={availableUsuarios}
-        onAdd={(usuarioId) => addMembro.mutate(usuarioId)}
-        onRemove={(usuarioId) => removeMembro.mutate(usuarioId)}
-        adding={addMembro.isPending}
-        removing={removeMembro.isPending}
-      /> */}
 
       {projeto && (
         <>
@@ -80,7 +68,7 @@ const ProjetoDetalhe = () => {
             </Button>
           </Group>
           <TarefasPorEtapa
-            etapas={projeto.metodologia?.etapas ?? []}
+            etapas={etapas}
             tarefasPorEtapa={tarefasPorEtapa}
           />
         </>

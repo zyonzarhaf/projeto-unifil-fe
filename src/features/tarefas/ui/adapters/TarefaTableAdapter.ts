@@ -1,6 +1,5 @@
 import type { Tarefa } from "@/domain-model";
 import type { Pagination } from "@/types";
-import { isoDateStringToLocalDateString } from "@/ui/utils/formatters";
 
 type Props = {
   tarefas: Tarefa[];
@@ -11,9 +10,8 @@ const TarefaTableAdapter = ({ tarefas, pagination }: Props) => ({
   table: tarefas.map((t) => ({
     id: t.id,
     titulo: t.titulo ?? "N/a",
-    projeto: t.projeto?.titulo ?? "N/a",
-    status: t.status?.descricao ?? "N/a",
-    dataVencimento: t.dataVencimento != null ? isoDateStringToLocalDateString(t.dataVencimento, "dd/MM/yyyy") : "N/a",
+    projeto: t.projetoTitulo ?? "N/a",
+    status: t.statusDescricao ?? "N/a",
   })),
   pagination,
   selectOptions: {},
