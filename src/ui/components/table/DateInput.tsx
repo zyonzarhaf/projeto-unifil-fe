@@ -1,125 +1,123 @@
 import {
-  ActionIcon,
   Button,
   Group,
   Popover,
   SegmentedControl,
   Stack,
-  Text,
   TextInput,
 } from "@mantine/core";
-import { IconCalendar, IconX } from "@tabler/icons-react";
 import { useCallback, useState } from "react";
 
 import {
-  isoDateStringToLocalDateString,
-  localDateInputToIsoDateString,
-  localDatetimeToUtcIsoString,
+  toLocalDateString,
+  toIsoDateString,
+  localeDateFormat,
+  localeDateTimeFormat,
 } from "@/ui/utils/formatters";
 
 import DatePicker from "./DatePicker";
-
-type DateFilterMode = "single" | "range";
+import type { DatePickerMode } from "./types";
 
 type DateInputProps = {
   value: string;
   onChange: (value: string) => void;
   compact?: boolean;
   datetime?: boolean;
-  placeholder?: string;
   label?: string;
   className?: string;
 };
 
-// ─── Display ─────────────────────────────────────────────────────────────────
-
-const toDisplayValue = (value: string, datetime: boolean): string => {
+const toLocale = (value: string, datetime: boolean): string => {
   if (!value) return "";
 
-  const format = datetime ? "DD/MM/YYYY HH:mm" : "DD/MM/YYYY";
   const parts = value.split(",");
 
   if (parts.length === 2) {
-    const from = isoDateStringToLocalDateString(parts[0]!, format, { datetime });
-    const to = isoDateStringToLocalDateString(parts[1]!, format, { datetime });
-    return `${from} – ${to}`;
+    const from = parts[0] ? (toLocalDateString(parts[0], { datetime }) ?? parts[0]) : "";
+    const to = parts[1] ? (toLocalDateString(parts[1], { datetime }) ?? parts[1]) : "";
+    return `${from},${to}`;
   }
 
-  return isoDateStringToLocalDateString(value, format, { datetime }) ?? value;
+  return toLocalDateString(value, { datetime }) ?? value;
 };
 
-// ─── Manual input parsing ────────────────────────────────────────────────────
-
-const parseManualInput = (input: string, datetime: boolean): string | null => {
-  if (datetime) return localDatetimeToUtcIsoString(input);
-  return localDateInputToIsoDateString(input);
+const getPlaceholder = (datetime: boolean, datePickerMode: DatePickerMode): string => {
+  const base = (datetime ? localeDateTimeFormat : localeDateFormat).toLowerCase();
+  return datePickerMode === "range" ? `${base},${base}` : base;
 };
 
-// ─── Draft → final value conversion ─────────────────────────────────────────
-
-const convertDraftToFinalValue = (draft: string, datetime: boolean): string | null => {
-  if (!datetime) return draft;
-
-  const parts = draft.split(",");
+const normalize = (input: string, datetime: boolean): string | null => {
+  const parts = input.split(",");
 
   if (parts.length === 2) {
-    const utcFrom = localDatetimeToUtcIsoString(parts[0]!);
-    const utcTo = localDatetimeToUtcIsoString(parts[1]!);
-    return utcFrom && utcTo ? `${utcFrom},${utcTo}` : null;
+    const from = toIsoDateString(parts[0]!, { datetime });
+    const to = toIsoDateString(parts[1]!, { datetime });
+    return from && to ? `${from},${to}` : null;
   }
 
-  return localDatetimeToUtcIsoString(draft);
+  return toIsoDateString(input, { datetime });
 };
-
-// ─── Component ───────────────────────────────────────────────────────────────
 
 const DateInput = ({
   value,
   onChange,
   compact = false,
   datetime = false,
-  placeholder,
   label,
   className,
 }: DateInputProps) => {
   const [opened, setOpened] = useState(false);
-  const [mode, setMode] = useState<DateFilterMode>("single");
-  const [draftValue, setDraftValue] = useState("");
-  const [manualInput, setManualInput] = useState("");
+  const [datePickerMode, setDatePickerMode] = useState<DatePickerMode>("single");
+  const [date, setDate] = useState("");
+  const [text, setText] = useState("");
 
-  const displayValue = toDisplayValue(value, datetime);
-  const defaultPlaceholder = datetime ? "dd/mm/aaaa hh:mm" : "dd/mm/aaaa";
+  const displayValue = opened ? text : toLocale(value, datetime);
+  const placeholder = getPlaceholder(datetime, datePickerMode);
 
   const handleOpen = useCallback(() => {
-    setDraftValue("");
-    setManualInput("");
+    setDatePickerMode(value.includes(",") ? "range" : "single");
+    setDate(value);
+    setText(toLocale(value, datetime));
     setOpened(true);
-  }, []);
+  }, [value, datetime]);
 
   const handleApply = useCallback(() => {
-    if (manualInput) {
-      const parsed = parseManualInput(manualInput, datetime);
-      if (!parsed) return;
-      onChange(parsed);
-    } else if (draftValue) {
-      const final = convertDraftToFinalValue(draftValue, datetime);
-      if (!final) return;
-      onChange(final);
+    if (date) {
+      onChange(date);
+    } else if (text) {
+      const iso = normalize(text, datetime);
+      if (!iso) return;
+      onChange(iso);
     } else {
-      return;
+      onChange("");
     }
 
     setOpened(false);
-    setDraftValue("");
-    setManualInput("");
-  }, [manualInput, draftValue, datetime, onChange]);
+    setDate("");
+    setText("");
+  }, [date, text, datetime, onChange]);
 
-  const handleClear = useCallback(() => {
-    onChange("");
-    setOpened(false);
-    setDraftValue("");
-    setManualInput("");
-  }, [onChange]);
+  const handleModeChange = useCallback((value: string) => {
+    setDatePickerMode(value as DatePickerMode);
+    setDate("");
+    setText("");
+  }, []);
+
+  const handleManualInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setText(e.currentTarget.value);
+      setDate("");
+    },
+    []
+  );
+
+  const handleDatePickerChange = useCallback(
+    (value: string) => {
+      setDate(value);
+      setText(toLocale(value, datetime));
+    },
+    [datetime]
+  );
 
   return (
     <Popover
@@ -127,44 +125,26 @@ const DateInput = ({
       onChange={setOpened}
       position="bottom-start"
       shadow="md"
-      trapFocus
     >
       <Popover.Target>
         <TextInput
           value={displayValue}
-          readOnly
           onClick={handleOpen}
-          placeholder={placeholder ?? defaultPlaceholder}
+          onChange={handleManualInputChange}
+          placeholder={placeholder}
           label={compact ? undefined : label}
           variant={compact ? "unstyled" : "default"}
           size={compact ? "xs" : "sm"}
           {...(className && { className })}
-          rightSection={
-            value ? (
-              <ActionIcon
-                size="xs"
-                variant="subtle"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleClear();
-                }}
-                aria-label="Limpar data"
-              >
-                <IconX size={14} />
-              </ActionIcon>
-            ) : (
-              <IconCalendar size={14} opacity={0.5} />
-            )
-          }
         />
       </Popover.Target>
 
-      <Popover.Dropdown>
+      <Popover.Dropdown style={{ maxHeight: "80vh", overflowY: "auto" }}>
         <Stack gap="xs">
           <SegmentedControl
             size="xs"
-            value={mode}
-            onChange={(val) => { setMode(val as DateFilterMode); setDraftValue(""); }}
+            value={datePickerMode}
+            onChange={handleModeChange}
             data={[
               { value: "single", label: datetime ? "Data/hora única" : "Data única" },
               { value: "range", label: "Período" },
@@ -172,23 +152,10 @@ const DateInput = ({
           />
 
           <DatePicker
-            datePickerMode={mode}
+            datePickerMode={datePickerMode}
             datetime={datetime}
-            onChange={setDraftValue}
-          />
-
-          <Text size="xs" c="dimmed">
-            Ou digite manualmente:
-          </Text>
-
-          <TextInput
-            size="xs"
-            placeholder={defaultPlaceholder}
-            value={manualInput}
-            onChange={(e) => setManualInput(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleApply();
-            }}
+            value={date}
+            onChange={handleDatePickerChange}
           />
 
           <Group justify="space-between">
@@ -196,7 +163,7 @@ const DateInput = ({
               size="xs"
               variant="subtle"
               color="red"
-              onClick={handleClear}
+              onClick={() => { setDate(""); setText(""); }}
             >
               Limpar
             </Button>

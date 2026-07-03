@@ -10,3 +10,5 @@ export type ColumnMeta = {
   sortable?: boolean;
   align?: "left" | "right" | "center";
 };
+
+export type DatePickerMode = "single" | "range";
