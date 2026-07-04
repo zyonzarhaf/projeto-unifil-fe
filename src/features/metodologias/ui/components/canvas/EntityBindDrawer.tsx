@@ -1,8 +1,10 @@
-import { Button, Drawer, Group, Select, Stack, TextInput } from "@mantine/core";
-import { IconSearch } from "@tabler/icons-react";
+import { Drawer, Select, Stack } from "@mantine/core";
 import { useCallback, useState } from "react";
 
-import { useService } from "@/ui/context";
+import { useEtapaService } from "@/features/etapas/ui/hooks";
+import { useTarefaService } from "@/features/tarefas/ui/hooks";
+import InfiniteSelect from "@/ui/components/InfiniteSelect";
+import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import type { CanvasEntityType } from "../../../domain-model";
 
@@ -18,56 +20,68 @@ const ENTITY_OPTIONS = [
 ];
 
 const EntityBindDrawer = ({ opened, onClose, onBind }: EntityBindDrawerProps) => {
-  const etapaService = useService("etapaService");
-  const tarefaService = useService("tarefaService");
-
   const [entityType, setEntityType] = useState<CanvasEntityType | null>(null);
-  const [search, setSearch] = useState("");
-  const [results, setResults] = useState<{ id: number; label: string }[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [searchEtapas, setSearchEtapas] = useState("");
+  const [searchTarefas, setSearchTarefas] = useState("");
+  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
 
-  const handleSearch = useCallback(async () => {
-    if (!entityType || !search.trim()) return;
-    setSearching(true);
-    try {
-      if (entityType === "etapa") {
-        const response = await etapaService.findEtapas({ search });
-        setResults(
-          response.items.map((item) => ({
-            id: item.id,
-            label: (item as Record<string, unknown>).descricao as string ?? `Etapa #${item.id}`,
-          }))
-        );
-      } else if (entityType === "tarefa") {
-        const response = await tarefaService.findTarefas({ search });
-        setResults(
-          response.items.map((item) => ({
-            id: item.id,
-            label: (item as Record<string, unknown>).titulo as string ?? `Tarefa #${item.id}`,
-          }))
-        );
-      }
-    } finally {
-      setSearching(false);
-    }
-  }, [entityType, search, etapaService, tarefaService]);
+  const { etapasInfinite } = useEtapaService({
+    etapasInfinite: {
+      enabled: entityType === "etapa",
+      params: searchEtapas ? { "filter[descricao]": searchEtapas } : {},
+    },
+  });
 
-  const handleSelect = useCallback(
-    (entityId: number) => {
-      if (!entityType) return;
-      onBind(entityType, entityId);
+  const { tarefasInfinite } = useTarefaService({
+    tarefasInfinite: {
+      enabled: entityType === "tarefa",
+      params: searchTarefas ? { "filter[titulo]": searchTarefas } : {},
+    },
+  });
+
+  const etapaOptions = etapasInfinite.data.map((etapa) => ({
+    value: String(etapa.id),
+    label: etapa.descricao ?? `Etapa #${etapa.id}`,
+  }));
+
+  const tarefaOptions = tarefasInfinite.data.map((tarefa) => ({
+    value: String(tarefa.id),
+    label: tarefa.titulo ?? `Tarefa #${tarefa.id}`,
+  }));
+
+  const handleEntityTypeChange = useCallback((val: string | null) => {
+    setEntityType(val as CanvasEntityType | null);
+    setSelectedEntityId(null);
+    setSearchEtapas("");
+    setSearchTarefas("");
+  }, []);
+
+  const handleEntitySelect = useCallback(
+    (val: string | null) => {
+      setSelectedEntityId(val);
+      if (!entityType || !val) return;
+      onBind(entityType, Number(val));
       onClose();
       setEntityType(null);
-      setSearch("");
-      setResults([]);
+      setSelectedEntityId(null);
+      setSearchEtapas("");
+      setSearchTarefas("");
     },
     [entityType, onBind, onClose]
   );
 
+  const handleClose = useCallback(() => {
+    onClose();
+    setEntityType(null);
+    setSelectedEntityId(null);
+    setSearchEtapas("");
+    setSearchTarefas("");
+  }, [onClose]);
+
   return (
     <Drawer
       opened={opened}
-      onClose={onClose}
+      onClose={handleClose}
       title="Associar a Entidade"
       position="right"
       size="sm"
@@ -78,41 +92,29 @@ const EntityBindDrawer = ({ opened, onClose, onBind }: EntityBindDrawerProps) =>
           placeholder="Selecione"
           data={ENTITY_OPTIONS}
           value={entityType}
-          onChange={(val) => setEntityType(val as CanvasEntityType)}
+          onChange={handleEntityTypeChange}
         />
-        {entityType && (
-          <>
-            <TextInput
-              label="Buscar"
-              placeholder="Digite para buscar..."
-              rightSection={<IconSearch size={14} />}
-              value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-            <Button
-              variant="light"
-              onClick={handleSearch}
-              loading={searching}
-              disabled={!search.trim()}
-            >
-              Buscar
-            </Button>
-            <Stack gap="xs">
-              {results.map((item) => (
-                <Group key={item.id} justify="space-between">
-                  <span>{item.label}</span>
-                  <Button
-                    size="compact-xs"
-                    variant="light"
-                    onClick={() => handleSelect(item.id)}
-                  >
-                    Associar
-                  </Button>
-                </Group>
-              ))}
-            </Stack>
-          </>
+        {entityType === "etapa" && (
+          <InfiniteSelect
+            label="Etapa"
+            placeholder="Buscar etapa..."
+            data={etapaOptions}
+            value={selectedEntityId}
+            onChange={handleEntitySelect}
+            onSearchChange={setSearchEtapas}
+            infiniteScroll={toInfiniteScroll(etapasInfinite)}
+          />
+        )}
+        {entityType === "tarefa" && (
+          <InfiniteSelect
+            label="Tarefa"
+            placeholder="Buscar tarefa..."
+            data={tarefaOptions}
+            value={selectedEntityId}
+            onChange={handleEntitySelect}
+            onSearchChange={setSearchTarefas}
+            infiniteScroll={toInfiniteScroll(tarefasInfinite)}
+          />
         )}
       </Stack>
     </Drawer>
