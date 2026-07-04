@@ -36,6 +36,9 @@ const MetodologiaCanvas = lazy(() => import("@/features/metodologias/ui/pages/Me
 const Etapas = lazy(() => import("@/features/etapas/ui/pages/Etapas"));
 const CadastrarEtapa = lazy(() => import("@/features/etapas/ui/pages/CadastrarEtapa"));
 const EditarEtapa = lazy(() => import("@/features/etapas/ui/pages/EditarEtapa"));
+const Usuarios = lazy(() => import("@/features/usuarios/ui/pages/Usuarios"));
+const CadastrarUsuario = lazy(() => import("@/features/usuarios/ui/pages/CadastrarUsuario"));
+const EditarUsuario = lazy(() => import("@/features/usuarios/ui/pages/EditarUsuario"));
 
 // Features — Projeto level
 const Tarefas = lazy(() => import("@/features/tarefas/ui/pages/Tarefas"));
@@ -94,6 +97,11 @@ const App = () => {
                             <Route path="/etapas" element={<Etapas />} />
                             <Route path="/etapas/nova" element={<CadastrarEtapa />} />
                             <Route path="/etapas/:id/editar" element={<EditarEtapa />} />
+                          </Route>
+                          <Route element={<RequiresPermissions permissions="usuarios.access" />}>
+                            <Route path="/usuarios" element={<Usuarios />} />
+                            <Route path="/usuarios/novo" element={<CadastrarUsuario />} />
+                            <Route path="/usuarios/:id/editar" element={<EditarUsuario />} />
                           </Route>
                         </Route>
 

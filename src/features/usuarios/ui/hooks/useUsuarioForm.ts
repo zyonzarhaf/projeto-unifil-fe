@@ -1,6 +1,7 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
+import { useOrganizacaoCtxService } from "@/features/ctx/ui/hooks";
 import usePermissions from "@/ui/hooks/usePermissions";
 
 import { UsuarioMapper } from "../../infrastructure";
@@ -17,6 +18,15 @@ const useUsuarioForm = (id?: string) => {
       id,
       usuario: { enabled: !!id },
     });
+
+  const { organizacoesCtx } = useOrganizacaoCtxService({
+    organizacoesCtx: { enabled: can("usuarios.assign-role-admin") },
+  });
+
+  const organizacaoOptions = (organizacoesCtx.data?.items ?? []).map((o) => ({
+    value: String(o.id),
+    label: o.nome,
+  }));
 
   const { form: initialValues } = UsuarioFormAdapter({
     usuario: usuario.data?.items[0],
@@ -55,6 +65,7 @@ const useUsuarioForm = (id?: string) => {
 
   return {
     ...form,
+    organizacaoOptions,
     error:
       createUsuarioMutation.error || updateUsuarioMutation.error,
     isError:

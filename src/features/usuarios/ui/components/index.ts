@@ -1,1 +1,2 @@
-// Components barrel — to be populated as UI components are built
+export { default as UsuarioForm } from "./UsuarioForm";
+export { default as UsuariosTable } from "./UsuariosTable";
