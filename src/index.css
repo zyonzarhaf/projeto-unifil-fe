@@ -4,3 +4,22 @@
   stroke-linecap: square !important;
   stroke-linejoin: miter !important;
 }
+
+/**
+ * PALIATIVO: Força botões filled (Cadastrar, Atualizar,
+ * Salvar e Sair) a serem pretos com texto branco
+ * independente do tema ativo (light ou dark).
+ * No tema escuro esses botões ficavam brancos com texto
+ * branco, tornando-os ilegíveis.
+ * TODO: Remover quando o tema escuro for devidamente
+ * implementado.
+ */
+.force-dark-button {
+  background-color: var(--mantine-color-black) !important;
+  color: var(--mantine-color-white) !important;
+  border-color: var(--mantine-color-black) !important;
+}
+.force-dark-button:hover {
+  background-color: var(--mantine-color-gray-7) !important;
+  border-color: var(--mantine-color-gray-7) !important;
+}

@@ -154,6 +154,14 @@ export const theme = createTheme({
    * Borders are structural. Typography is commanding.
    */
   components: {
+    /**
+     * PALIATIVO: classNames força botões filled
+     * (Cadastrar, Atualizar, Salvar e Sair) a serem
+     * pretos com texto branco independente do tema.
+     * No tema escuro ficavam brancos com texto branco.
+     * TODO: Remover quando o tema escuro for
+     * devidamente implementado.
+     */
     Button: Button.extend({
       defaultProps: {
         radius: 0,
@@ -165,6 +173,15 @@ export const theme = createTheme({
           textTransform: "uppercase",
           letterSpacing: "0.05em",
         },
+      },
+      classNames: (_theme, props) => {
+        if (
+          !props.variant ||
+          props.variant === "filled"
+        ) {
+          return { root: "force-dark-button" };
+        }
+        return {};
       },
     }),
 
@@ -351,6 +368,20 @@ export const theme = createTheme({
           borderColor: "var(--app-border)",
           borderRadius: 0,
           fontWeight: 700,
+          /**
+           * PALIATIVO: Força o controle ativo da
+           * paginação a ser preto com texto branco,
+           * independente do tema.
+           * No tema escuro o botão ativo ficava branco
+           * com texto branco (ilegível).
+           * TODO: Remover quando o tema escuro for
+           * devidamente implementado.
+           */
+          "&[data-active]": {
+            backgroundColor: "var(--mantine-color-black)",
+            color: "var(--mantine-color-white)",
+            borderColor: "var(--mantine-color-black)",
+          },
         },
       },
     }),
