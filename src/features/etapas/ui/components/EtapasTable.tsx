@@ -19,7 +19,7 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
     header: "Descrição",
     meta: { input: { type: "text" }, sortable: true },
   }),
-  columnHelper.accessor("metodologia", {
+  columnHelper.accessor("metodologiaDescricao", {
     header: "Metodologia",
     meta: { input: { type: "text" }, sortable: true },
   }),
@@ -64,7 +64,7 @@ const EtapasTable = () => {
     serializer: jsonApiSerializer,
     fieldMap: {
       descricao: "filter[descricao]",
-      metodologia: "filter[metodologia.descricao]",
+      metodologiaDescricao: "filter[metodologia_descricao]",
     },
   });
 
