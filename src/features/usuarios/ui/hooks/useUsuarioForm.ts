@@ -20,7 +20,7 @@ const useUsuarioForm = (id?: string) => {
     });
 
   const { organizacoesCtx } = useOrganizacaoCtxService({
-    organizacoesCtx: { enabled: can("usuarios.assign-role-admin") },
+    organizacoesCtx: { enabled: can("usuarios.assign-organizacoes") },
   });
 
   const organizacaoOptions = (organizacoesCtx.data?.items ?? []).map((o) => ({
@@ -51,6 +51,7 @@ const useUsuarioForm = (id?: string) => {
       const dto = UsuarioMapper.toUsuarioCreationDto({
         ...parsed,
         ...(can("usuarios.assign-role-admin") && { role: parsed.role }),
+        ...(!can("usuarios.assign-organizacoes") && { organizacaoIds: undefined }),
       });
 
       if (id) {

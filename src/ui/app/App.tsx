@@ -98,7 +98,7 @@ const App = () => {
                             <Route path="/etapas/nova" element={<CadastrarEtapa />} />
                             <Route path="/etapas/:id/editar" element={<EditarEtapa />} />
                           </Route>
-                          <Route element={<RequiresPermissions permissions="usuarios.access" />}>
+                          <Route element={<RequiresPermissions permissions={["usuarios.access", "usuarios.access-cross-organizacao"]} mode="or" />}>
                             <Route path="/usuarios" element={<Usuarios />} />
                             <Route path="/usuarios/novo" element={<CadastrarUsuario />} />
                             <Route path="/usuarios/:id/editar" element={<EditarUsuario />} />

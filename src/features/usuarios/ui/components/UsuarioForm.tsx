@@ -20,6 +20,10 @@ const UsuarioForm = ({ id }: { id?: string | undefined }) => {
   const navigate = useNavigate();
   const { can } = usePermissions();
 
+  const canViewRole = can("usuarios.view-role");
+  const canAssignRole = can("usuarios.assign-role-admin");
+  const canAssignOrganizacoes = can("usuarios.assign-organizacoes");
+
   return (
     <Paper shadow="sm" p="xl" radius="md" mt="lg">
       <form
@@ -83,28 +87,33 @@ const UsuarioForm = ({ id }: { id?: string | undefined }) => {
             </Grid.Col>
           </Grid>
 
-          {can("usuarios.assign-role-admin") && (
+          {(canViewRole || canAssignOrganizacoes) && (
             <Grid>
-              <Grid.Col span={{ base: 12, sm: 6 }}>
-                <Select
-                  label="Papel"
-                  placeholder="(Selecione)"
-                  clearable
-                  data={[
-                    { value: "admin", label: "Administrador" },
-                    { value: "membro", label: "Membro" },
-                  ]}
-                  {...form.getInputProps("role")}
-                />
-              </Grid.Col>
-              <Grid.Col span={{ base: 12, sm: 6 }}>
-                <MultiSelect
-                  label="Organizações"
-                  placeholder="(Selecione)"
-                  data={form.organizacaoOptions}
-                  {...form.getInputProps("organizacaoIds")}
-                />
-              </Grid.Col>
+              {canViewRole && (
+                <Grid.Col span={{ base: 12, sm: 6 }}>
+                  <Select
+                    label="Papel"
+                    placeholder="(Selecione)"
+                    clearable
+                    disabled={!canAssignRole}
+                    data={[
+                      { value: "admin", label: "Administrador" },
+                      { value: "membro", label: "Membro" },
+                    ]}
+                    {...form.getInputProps("role")}
+                  />
+                </Grid.Col>
+              )}
+              {canAssignOrganizacoes && (
+                <Grid.Col span={{ base: 12, sm: 6 }}>
+                  <MultiSelect
+                    label="Organizações"
+                    placeholder="(Selecione)"
+                    data={form.organizacaoOptions}
+                    {...form.getInputProps("organizacaoIds")}
+                  />
+                </Grid.Col>
+              )}
             </Grid>
           )}
 
