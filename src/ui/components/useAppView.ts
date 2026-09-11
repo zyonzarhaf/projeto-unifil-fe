@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useOrganizacaoCtxService, useProjetoCtxService } from "@/features/ctx/ui/hooks";
+import { useOrganizacaoCtx, useProjetoCtx } from "@/features/ctx/ui/hooks";
 import { useAuth } from "@/ui/context";
 import usePermissions from "@/ui/hooks/usePermissions";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
@@ -19,7 +19,7 @@ const useAppView = () => {
   const [searchOrganizacao, setSearchOrganizacao] = useState("");
   const [searchProjeto, setSearchProjeto] = useState("");
 
-  const { organizacoesCtxInfinite, organizacaoCtxMutation } = useOrganizacaoCtxService({
+  const { organizacoesCtxInfinite, organizacaoCtxMutation } = useOrganizacaoCtx({
     organizacoesCtxInfinite: {
       enabled: true,
       params: {
@@ -29,7 +29,7 @@ const useAppView = () => {
     },
   });
 
-  const { projetosCtxInfinite, projetoCtxMutation } = useProjetoCtxService({
+  const { projetosCtxInfinite, projetoCtxMutation } = useProjetoCtx({
     projetosCtxInfinite: {
       enabled: hasOrganizacao,
       params: {
