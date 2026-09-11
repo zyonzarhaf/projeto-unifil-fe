@@ -540,9 +540,9 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-text-disabled": "var(--mantine-color-gray-6)",
 
     // ─── BORDERS ─────────────────────────────────────
-    "--app-border": "var(--mantine-color-gray-1)",
+    "--app-border": "var(--mantine-color-gray-4)",
     "--app-border-subtle": "var(--mantine-color-gray-6)",
-    "--app-border-strong": "var(--mantine-color-gray-0)",
+    "--app-border-strong": "var(--mantine-color-gray-2)",
 
     // ─── ACCENTS ─────────────────────────────────────
     "--app-accent-bg": "var(--mantine-color-gray-0)",
