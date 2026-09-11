@@ -35,9 +35,9 @@ const LoginForm = () => {
           </Anchor>
         </Text>
 
-        {form.credentialsError && (
+        {form.formError && (
           <Text c="var(--app-state-error)" ta="center" mt="sm">
-            {form.credentialsError}
+            {form.formError}
           </Text>
         )}
 
