@@ -1,23 +1,21 @@
 import { Button, Container, Grid, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
 import { API_ROUTES } from "@/config/api-routes";
 import { apiClient } from "@/infrastructure";
 import { useAuth } from "@/ui/context";
 
 const Perfil = () => {
-  const auth = useAuth();
-  const queryClient = useQueryClient();
-  const me = auth.data?.items[0];
+  const { user, refreshAuth } = useAuth();
 
   const form = useForm({
     initialValues: {
-      nome: me?.usuarioNome ?? "",
-      sobrenome: me?.usuarioSobrenome ?? "",
-      usuario: me?.usuarioUsuario ?? "",
-      email: me?.usuarioEmail ?? "",
+      nome: user?.usuarioNome ?? "",
+      sobrenome: user?.usuarioSobrenome ?? "",
+      usuario: user?.usuarioUsuario ?? "",
+      email: user?.usuarioEmail ?? "",
       password: "",
       password_confirmation: "",
     },
@@ -30,7 +28,7 @@ const Perfil = () => {
     },
     onSuccess: () => {
       notifications.show({ title: "Perfil", message: "Perfil atualizado com sucesso!", color: "green" });
-      queryClient.invalidateQueries({ queryKey: ["me"] });
+      refreshAuth();
       form.setValues({ password: "", password_confirmation: "" });
     },
     onError: (error: Error) => {
