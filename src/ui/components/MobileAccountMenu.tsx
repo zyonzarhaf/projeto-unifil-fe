@@ -1,4 +1,4 @@
-import { ActionIcon, Menu } from "@mantine/core";
+import { ActionIcon, Menu, Stack } from "@mantine/core";
 import {
   IconDotsVertical,
   IconLogout,
@@ -9,9 +9,32 @@ import { useNavigate } from "react-router";
 
 import { useAuthentication } from "@/features/auth/ui/hooks";
 
+import InfiniteSelect from "./InfiniteSelect";
 import ThemeToggle from "./ThemeToggle";
 
-const MobileAccountMenu = () => {
+type CtxProps = {
+  hasOrganizacao: boolean;
+  organizacao: {
+    options: { value: string; label: string }[];
+    value: string | null;
+    onChange: (val: string | null) => void;
+    onSearchChange: (val: string) => void;
+    infiniteScroll: { hasMore: boolean; isLoading: boolean; loadMore: () => void };
+  };
+  projeto: {
+    options: { value: string; label: string }[];
+    value: string | null;
+    onChange: (val: string | null) => void;
+    onSearchChange: (val: string) => void;
+    infiniteScroll: { hasMore: boolean; isLoading: boolean; loadMore: () => void };
+  };
+};
+
+type MobileAccountMenuProps = {
+  ctx: CtxProps;
+};
+
+const MobileAccountMenu = ({ ctx }: MobileAccountMenuProps) => {
   const navigate = useNavigate();
   const { logoutMutation } = useAuthentication({
     onLogoutSuccess: () => navigate("/"),
@@ -49,6 +72,28 @@ const MobileAccountMenu = () => {
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
+        <Menu.Label>Contexto</Menu.Label>
+        <Stack gap="xs" px="sm" pb="xs">
+          <InfiniteSelect
+            placeholder="Organização"
+            data={ctx.organizacao.options}
+            value={ctx.organizacao.value}
+            onChange={ctx.organizacao.onChange}
+            onSearchChange={ctx.organizacao.onSearchChange}
+            infiniteScroll={ctx.organizacao.infiniteScroll}
+          />
+          {ctx.hasOrganizacao && (
+            <InfiniteSelect
+              placeholder="Projeto"
+              data={ctx.projeto.options}
+              value={ctx.projeto.value}
+              onChange={ctx.projeto.onChange}
+              onSearchChange={ctx.projeto.onSearchChange}
+              infiniteScroll={ctx.projeto.infiniteScroll}
+            />
+          )}
+        </Stack>
+        <Menu.Divider />
         <ThemeToggle variant="menu-item" />
         <Menu.Item
           leftSection={<IconUser size={14} />}

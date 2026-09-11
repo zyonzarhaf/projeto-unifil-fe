@@ -554,6 +554,9 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-button-light-hover": "var(--mantine-color-gray-2)",
     "--app-button-light-text": "var(--mantine-color-gray-9)",
 
+    // ─── CONTEXT SWITCHER ────────────────────────────
+    "--app-ctx-switcher-bg": "var(--mantine-color-gray-1)",
+
     // ─── MANTINE OVERRIDES ───────────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-0)",
     "--mantine-color-text": "var(--mantine-color-gray-9)",
@@ -612,6 +615,9 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-button-light-bg": "var(--mantine-color-gray-7)",
     "--app-button-light-hover": "var(--mantine-color-gray-6)",
     "--app-button-light-text": "var(--mantine-color-gray-1)",
+
+    // ─── CONTEXT SWITCHER ────────────────────────────
+    "--app-ctx-switcher-bg": "var(--mantine-color-gray-7)",
 
     // ─── MANTINE OVERRIDES ───────────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-8)",

@@ -8,7 +8,8 @@ import {
   useCombobox,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { IconChevronDown } from "@tabler/icons-react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 type SelectOption = {
   label: string;
@@ -40,10 +41,8 @@ type InfiniteSelectProps = {
   value?: string | null;
 };
 
-const findOptionByValue = (
-  data: SelectOption[],
-  value: string | null | undefined
-) => data.find((item) => item.value === value);
+const findOptionByValue = (data: SelectOption[], value: string | null) =>
+  data.find((item) => item.value === value);
 
 const InfiniteSelect = ({
   clearable,
@@ -65,15 +64,11 @@ const InfiniteSelect = ({
 }: InfiniteSelectProps) => {
   const [search, setSearch] = useState("");
 
-  const selectedLabel = useMemo(() => {
-    if (!value) return "";
-    return findOptionByValue(data, value)?.label ?? "";
-  }, [data, value]);
-
-  const [debouncedSearch] = useDebouncedValue(
-    search,
-    debounceMs
+  const [selectedLabel, setSelectedLabel] = useState(
+    () => findOptionByValue(data, value ?? null)?.label ?? ""
   );
+
+  const [debouncedSearch] = useDebouncedValue(search, debounceMs);
 
   const combobox = useCombobox({
     onDropdownClose: () => {
@@ -83,19 +78,21 @@ const InfiniteSelect = ({
     },
   });
 
-  const notifySearchChange = useEffectEvent(
-    (search: string) => {
-      onSearchChange?.(search);
-    }
-  );
+  const notifySearchChange = useEffectEvent((search: string) => {
+    onSearchChange?.(search);
+  });
 
   useEffect(() => {
     notifySearchChange(debouncedSearch);
   }, [debouncedSearch]);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  useEffect(() => {
+    const found = findOptionByValue(data, value ?? null);
+    if (found) setSelectedLabel(found.label);
+    if (!value) setSelectedLabel("");
+  }, [value, data]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!searchable) return;
     setSearch(e.currentTarget.value);
     combobox.openDropdown();
@@ -127,10 +124,7 @@ const InfiniteSelect = ({
   };
 
   const options = data.map((item) => (
-    <Combobox.Option
-      value={item.value}
-      key={item.value}
-    >
+    <Combobox.Option value={item.value} key={item.value}>
       <Group gap="xs">
         {item.value === value && <CheckIcon size={12} />}
         {item.label}
@@ -139,35 +133,26 @@ const InfiniteSelect = ({
   ));
 
   return (
-    <Combobox
-      store={combobox}
-      onOptionSubmit={handleOptionSubmit}
-    >
+    <Combobox store={combobox} onOptionSubmit={handleOptionSubmit}>
       <Combobox.Target>
         <InputBase
           label={label}
           description={description}
           placeholder={placeholder}
           error={error}
+          {...(required && { required })}
           leftSection={leftSection}
-          {...(required !== undefined && { required })}
           {...(styles && { styles })}
           rightSection={
-            infiniteScroll?.isLoading
-              ? <Loader size={16} />
-              : <Combobox.Chevron />
+            infiniteScroll?.isLoading ? (
+              <Loader size={16} />
+            ) : (
+              <IconChevronDown size={16} />
+            )
           }
-          rightSectionPointerEvents={
-            clearable && value
-              ? "all"
-              : "none"
-          }
+          rightSectionPointerEvents={clearable && value ? "all" : "none"}
           pointer={!searchable}
-          value={
-            searchable && combobox.dropdownOpened
-              ? search
-              : selectedLabel
-          }
+          value={searchable && combobox.dropdownOpened ? search : selectedLabel}
           onChange={handleInputChange}
           onClick={handleOpen}
           onFocus={handleOpen}
@@ -176,21 +161,13 @@ const InfiniteSelect = ({
 
       <Combobox.Dropdown>
         <Combobox.Options>
-          <ScrollArea.Autosize
-            mah={200}
-            type="scroll"
-            onBottomReached={handleLoadMore}
-          >
-            {options.length === 0 && !infiniteScroll?.isLoading
-              ? <Combobox.Empty>
-                  {nothingFoundMessage}
-                </Combobox.Empty>
-              : options}
-            {infiniteScroll?.isLoading && (
-              <Combobox.Empty>
-                Carregando...
-              </Combobox.Empty>
+          <ScrollArea.Autosize mah={200} type="scroll" onBottomReached={handleLoadMore}>
+            {options.length === 0 && !infiniteScroll?.isLoading ? (
+              <Combobox.Empty>{nothingFoundMessage}</Combobox.Empty>
+            ) : (
+              options
             )}
+            {infiniteScroll?.isLoading && <Combobox.Empty>Carregando...</Combobox.Empty>}
           </ScrollArea.Autosize>
         </Combobox.Options>
       </Combobox.Dropdown>

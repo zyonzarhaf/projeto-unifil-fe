@@ -10,30 +10,25 @@ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Outlet } from "react-router";
 
 import DesktopAccountMenu from "@/ui/components/DesktopAccountMenu";
+import InfiniteSelect from "@/ui/components/InfiniteSelect";
 import MobileAccountMenu from "@/ui/components/MobileAccountMenu";
-import { filterLinks } from "@/ui/components/nav/helpers";
-import { groups, links } from "@/ui/components/nav/links";
 import NavLinks from "@/ui/components/nav/NavLinks";
-import type { FlatLinkDef } from "@/ui/components/nav/types";
 import ThemeToggle from "@/ui/components/ThemeToggle";
-import { useAuth } from "@/ui/context";
-import usePermissions from "@/ui/hooks/usePermissions";
+import useAppView from "@/ui/components/useAppView";
+
+const headerSelectStyles = {
+  input: {
+    backgroundColor: "var(--app-ctx-switcher-bg)",
+    border: "2px solid var(--app-border)",
+  },
+};
 
 const MainLayout = () => {
   const [mobileOpened, { toggle: toggleMobile }] = useDisclosure();
   const [desktopOpened, { toggle: toggleDesktop }] = useDisclosure(true);
-  const { can } = usePermissions();
-  const { user } = useAuth();
+  const ctx = useAppView();
 
-  const isVisible = (link: FlatLinkDef) => {
-    if (link.requiresOrganizacao && !user?.organizacaoId) return false;
-    if (link.requiresProjeto && !user?.projetoId) return false;
-    if (link.requiredPermissions.length > 0) return can(link.requiredPermissions);
-    return true;
-  };
-
-  const visible = filterLinks(links, isVisible);
-  const showNavbar = visible.length > 0;
+  const showNavbar = ctx.visibleLinks.length > 0;
 
   return (
     <AppShell
@@ -65,7 +60,28 @@ const MainLayout = () => {
                   : <IconChevronRight size={20} />}
               </ActionIcon>
             )}
-
+            <Group visibleFrom="sm" wrap="nowrap" gap="sm">
+              <InfiniteSelect
+                placeholder="Organização"
+                styles={headerSelectStyles}
+                data={ctx.organizacao.options}
+                value={ctx.organizacao.value}
+                onChange={ctx.organizacao.onChange}
+                onSearchChange={ctx.organizacao.onSearchChange}
+                infiniteScroll={ctx.organizacao.infiniteScroll}
+              />
+              {ctx.hasOrganizacao && (
+                <InfiniteSelect
+                  placeholder="Projeto"
+                  styles={headerSelectStyles}
+                  data={ctx.projeto.options}
+                  value={ctx.projeto.value}
+                  onChange={ctx.projeto.onChange}
+                  onSearchChange={ctx.projeto.onSearchChange}
+                  infiniteScroll={ctx.projeto.infiniteScroll}
+                />
+              )}
+            </Group>
           </Group>
           <Group wrap="nowrap" gap="sm">
             <Box visibleFrom="sm">
@@ -75,7 +91,7 @@ const MainLayout = () => {
               </Group>
             </Box>
             <Box hiddenFrom="sm">
-              <MobileAccountMenu />
+              <MobileAccountMenu ctx={ctx} />
             </Box>
           </Group>
         </Group>
@@ -89,7 +105,7 @@ const MainLayout = () => {
             scrollbarSize={6}
             offsetScrollbars
           >
-            <NavLinks links={visible} groups={groups} />
+            <NavLinks links={ctx.visibleLinks} groups={ctx.groups} />
           </AppShell.Section>
         </AppShell.Navbar>
       )}

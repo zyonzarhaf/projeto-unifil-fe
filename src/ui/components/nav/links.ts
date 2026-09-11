@@ -104,6 +104,5 @@ export const links: FlatLinkDef[] = flatten(definitions);
 export const groups: NavigationGroup[] = [
   { label: "Operação", linkIds: [1, 2] },
   { label: "Configurações", linkIds: [3] },
-  { label: "Contexto", linkIds: [9, 10] },
   { label: "Conta", linkIds: [11] },
 ];
