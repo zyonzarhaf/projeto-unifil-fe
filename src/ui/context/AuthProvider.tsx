@@ -1,13 +1,30 @@
-import { ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useAuthenticationService } from "@/features/auth/ui/hooks";
+import type { Me } from "@/features/auth/domain-model";
+import { MeMapper, readTokenPayload } from "@/features/auth/infrastructure";
 
 import { AuthContext } from "./AuthContext";
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { me } = useAuthenticationService({
-    me: { enabled: true },
-  });
+type Props = { children: React.ReactNode };
 
-  return <AuthContext.Provider value={me}>{children}</AuthContext.Provider>;
+export const AuthProvider = ({ children }: Props) => {
+  const [user, setUser] = useState<Me | null>(null);
+  const [isPending, setIsPending] = useState(true);
+
+  const refreshAuth = useCallback(() => {
+    const claims = readTokenPayload();
+    setUser(claims ? MeMapper.toMe(claims) : null);
+  }, []);
+
+  useEffect(() => {
+    refreshAuth();
+    setIsPending(false);
+  }, [refreshAuth]);
+
+  const value = useMemo(
+    () => ({ user, isPending, refreshAuth }),
+    [user, isPending, refreshAuth]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
