@@ -5,13 +5,13 @@ import { useAuth } from "@/ui/context";
 import PageLoader from "./PageLoader";
 
 const RequiresAuthentication = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
 
-  if (auth.isPending) {
+  if (isPending) {
     return <PageLoader message="Autenticando..." />;
   }
 
-  if (!auth.data?.items[0]?.usuarioId) {
+  if (!user?.usuarioId) {
     return <Navigate to="/" replace />;
   }
 

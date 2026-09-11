@@ -18,10 +18,10 @@ const RequiresPermissions = ({
   permissions,
   mode,
 }: RequiresPermissionsProps) => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
   const { can } = usePermissions();
 
-  if (auth.isPending || !auth.data) return <PageLoader />;
+  if (isPending || !user) return <PageLoader />;
 
   if (!can(permissions, mode)) return <NaoAutorizado />;
 

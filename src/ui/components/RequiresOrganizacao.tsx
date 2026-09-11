@@ -5,13 +5,13 @@ import { useAuth } from "@/ui/context";
 import PageLoader from "./PageLoader";
 
 const RequiresOrganizacao = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
 
-  if (auth.isPending) {
+  if (isPending) {
     return <PageLoader message="Carregando dados da sua organização..." />;
   }
 
-  if (!auth.data?.items[0]?.organizacaoId) {
+  if (!user?.organizacaoId) {
     return <Navigate to="/organizacoes" replace />;
   }
 
