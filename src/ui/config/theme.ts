@@ -62,11 +62,12 @@ export const theme = createTheme({
 
   /**
    * ─── PRIMARY COLOR ───────────────────────────────────
-   * Gray as primary: the design speaks through contrast
-   * and weight, not hue.
+   * Gray as primary with dark shades for both modes.
+   * Light: gray[9] (black), Dark: gray[8] (deep black).
+   * autoContrast handles text color automatically.
    */
   primaryColor: "gray",
-  primaryShade: { light: 9, dark: 0 },
+  primaryShade: { light: 9, dark: 8 },
   autoContrast: true,
   luminanceThreshold: 0.64,
   black: "#000000",
