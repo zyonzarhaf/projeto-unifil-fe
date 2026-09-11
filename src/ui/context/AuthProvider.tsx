@@ -1,11 +1,11 @@
 import { ReactNode } from "react";
 
-import { useAuthenticationService } from "@/features/auth/ui/hooks";
+import { useAuthentication } from "@/features/auth/ui/hooks";
 
 import { AuthContext } from "./AuthContext";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { me } = useAuthenticationService({
+  const { me } = useAuthentication({
     me: { enabled: true },
   });
 

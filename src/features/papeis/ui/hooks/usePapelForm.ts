@@ -7,14 +7,14 @@ import { useAuth } from "@/ui/context";
 import PapelFormAdapter from "../adapters/PapelFormAdapter";
 import papelFormSchema from "../schemas/papelFormSchema";
 
-import { usePapelService } from "./";
+import { usePapel } from "./";
 
 const usePapelForm = (id?: string | undefined) => {
   const auth = useAuth();
   const currentUser = auth.data?.items[0];
 
   const { papel, createPapelMutation, updatePapelMutation } =
-    usePapelService({ id, papel: { enabled: !!id } });
+    usePapel({ id, papel: { enabled: !!id } });
 
   const { form: initialValues, selectOptions } = PapelFormAdapter({
     papel: papel.data?.items[0],

@@ -7,13 +7,13 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useAuthenticationService } from "@/features/auth/ui/hooks";
+import { useAuthentication } from "@/features/auth/ui/hooks";
 import { useAuth } from "@/ui/context";
 
 const DesktopAccountMenu = () => {
   const auth = useAuth();
   const navigate = useNavigate();
-  const { logoutMutation } = useAuthenticationService({
+  const { logoutMutation } = useAuthentication({
     onLogoutSuccess: () => navigate("/"),
   });
   const [opened, setOpened] = useState(false);

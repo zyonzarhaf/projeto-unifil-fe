@@ -4,12 +4,12 @@ import { useMemo } from "react";
 
 import { TableSkeleton } from "@/ui/components";
 import { CardList, DefaultActionComponent, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import StatusTableAdapter from "../adapters/StatusTableAdapter";
-import { useStatusService } from "../hooks";
+import { useStatus } from "../hooks";
 
 type StatusRow = ReturnType<typeof StatusTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<StatusRow>();
@@ -35,8 +35,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const StatusTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const statusService = useService("statusService");
-  const { deleteStatusMutation } = useStatusService({});
+  const statusRepository = useDIContainer("statusRepository");
+  const { deleteStatusMutation } = useStatus({});
 
   const columns = useMemo(
     () => createColumns(deleteStatusMutation.isPending, deleteStatusMutation.mutate),
@@ -47,7 +47,7 @@ const StatusTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => statusService.findStatus(params, { signal }),
+    fetchFn: (params, signal) => statusRepository.findStatus(params, { signal }),
     adapter: (items, pag) => StatusTableAdapter({ statusList: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: { descricao: "filter[descricao]" },

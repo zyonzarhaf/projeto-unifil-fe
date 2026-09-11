@@ -5,12 +5,12 @@ import { useMemo } from "react";
 
 import { DeleteButton, EditButton, TableSkeleton, ViewButton } from "@/ui/components";
 import { CardList, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import MetodologiaTableAdapter from "../adapters/MetodologiaTableAdapter";
-import { useMetodologiaService } from "../hooks";
+import { useMetodologia } from "../hooks";
 
 type MetodologiaRow = ReturnType<typeof MetodologiaTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<MetodologiaRow>();
@@ -40,8 +40,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const MetodologiasTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const metodologiaService = useService("metodologiaService");
-  const { deleteMetodologiaMutation } = useMetodologiaService({});
+  const metodologiaRepository = useDIContainer("metodologiaRepository");
+  const { deleteMetodologiaMutation } = useMetodologia({});
 
   const columns = useMemo(
     () => createColumns(deleteMetodologiaMutation.isPending, deleteMetodologiaMutation.mutate),
@@ -52,7 +52,7 @@ const MetodologiasTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => metodologiaService.findMetodologias(params, { signal }),
+    fetchFn: (params, signal) => metodologiaRepository.findMetodologias(params, { signal }),
     adapter: (items, pag) => MetodologiaTableAdapter({ metodologias: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: { descricao: "filter[descricao]" },

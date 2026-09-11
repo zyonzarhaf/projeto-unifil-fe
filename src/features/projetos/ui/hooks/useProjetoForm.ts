@@ -1,31 +1,31 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect, useState } from "react";
 
-import { useMetodologiaService } from "@/features/metodologias/ui/hooks";
-import { useStatusService } from "@/features/status/ui/hooks";
+import { useMetodologia } from "@/features/metodologias/ui/hooks";
+import { useStatus } from "@/features/status/ui/hooks";
 import { ProjetoMapper } from "@/infrastructure";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import ProjetoFormAdapter from "../adapters/ProjetoFormAdapter";
 import projetoFormSchema from "../schemas/projetoFormSchema";
 
-import { useProjetoService } from "./";
+import { useProjeto } from "./";
 
 const useProjetoForm = (id?: string | undefined) => {
   const [searchMetodologias, setSearchMetodologias] = useState("");
   const [searchStatus, setSearchStatus] = useState("");
 
   const { projeto, createProjetoMutation, updateProjetoMutation } =
-    useProjetoService({ id, projeto: { enabled: !!id } });
+    useProjeto({ id, projeto: { enabled: !!id } });
 
-  const { metodologiasInfinite } = useMetodologiaService({
+  const { metodologiasInfinite } = useMetodologia({
     metodologiasInfinite: {
       enabled: true,
       params: searchMetodologias ? { "filter[descricao]": searchMetodologias } : {},
     },
   });
 
-  const { statusListInfinite } = useStatusService({
+  const { statusListInfinite } = useStatus({
     statusListInfinite: {
       enabled: true,
       params: searchStatus ? { "filter[descricao]": searchStatus } : {},

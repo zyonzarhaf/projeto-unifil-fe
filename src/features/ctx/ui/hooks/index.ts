@@ -1,2 +1,2 @@
-export { default as useOrganizacaoCtxService } from "./useOrganizacaoCtxService";
-export { default as useProjetoCtxService } from "./useProjetoCtxService";
+export { default as useOrganizacaoCtx } from "./useOrganizacaoCtx";
+export { default as useProjetoCtx } from "./useProjetoCtx";

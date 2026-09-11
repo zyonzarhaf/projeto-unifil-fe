@@ -6,12 +6,12 @@ import { NoData, PageLoader, ServerError } from "@/ui/components";
 import { useAuth } from "@/ui/context";
 
 import { OrganizacaoCtxList } from "../components";
-import { useOrganizacaoCtxService } from "../hooks";
+import { useOrganizacaoCtx } from "../hooks";
 
 const SelecionarOrganizacao = () => {
   const auth = useAuth();
 
-  const { organizacoesCtx, organizacaoCtxMutation } = useOrganizacaoCtxService({
+  const { organizacoesCtx, organizacaoCtxMutation } = useOrganizacaoCtx({
     organizacoesCtx: { enabled: true },
   });
 

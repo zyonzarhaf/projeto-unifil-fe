@@ -5,12 +5,12 @@ import { useMemo } from "react";
 
 import { DeleteButton, EditButton, TableSkeleton, ViewButton } from "@/ui/components";
 import { CardList, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import ProjetoTableAdapter from "../adapters/ProjetoTableAdapter";
-import { useProjetoService } from "../hooks";
+import { useProjeto } from "../hooks";
 
 type ProjetoRow = ReturnType<typeof ProjetoTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<ProjetoRow>();
@@ -55,8 +55,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const ProjetosTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const projetoService = useService("projetoService");
-  const { deleteProjetoMutation } = useProjetoService({});
+  const projetoRepository = useDIContainer("projetoRepository");
+  const { deleteProjetoMutation } = useProjeto({});
 
   const columns = useMemo(
     () => createColumns(deleteProjetoMutation.isPending, deleteProjetoMutation.mutate),
@@ -67,7 +67,7 @@ const ProjetosTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => projetoService.findProjetos(params, { signal }),
+    fetchFn: (params, signal) => projetoRepository.findProjetos(params, { signal }),
     adapter: (items, pag) => ProjetoTableAdapter({ projetos: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: {

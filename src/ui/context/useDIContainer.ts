@@ -1,20 +1,22 @@
 import { use, useContext } from "react";
 
-import { DIContainerContext } from "./DIContainerContext";
-import type { ServiceKey, ServiceReturn } from "./DIContainerProvider";
+import { DIContainerContext, createDIContainer } from "./DIContainerContext";
 
-const cache = new Map<ServiceKey, Promise<unknown>>();
+type DIContainer = ReturnType<typeof createDIContainer>;
+type DependencyKey = keyof DIContainer;
+type AsyncDependency<K extends DependencyKey> = Awaited<ReturnType<DIContainer[K]>>;
 
-export const useDIContainer = <K extends ServiceKey>(
+const cache = new Map<DependencyKey, Promise<unknown>>();
+
+export const useDIContainer = <K extends DependencyKey>(
   key: K
-): ServiceReturn<K> => {
+): AsyncDependency<K> => {
   const context = useContext(DIContainerContext);
 
-  if (!context) throw new Error(
-    "useDIContainer must be used within DIContainerProvider"
-  );
+  if (!context)
+    throw new Error("useDIContainer must be used within DIContainerProvider");
 
   if (!cache.has(key)) cache.set(key, context[key]());
 
-  return use(cache.get(key)!) as ServiceReturn<K>;
+  return use(cache.get(key)!) as AsyncDependency<K>;
 };

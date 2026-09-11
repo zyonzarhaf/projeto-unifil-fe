@@ -2,27 +2,27 @@ import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { ComentarioCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 const useTarefaDetalhe = (id: string) => {
-  const tarefaService = useService("tarefaService");
-  const comentarioService = useService("comentarioService");
+  const tarefaRepository = useDIContainer("tarefaRepository");
+  const comentarioRepository = useDIContainer("comentarioRepository");
   const queryClient = useQueryClient();
 
   const tarefaQuery = useQuery({
     queryKey: ["tarefa", id],
-    queryFn: () => tarefaService.getTarefaById(Number(id)),
+    queryFn: () => tarefaRepository.getTarefaById(Number(id)),
     enabled: !!id,
   });
 
   const comentariosQuery = useQuery({
     queryKey: ["comentarios", { tarefa_id: id }],
-    queryFn: () => comentarioService.findComentarios({ "filter[tarefa_id]": id }),
+    queryFn: () => comentarioRepository.findComentarios({ "filter[tarefa_id]": id }),
     enabled: !!id,
   });
 
   const createComentarioMutation = useMutation({
-    mutationFn: (dto: ComentarioCreationDto) => comentarioService.createComentario(dto),
+    mutationFn: (dto: ComentarioCreationDto) => comentarioRepository.createComentario(dto),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário adicionado!", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });
@@ -33,7 +33,7 @@ const useTarefaDetalhe = (id: string) => {
   });
 
   const deleteComentarioMutation = useMutation({
-    mutationFn: (comentarioId: number) => comentarioService.deleteComentarioById(comentarioId),
+    mutationFn: (comentarioId: number) => comentarioRepository.deleteComentarioById(comentarioId),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário removido.", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });
@@ -45,7 +45,7 @@ const useTarefaDetalhe = (id: string) => {
 
   const updateComentarioMutation = useMutation({
     mutationFn: ({ comentarioId, conteudo }: { comentarioId: number; conteudo: string }) =>
-      comentarioService.updateComentarioById(comentarioId, { conteudo }),
+      comentarioRepository.updateComentarioById(comentarioId, { conteudo }),
     onSuccess: () => {
       notifications.show({ title: "Comentários", message: "Comentário editado.", color: "green" });
       queryClient.invalidateQueries({ queryKey: ["comentarios", { tarefa_id: id }] });

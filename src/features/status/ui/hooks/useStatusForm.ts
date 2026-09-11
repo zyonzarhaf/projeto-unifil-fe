@@ -6,11 +6,11 @@ import { StatusMapper } from "@/infrastructure";
 import StatusFormAdapter from "../adapters/StatusFormAdapter";
 import statusFormSchema from "../schemas/statusFormSchema";
 
-import { useStatusService } from "./";
+import { useStatus } from "./";
 
 const useStatusForm = (id?: string | undefined) => {
   const { status, createStatusMutation, updateStatusMutation } =
-    useStatusService({ id, status: { enabled: !!id } });
+    useStatus({ id, status: { enabled: !!id } });
 
   const { form: initialValues, selectOptions } = StatusFormAdapter({
     status: status.data?.items[0],

@@ -1,26 +1,26 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 type Options = { organizacoesCtx?: QueryConfig };
 
-const useOrganizacaoCtxService = ({
+const useOrganizacaoCtx = ({
   organizacoesCtx = { enabled: false },
 }: Options = {}) => {
-  const organizacaoCtxService = useService("organizacaoCtxService");
+  const organizacaoCtxRepository = useDIContainer("organizacaoCtxRepository");
   const queryClient = useQueryClient();
 
   const organizacoesCtxQuery = useQuery({
     queryKey: ["organizacoes-context"],
-    queryFn: () => organizacaoCtxService.findOrganizacoesCtx(),
+    queryFn: () => organizacaoCtxRepository.findOrganizacoesCtx(),
     enabled: organizacoesCtx.enabled,
   });
 
   const organizacaoCtxMutation = useMutation({
     mutationFn: (organizacaoId: number) =>
-      organizacaoCtxService.switchOrganizacaoCtx(organizacaoId),
+      organizacaoCtxRepository.switchOrganizacaoCtx(organizacaoId),
     onSuccess: () => {
       queryClient.removeQueries({
         predicate: (query) => {
@@ -51,4 +51,4 @@ const useOrganizacaoCtxService = ({
   };
 };
 
-export default useOrganizacaoCtxService;
+export default useOrganizacaoCtx;

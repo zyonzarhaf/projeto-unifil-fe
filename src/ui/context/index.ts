@@ -3,4 +3,4 @@ export { AuthProvider } from "./AuthProvider";
 export { DIContainerContext } from "./DIContainerContext";
 export { DIContainerProvider } from "./DIContainerProvider";
 export { useAuth } from "./useAuth";
-export { useDIContainer, useDIContainer as useService } from "./useDIContainer";
+export { useDIContainer } from "./useDIContainer";

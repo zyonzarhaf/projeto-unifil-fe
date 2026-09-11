@@ -1,10 +1,10 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useEtapaService } from "@/features/etapas/ui/hooks";
-import { useProjetoService } from "@/features/projetos/ui/hooks";
-import { useStatusService } from "@/features/status/ui/hooks";
-import { useUsuarioService } from "@/features/usuarios/ui/hooks";
+import { useEtapa } from "@/features/etapas/ui/hooks";
+import { useProjeto } from "@/features/projetos/ui/hooks";
+import { useStatus } from "@/features/status/ui/hooks";
+import { useUsuario } from "@/features/usuarios/ui/hooks";
 import { TarefaMapper } from "@/infrastructure";
 import type { TarefaCreationForm } from "@/infrastructure";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
@@ -12,7 +12,7 @@ import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 import TarefaFormAdapter from "../adapters/TarefaFormAdapter";
 import tarefaFormSchema from "../schemas/tarefaFormSchema";
 
-import { useTarefaService } from "./";
+import { useTarefa } from "./";
 
 type UseTarefaFormOptions = {
   defaultProjetoId?: string | undefined;
@@ -28,23 +28,23 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const [selectedProjetoId, setSelectedProjetoId] = useState(defaultProjetoId ?? "");
 
   const { tarefa, createTarefaMutation, updateTarefaMutation } =
-    useTarefaService({ id, tarefa: { enabled: !!id } });
+    useTarefa({ id, tarefa: { enabled: !!id } });
 
-  const { projetosInfinite } = useProjetoService({
+  const { projetosInfinite } = useProjeto({
     projetosInfinite: {
       enabled: true,
       params: searchProjetos ? { "filter[titulo]": searchProjetos } : {},
     },
   });
 
-  const { statusListInfinite } = useStatusService({
+  const { statusListInfinite } = useStatus({
     statusListInfinite: {
       enabled: true,
       params: searchStatus ? { "filter[descricao]": searchStatus } : {},
     },
   });
 
-  const { usuariosInfinite } = useUsuarioService({
+  const { usuariosInfinite } = useUsuario({
     usuariosInfinite: {
       enabled: true,
       params: searchUsuarios ? { "filter[nome]": searchUsuarios } : {},
@@ -57,7 +57,7 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     return projeto?.metodologiaId ?? null;
   }, [selectedProjetoId, projetosInfinite.data]);
 
-  const { etapasInfinite } = useEtapaService({
+  const { etapasInfinite } = useEtapa({
     etapasInfinite: {
       enabled: true,
       params: {

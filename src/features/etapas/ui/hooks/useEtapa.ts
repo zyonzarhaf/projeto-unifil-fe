@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { EtapaCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useEtapaService = ({
+const useEtapa = ({
   id = undefined,
   etapa = { enabled: false },
   etapas = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const useEtapaService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const etapaService = useService("etapaService");
+  const etapaRepository = useDIContainer("etapaRepository");
   const queryClient = useQueryClient();
 
   const etapaQuery = useQuery({
     queryKey: ["etapa", id],
-    queryFn: () => etapaService.getEtapaById(Number(id)),
+    queryFn: () => etapaRepository.getEtapaById(Number(id)),
     enabled: etapa.enabled && !!id,
   });
 
   const etapasQuery = useQuery({
     queryKey: ["etapas", etapas.params],
-    queryFn: () => etapaService.findEtapas(etapas.params),
+    queryFn: () => etapaRepository.findEtapas(etapas.params),
     enabled: etapas.enabled,
   });
 
   const etapasInfiniteQuery = useInfiniteQuery({
     queryKey: ["etapas", "infinite", etapasInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      etapaService.findEtapas({ ...etapasInfinite.params, page: pageParam }),
+      etapaRepository.findEtapas({ ...etapasInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -64,7 +64,7 @@ const useEtapaService = ({
   };
 
   const createEtapaMutation = useMutation({
-    mutationFn: (dto: EtapaCreationDto) => etapaService.createEtapa(dto),
+    mutationFn: (dto: EtapaCreationDto) => etapaRepository.createEtapa(dto),
     onSuccess: () =>
       handleMutationSuccess("Etapa criada com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -72,14 +72,14 @@ const useEtapaService = ({
 
   const updateEtapaMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<EtapaCreationDto> }) =>
-      etapaService.updateEtapaById(Number(id), dto),
+      etapaRepository.updateEtapaById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Etapa atualizada com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deleteEtapaMutation = useMutation({
-    mutationFn: (id: number) => etapaService.deleteEtapaById(id),
+    mutationFn: (id: number) => etapaRepository.deleteEtapaById(id),
     onSuccess: () =>
       handleMutationSuccess("Etapa removida com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -112,4 +112,4 @@ const useEtapaService = ({
   };
 };
 
-export default useEtapaService;
+export default useEtapa;

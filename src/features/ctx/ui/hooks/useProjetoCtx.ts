@@ -1,26 +1,26 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 type Options = { projetosCtx?: QueryConfig };
 
-const useProjetoCtxService = ({
+const useProjetoCtx = ({
   projetosCtx = { enabled: false },
 }: Options = {}) => {
-  const projetoCtxService = useService("projetoCtxService");
+  const projetoCtxRepository = useDIContainer("projetoCtxRepository");
   const queryClient = useQueryClient();
 
   const projetosCtxQuery = useQuery({
     queryKey: ["projetos-context"],
-    queryFn: () => projetoCtxService.findProjetosCtx(),
+    queryFn: () => projetoCtxRepository.findProjetosCtx(),
     enabled: projetosCtx.enabled,
   });
 
   const projetoCtxMutation = useMutation({
     mutationFn: (projetoId: number) =>
-      projetoCtxService.switchProjetoCtx(projetoId),
+      projetoCtxRepository.switchProjetoCtx(projetoId),
     onSuccess: () => {
       queryClient.removeQueries({
         predicate: (query) => {
@@ -51,4 +51,4 @@ const useProjetoCtxService = ({
   };
 };
 
-export default useProjetoCtxService;
+export default useProjetoCtx;

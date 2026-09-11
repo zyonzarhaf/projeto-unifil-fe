@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { StatusCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useStatusService = ({
+const useStatus = ({
   id = undefined,
   status = { enabled: false },
   statusList = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const useStatusService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const statusService = useService("statusService");
+  const statusRepository = useDIContainer("statusRepository");
   const queryClient = useQueryClient();
 
   const statusQuery = useQuery({
     queryKey: ["status", id],
-    queryFn: () => statusService.getStatusById(Number(id)),
+    queryFn: () => statusRepository.getStatusById(Number(id)),
     enabled: status.enabled && !!id,
   });
 
   const statusListQuery = useQuery({
     queryKey: ["status", statusList.params],
-    queryFn: () => statusService.findStatus(statusList.params),
+    queryFn: () => statusRepository.findStatus(statusList.params),
     enabled: statusList.enabled,
   });
 
   const statusListInfiniteQuery = useInfiniteQuery({
     queryKey: ["status", "infinite", statusListInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      statusService.findStatus({ ...statusListInfinite.params, page: pageParam }),
+      statusRepository.findStatus({ ...statusListInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -63,7 +63,7 @@ const useStatusService = ({
   };
 
   const createStatusMutation = useMutation({
-    mutationFn: (dto: StatusCreationDto) => statusService.createStatus(dto),
+    mutationFn: (dto: StatusCreationDto) => statusRepository.createStatus(dto),
     onSuccess: () =>
       handleMutationSuccess("Status criado com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -71,14 +71,14 @@ const useStatusService = ({
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<StatusCreationDto> }) =>
-      statusService.updateStatusById(Number(id), dto),
+      statusRepository.updateStatusById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Status atualizado com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deleteStatusMutation = useMutation({
-    mutationFn: (id: number) => statusService.deleteStatusById(id),
+    mutationFn: (id: number) => statusRepository.deleteStatusById(id),
     onSuccess: () =>
       handleMutationSuccess("Status removido com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -111,4 +111,4 @@ const useStatusService = ({
   };
 };
 
-export default useStatusService;
+export default useStatus;

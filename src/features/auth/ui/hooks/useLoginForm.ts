@@ -5,12 +5,12 @@ import { useNavigate } from "react-router";
 import { AuthenticationMapper } from "../../infrastructure";
 import { loginFormSchema, type LoginFormSchema } from "../schemas";
 
-import useAuthenticationService from "./useAuthenticationService";
+import useAuthentication from "./useAuthentication";
 
 const useLoginForm = () => {
   const navigate = useNavigate();
 
-  const { loginMutation } = useAuthenticationService({
+  const { loginMutation } = useAuthentication({
     onLoginSuccess: (me) => {
       const path = me.usuarioPermissoes.includes("organizacoes.access")
         ? "/super-admin/configuracoes/organizacoes"

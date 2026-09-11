@@ -5,12 +5,12 @@ import { useMemo } from "react";
 
 import { DeleteButton, EditButton, TableSkeleton, ViewButton } from "@/ui/components";
 import { CardList, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import TarefaTableAdapter from "../adapters/TarefaTableAdapter";
-import { useTarefaService } from "../hooks";
+import { useTarefa } from "../hooks";
 
 type TarefaRow = ReturnType<typeof TarefaTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<TarefaRow>();
@@ -48,8 +48,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const TarefasTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const tarefaService = useService("tarefaService");
-  const { deleteTarefaMutation } = useTarefaService({});
+  const tarefaRepository = useDIContainer("tarefaRepository");
+  const { deleteTarefaMutation } = useTarefa({});
 
   const columns = useMemo(
     () => createColumns(deleteTarefaMutation.isPending, deleteTarefaMutation.mutate),
@@ -60,7 +60,7 @@ const TarefasTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => tarefaService.findTarefas(params, { signal }),
+    fetchFn: (params, signal) => tarefaRepository.findTarefas(params, { signal }),
     adapter: (items, pag) => TarefaTableAdapter({ tarefas: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: {

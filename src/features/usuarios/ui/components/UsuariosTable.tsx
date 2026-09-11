@@ -4,12 +4,12 @@ import { useMemo } from "react";
 
 import { TableSkeleton } from "@/ui/components";
 import { CardList, DefaultActionComponent, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import { UsuarioTableAdapter } from "../adapters";
-import { useUsuarioService } from "../hooks";
+import { useUsuario } from "../hooks";
 
 type UsuarioRow = ReturnType<typeof UsuarioTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<UsuarioRow>();
@@ -47,8 +47,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const UsuariosTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const usuarioService = useService("usuarioService");
-  const { deleteUsuarioMutation } = useUsuarioService({});
+  const usuarioRepository = useDIContainer("usuarioRepository");
+  const { deleteUsuarioMutation } = useUsuario({});
 
   const columns = useMemo(
     () => createColumns(deleteUsuarioMutation.isPending, deleteUsuarioMutation.mutate),
@@ -59,7 +59,7 @@ const UsuariosTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => usuarioService.findUsuarios(params, { signal }),
+    fetchFn: (params, signal) => usuarioRepository.findUsuarios(params, { signal }),
     adapter: (items, pag) => UsuarioTableAdapter({ usuarios: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: {

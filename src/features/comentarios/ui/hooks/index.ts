@@ -1,1 +1,1 @@
-export { default as useComentarioService } from "./useComentarioService";
+export { default as useComentario } from "./useComentario";

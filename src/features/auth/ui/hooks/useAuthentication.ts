@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 import type { Me } from "../../domain-model";
 import type { LoginDto } from "../../infrastructure";
@@ -17,17 +17,17 @@ type Options = {
   onLogoutSuccess?: () => void;
 };
 
-const useAuthenticationService = ({
+const useAuthentication = ({
   me = { enabled: false },
   onLoginSuccess,
   onLogoutSuccess,
 }: Options = {}) => {
-  const authenticationService = useService("authenticationService");
+  const authenticator = useDIContainer("authenticator");
   const queryClient = useQueryClient();
 
   const meQuery = useQuery({
     queryKey: ["me"],
-    queryFn: () => authenticationService.me(),
+    queryFn: () => authenticator.me(),
     enabled: me.enabled,
     retry: false,
   });
@@ -37,11 +37,11 @@ const useAuthenticationService = ({
   };
 
   const loginMutation = useMutation({
-    mutationFn: (dto: LoginDto) => authenticationService.login(dto),
+    mutationFn: (dto: LoginDto) => authenticator.login(dto),
     onSuccess: async () => {
       const meData = await queryClient.fetchQuery({
         queryKey: ["me"],
-        queryFn: () => authenticationService.me(),
+        queryFn: () => authenticator.me(),
       });
       const user = meData?.items[0];
       if (user) onLoginSuccess?.(user);
@@ -57,7 +57,7 @@ const useAuthenticationService = ({
   });
 
   const logoutMutation = useMutation({
-    mutationFn: () => authenticationService.logout(),
+    mutationFn: () => authenticator.logout(),
     onSuccess: async () => {
       await queryClient.resetQueries({ queryKey: ["me"], exact: true });
       queryClient.clear();
@@ -79,4 +79,4 @@ const useAuthenticationService = ({
   };
 };
 
-export default useAuthenticationService;
+export default useAuthentication;

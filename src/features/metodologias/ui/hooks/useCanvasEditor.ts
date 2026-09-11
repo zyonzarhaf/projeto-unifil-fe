@@ -3,7 +3,7 @@ import { addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Etapa, Tarefa } from "@/domain-model";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 import type { CanvasEntityType } from "../../domain-model";
 import CanvasMapper from "../../infrastructure/CanvasMapper";
@@ -61,9 +61,9 @@ function injectEntityData(
 // --- Hook ---
 
 const useCanvasEditor = (metodologiaId: string) => {
-  const canvasService = useService("canvasService");
-  const etapaService = useService("etapaService");
-  const tarefaService = useService("tarefaService");
+  const canvasRepository = useDIContainer("canvasRepository");
+  const etapaRepository = useDIContainer("etapaRepository");
+  const tarefaRepository = useDIContainer("tarefaRepository");
 
   const [nodes, setNodes] = useState<Node<CanvasNodeData>[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
@@ -97,7 +97,7 @@ const useCanvasEditor = (metodologiaId: string) => {
 
       if (etapaIds.length > 0) {
         promises.push(
-          etapaService
+          etapaRepository
             .findEtapas({ "filter[id]": etapaIds.join(",") })
             .then((res) => {
               for (const etapa of res.items) {
@@ -110,7 +110,7 @@ const useCanvasEditor = (metodologiaId: string) => {
 
       if (tarefaIds.length > 0) {
         promises.push(
-          tarefaService
+          tarefaRepository
             .findTarefas({ "filter[id]": tarefaIds.join(",") })
             .then((res) => {
               for (const tarefa of res.items) {
@@ -127,14 +127,14 @@ const useCanvasEditor = (metodologiaId: string) => {
         injectEntityData(nds as Node<CanvasNodeData>[], etapaMap, tarefaMap)
       );
     },
-    [etapaService, tarefaService]
+    [etapaRepository, tarefaRepository]
   );
 
   // --- Load canvas state ---
   useEffect(() => {
     const load = async () => {
       try {
-        const state = await canvasService.getCanvas(Number(metodologiaId));
+        const state = await canvasRepository.getCanvas(Number(metodologiaId));
         const loadedNodes = CanvasMapper.toRfNodes(state.nodes) as Node<CanvasNodeData>[];
         setNodes(loadedNodes);
         setEdges(CanvasMapper.toRfEdges(state.edges));
@@ -148,7 +148,7 @@ const useCanvasEditor = (metodologiaId: string) => {
       }
     };
     load();
-  }, [metodologiaId, canvasService, fetchEntityData]);
+  }, [metodologiaId, canvasRepository, fetchEntityData]);
 
   // --- Re-fetch entity data when bindings change ---
   useEffect(() => {
@@ -245,7 +245,7 @@ const useCanvasEditor = (metodologiaId: string) => {
     try {
       const domainNodes = CanvasMapper.fromRfNodes(nodes);
       const domainEdges = CanvasMapper.fromRfEdges(edges);
-      await canvasService.saveCanvas(Number(metodologiaId), {
+      await canvasRepository.saveCanvas(Number(metodologiaId), {
         nodes: domainNodes,
         edges: domainEdges,
         viewport,
@@ -254,7 +254,7 @@ const useCanvasEditor = (metodologiaId: string) => {
     } finally {
       setSaving(false);
     }
-  }, [nodes, edges, viewport, metodologiaId, canvasService]);
+  }, [nodes, edges, viewport, metodologiaId, canvasRepository]);
 
   return {
     nodes,
