@@ -4,7 +4,6 @@ import { IconCornerDownRight, IconPencil, IconTrash } from "@tabler/icons-react"
 import { useMemo, useState } from "react";
 
 import type { Comentario } from "@/domain-model";
-
 import { toLocalDateString } from "@/ui/utils/formatters";
 
 import ComentarioForm from "./ComentarioForm";

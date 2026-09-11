@@ -8,7 +8,7 @@ import {
   useCombobox,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
 type SelectOption = {
   label: string;
@@ -65,9 +65,10 @@ const InfiniteSelect = ({
 }: InfiniteSelectProps) => {
   const [search, setSearch] = useState("");
 
-  const [selectedLabel, setSelectedLabel] = useState(
-    () => findOptionByValue(data, value)?.label ?? ""
-  );
+  const selectedLabel = useMemo(() => {
+    if (!value) return "";
+    return findOptionByValue(data, value)?.label ?? "";
+  }, [data, value]);
 
   const [debouncedSearch] = useDebouncedValue(
     search,
@@ -91,12 +92,6 @@ const InfiniteSelect = ({
   useEffect(() => {
     notifySearchChange(debouncedSearch);
   }, [debouncedSearch]);
-
-  useEffect(() => {
-    const found = findOptionByValue(data, value);
-    if (found) setSelectedLabel(found.label);
-    if (!value) setSelectedLabel("");
-  }, [value, data]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>

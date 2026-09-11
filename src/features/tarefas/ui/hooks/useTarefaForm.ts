@@ -1,5 +1,5 @@
 import { schemaResolver, useForm } from "@mantine/form";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useEtapaService } from "@/features/etapas/ui/hooks";
 import { useProjetoService } from "@/features/projetos/ui/hooks";
@@ -26,6 +26,7 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
   const [searchUsuarios, setSearchUsuarios] = useState("");
   const [searchEtapas, setSearchEtapas] = useState("");
   const [selectedProjetoId, setSelectedProjetoId] = useState(defaultProjetoId ?? "");
+  const isFormInitializedRef = useRef(false);
 
   const { tarefa, createTarefaMutation, updateTarefaMutation } =
     useTarefaService({ id, tarefa: { enabled: !!id } });
@@ -84,16 +85,18 @@ const useTarefaForm = (id?: string, options: UseTarefaFormOptions = {}) => {
     initialValues,
     validate: schemaResolver(tarefaFormSchema),
     validateInputOnBlur: true,
+    onValuesChange: (values) => {
+      if (isFormInitializedRef.current && values.projetoId !== selectedProjetoId) {
+        setSelectedProjetoId(values.projetoId);
+      }
+    },
   });
-
-  useEffect(() => {
-    setSelectedProjetoId(form.values.projetoId);
-  }, [form.values.projetoId]);
 
   useEffect(() => {
     if (id && tarefa.data?.items[0]) {
       form.setValues(initialValues);
     }
+    isFormInitializedRef.current = true;
     return () => { form.reset(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tarefa.data, id]);

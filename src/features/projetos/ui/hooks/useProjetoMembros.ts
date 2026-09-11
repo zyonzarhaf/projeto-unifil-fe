@@ -5,7 +5,8 @@ import { useService } from "@/ui/context";
 // TODO: implement addMembro/removeMembro once projeto-usuario
 // endpoints are available in the backend.
 
-const useProjetoMembros = (_projetoId: string) => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const useProjetoMembros = (projetoId: string) => {
   const usuarioService = useService("usuarioService");
 
   const usuariosQuery = useQuery({
