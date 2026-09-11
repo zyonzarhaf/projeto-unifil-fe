@@ -1,10 +1,12 @@
 export type { EsqueciASenhaDto } from "./EsqueciASenhaDto";
 export type { EsqueciASenhaForm } from "./EsqueciASenhaForm";
+export type { JwtClaims } from "./JwtClaims";
 export type { LoginDto } from "./LoginDto";
 export type { LoginForm } from "./LoginForm";
-export type { MeResponseDto } from "./MeResponseDto";
 export type { RedefinicaoDeSenhaDto } from "./RedefinicaoDeSenhaDto";
 export type { RedefinicaoDeSenhaForm } from "./RedefinicaoDeSenhaForm";
 export { default as AuthenticationMapper } from "./AuthenticationMapper";
 export { default as AxiosAuthenticator } from "./AxiosAuthenticator";
+export { decompressClaim } from "./decompress-claim";
 export { default as MeMapper } from "./MeMapper";
+export { readTokenPayload } from "./token-payload";

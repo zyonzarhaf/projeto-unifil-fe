@@ -1,24 +1,22 @@
 import type { Me } from "../domain-model";
 
-import type { MeResponseDto } from "./MeResponseDto";
+import { decompressClaim } from "./decompress-claim";
+import type { JwtClaims } from "./JwtClaims";
 
 const MeMapper = {
-  toMe: (dto: MeResponseDto): Me => ({
-    organizacaoId: dto.organizacao_id,
-    organizacaoNome: dto.organizacao_nome,
-    projetoId: dto.projeto_id,
-    projetoTitulo: dto.projeto_titulo,
-    usuarioEmail: dto.usuario_email,
-    usuarioId: dto.usuario_id,
-    usuarioNome: dto.usuario_nome,
-    usuarioSobrenome: dto.usuario_sobrenome,
-    usuarioUsuario: dto.usuario_usuario,
-    usuarioPapel: dto.usuario_papel,
-    usuarioPermissoes: dto.usuario_permissoes,
+  toMe: (claims: JwtClaims): Me => ({
+    organizacaoId: claims.organizacao_id,
+    organizacaoNome: claims.organizacao_nome,
+    projetoId: claims.projeto_id,
+    projetoTitulo: claims.projeto_titulo,
+    usuarioEmail: claims.usuario_email,
+    usuarioId: Number(claims.sub),
+    usuarioNome: claims.usuario_nome,
+    usuarioSobrenome: claims.usuario_sobrenome,
+    usuarioUsuario: claims.usuario_usuario,
+    usuarioPapel: claims.usuario_papel,
+    usuarioPermissoes: decompressClaim(claims.permissions),
   }),
-
-  toMeCollection: (dtos: MeResponseDto[]): Me[] =>
-    dtos.map((dto) => MeMapper.toMe(dto)),
 };
 
 export default MeMapper;
