@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { ComentarioCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useComentarioService = ({
+const useComentario = ({
   id = undefined,
   comentario = { enabled: false },
   comentarios = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const useComentarioService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const comentarioService = useService("comentarioService");
+  const comentarioRepository = useDIContainer("comentarioRepository");
   const queryClient = useQueryClient();
 
   const comentarioQuery = useQuery({
     queryKey: ["comentario", id],
-    queryFn: () => comentarioService.getComentarioById(Number(id)),
+    queryFn: () => comentarioRepository.getComentarioById(Number(id)),
     enabled: comentario.enabled && !!id,
   });
 
   const comentariosQuery = useQuery({
     queryKey: ["comentarios", comentarios.params],
-    queryFn: () => comentarioService.findComentarios(comentarios.params),
+    queryFn: () => comentarioRepository.findComentarios(comentarios.params),
     enabled: comentarios.enabled,
   });
 
   const comentariosInfiniteQuery = useInfiniteQuery({
     queryKey: ["comentarios", "infinite", comentariosInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      comentarioService.findComentarios({ ...comentariosInfinite.params, page: pageParam }),
+      comentarioRepository.findComentarios({ ...comentariosInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -64,7 +64,7 @@ const useComentarioService = ({
   };
 
   const createComentarioMutation = useMutation({
-    mutationFn: (dto: ComentarioCreationDto) => comentarioService.createComentario(dto),
+    mutationFn: (dto: ComentarioCreationDto) => comentarioRepository.createComentario(dto),
     onSuccess: () =>
       handleMutationSuccess("Comentário criado com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -72,14 +72,14 @@ const useComentarioService = ({
 
   const updateComentarioMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<ComentarioCreationDto> }) =>
-      comentarioService.updateComentarioById(Number(id), dto),
+      comentarioRepository.updateComentarioById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Comentário atualizado com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deleteComentarioMutation = useMutation({
-    mutationFn: (id: number) => comentarioService.deleteComentarioById(id),
+    mutationFn: (id: number) => comentarioRepository.deleteComentarioById(id),
     onSuccess: () =>
       handleMutationSuccess("Comentário removido com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -112,4 +112,4 @@ const useComentarioService = ({
   };
 };
 
-export default useComentarioService;
+export default useComentario;

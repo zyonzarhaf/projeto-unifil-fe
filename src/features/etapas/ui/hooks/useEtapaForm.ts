@@ -1,22 +1,22 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect, useState } from "react";
 
-import { useMetodologiaService } from "@/features/metodologias/ui/hooks";
+import { useMetodologia } from "@/features/metodologias/ui/hooks";
 import { EtapaMapper } from "@/infrastructure";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
 import EtapaFormAdapter from "../adapters/EtapaFormAdapter";
 import etapaFormSchema from "../schemas/etapaFormSchema";
 
-import { useEtapaService } from "./";
+import { useEtapa } from "./";
 
 const useEtapaForm = (id?: string) => {
   const [searchMetodologias, setSearchMetodologias] = useState("");
 
   const { etapa, createEtapaMutation, updateEtapaMutation } =
-    useEtapaService({ id, etapa: { enabled: !!id } });
+    useEtapa({ id, etapa: { enabled: !!id } });
 
-  const { metodologiasInfinite } = useMetodologiaService({
+  const { metodologiasInfinite } = useMetodologia({
     metodologiasInfinite: {
       enabled: true,
       params: searchMetodologias ? { "filter[descricao]": searchMetodologias } : {},

@@ -1,8 +1,8 @@
 import { Drawer, Select, Stack } from "@mantine/core";
 import { useCallback, useState } from "react";
 
-import { useEtapaService } from "@/features/etapas/ui/hooks";
-import { useTarefaService } from "@/features/tarefas/ui/hooks";
+import { useEtapa } from "@/features/etapas/ui/hooks";
+import { useTarefa } from "@/features/tarefas/ui/hooks";
 import InfiniteSelect from "@/ui/components/InfiniteSelect";
 import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
 
@@ -25,14 +25,14 @@ const EntityBindDrawer = ({ opened, onClose, onBind }: EntityBindDrawerProps) =>
   const [searchTarefas, setSearchTarefas] = useState("");
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
 
-  const { etapasInfinite } = useEtapaService({
+  const { etapasInfinite } = useEtapa({
     etapasInfinite: {
       enabled: entityType === "etapa",
       params: searchEtapas ? { "filter[descricao]": searchEtapas } : {},
     },
   });
 
-  const { tarefasInfinite } = useTarefaService({
+  const { tarefasInfinite } = useTarefa({
     tarefasInfinite: {
       enabled: entityType === "tarefa",
       params: searchTarefas ? { "filter[titulo]": searchTarefas } : {},

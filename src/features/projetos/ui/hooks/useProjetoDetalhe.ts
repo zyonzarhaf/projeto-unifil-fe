@@ -1,27 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 const useProjetoDetalhe = (id: string) => {
-  const projetoService = useService("projetoService");
-  const tarefaService = useService("tarefaService");
-  const etapaService = useService("etapaService");
+  const projetoRepository = useDIContainer("projetoRepository");
+  const tarefaRepository = useDIContainer("tarefaRepository");
+  const etapaRepository = useDIContainer("etapaRepository");
 
   const projetoQuery = useQuery({
     queryKey: ["projeto", id],
-    queryFn: () => projetoService.getProjetoById(Number(id)),
+    queryFn: () => projetoRepository.getProjetoById(Number(id)),
     enabled: !!id,
   });
 
   const tarefasQuery = useQuery({
     queryKey: ["tarefas", { projeto_id: id }],
-    queryFn: () => tarefaService.findTarefas({ "filter[projeto_id]": id }),
+    queryFn: () => tarefaRepository.findTarefas({ "filter[projeto_id]": id }),
     enabled: !!id,
   });
 
   const etapasQuery = useQuery({
     queryKey: ["etapas", { projeto_id: id }],
-    queryFn: () => etapaService.findEtapas({ "filter[projeto_id]": id }),
+    queryFn: () => etapaRepository.findEtapas({ "filter[projeto_id]": id }),
     enabled: !!id,
   });
 

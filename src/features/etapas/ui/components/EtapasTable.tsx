@@ -4,12 +4,12 @@ import { useMemo } from "react";
 
 import { TableSkeleton } from "@/ui/components";
 import { CardList, DefaultActionComponent, Table } from "@/ui/components/table";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 import jsonApiSerializer from "@/ui/hooks/jsonApiSerializer";
 import useServerTable from "@/ui/hooks/useServerTable";
 
 import EtapaTableAdapter from "../adapters/EtapaTableAdapter";
-import { useEtapaService } from "../hooks";
+import { useEtapa } from "../hooks";
 
 type EtapaRow = ReturnType<typeof EtapaTableAdapter>["table"][number];
 const columnHelper = createColumnHelper<EtapaRow>();
@@ -47,8 +47,8 @@ const createColumns = (deleting: boolean, deleteFn: (...args: any) => void) => [
 
 const EtapasTable = () => {
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const etapaService = useService("etapaService");
-  const { deleteEtapaMutation } = useEtapaService({});
+  const etapaRepository = useDIContainer("etapaRepository");
+  const { deleteEtapaMutation } = useEtapa({});
 
   const columns = useMemo(
     () => createColumns(deleteEtapaMutation.isPending, deleteEtapaMutation.mutate),
@@ -59,7 +59,7 @@ const EtapasTable = () => {
     columns,
     fetchMode: isMobile ? "manual" : "auto",
     getRowId: (row) => String(row.id),
-    fetchFn: (params, signal) => etapaService.findEtapas(params, { signal }),
+    fetchFn: (params, signal) => etapaRepository.findEtapas(params, { signal }),
     adapter: (items, pag) => EtapaTableAdapter({ etapas: items, pagination: pag }),
     serializer: jsonApiSerializer,
     fieldMap: {

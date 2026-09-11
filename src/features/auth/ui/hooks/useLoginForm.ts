@@ -7,7 +7,7 @@ import type { CustomError } from "@/infrastructure/api-client";
 import { AuthenticationMapper, MeMapper, readTokenPayload } from "../../infrastructure";
 import { loginFormSchema, type LoginFormSchema } from "../schemas";
 
-import useAuthentication from "./useAuthenticationService";
+import useAuthentication from "./useAuthentication";
 
 const useLoginForm = () => {
   const navigate = useNavigate();

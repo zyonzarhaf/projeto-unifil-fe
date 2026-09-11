@@ -1,13 +1,13 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useState } from "react";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 import { AuthenticationMapper } from "../../infrastructure";
 import { esqueciASenhaFormSchema, type EsqueciASenhaFormSchema } from "../schemas";
 
 const useEsqueciASenhaForm = () => {
-  const authenticationService = useService("authenticationService");
+  const authenticator = useDIContainer("authenticator");
   const [submitted, setSubmitted] = useState(false);
 
   const form = useForm({
@@ -21,7 +21,7 @@ const useEsqueciASenhaForm = () => {
       const parsed = esqueciASenhaFormSchema.parse(formData);
       const dto = AuthenticationMapper.toEsqueciASenhaDto(parsed);
       try {
-        await authenticationService.forgotPassword(dto);
+        await authenticator.forgotPassword(dto);
         setSubmitted(true);
       } catch (error: unknown) {
         const err = error as { validation?: Record<string, string>; message?: string };
@@ -30,7 +30,7 @@ const useEsqueciASenhaForm = () => {
         }
       }
     },
-    [authenticationService, form]
+    [authenticator, form]
   );
 
   return { ...form, submitted, submit };

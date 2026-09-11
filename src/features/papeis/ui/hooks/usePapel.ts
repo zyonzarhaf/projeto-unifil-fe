@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { PapelCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const usePapelService = ({
+const usePapel = ({
   id = undefined,
   papel = { enabled: false },
   papeis = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const usePapelService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const papelService = useService("papelService");
+  const papelRepository = useDIContainer("papelRepository");
   const queryClient = useQueryClient();
 
   const papelQuery = useQuery({
     queryKey: ["papel", id],
-    queryFn: () => papelService.getPapelById(Number(id)),
+    queryFn: () => papelRepository.getPapelById(Number(id)),
     enabled: papel.enabled && !!id,
   });
 
   const papeisQuery = useQuery({
     queryKey: ["papeis", papeis.params],
-    queryFn: () => papelService.findPapeis(papeis.params),
+    queryFn: () => papelRepository.findPapeis(papeis.params),
     enabled: papeis.enabled,
   });
 
   const papeisInfiniteQuery = useInfiniteQuery({
     queryKey: ["papeis", "infinite", papeisInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      papelService.findPapeis({ ...papeisInfinite.params, page: pageParam }),
+      papelRepository.findPapeis({ ...papeisInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -64,7 +64,7 @@ const usePapelService = ({
   };
 
   const createPapelMutation = useMutation({
-    mutationFn: (dto: PapelCreationDto) => papelService.createPapel(dto),
+    mutationFn: (dto: PapelCreationDto) => papelRepository.createPapel(dto),
     onSuccess: () =>
       handleMutationSuccess("Papel criado com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -72,14 +72,14 @@ const usePapelService = ({
 
   const updatePapelMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<PapelCreationDto> }) =>
-      papelService.updatePapelById(Number(id), dto),
+      papelRepository.updatePapelById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Papel atualizado com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deletePapelMutation = useMutation({
-    mutationFn: (id: number) => papelService.deletePapelById(id),
+    mutationFn: (id: number) => papelRepository.deletePapelById(id),
     onSuccess: () =>
       handleMutationSuccess("Papel removido com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -112,4 +112,4 @@ const usePapelService = ({
   };
 };
 
-export default usePapelService;
+export default usePapel;

@@ -18,17 +18,17 @@ type Options = {
   projetosCtxInfinite?: QueryConfig;
 };
 
-const useProjetoCtxService = ({
+const useProjetoCtx = ({
   projetosCtx = { enabled: false },
   projetosCtxInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
-  const projetoCtxService = useDIContainer("projetoCtxService");
+  const projetoCtxRepository = useDIContainer("projetoCtxRepository");
   const queryClient = useQueryClient();
   const { refreshAuth } = useAuth();
 
   const projetosCtxQuery = useQuery({
     queryKey: ["projetos-context"],
-    queryFn: () => projetoCtxService.findProjetosCtx(),
+    queryFn: () => projetoCtxRepository.findProjetosCtx(),
     enabled: projetosCtx.enabled,
   });
 
@@ -50,7 +50,7 @@ const useProjetoCtxService = ({
 
   const projetoCtxMutation = useMutation({
     mutationFn: (projetoId: number) =>
-      projetoCtxService.switchProjetoCtx(projetoId),
+      projetoCtxRepository.switchProjetoCtx(projetoId),
     onSuccess: () => {
       queryClient.removeQueries({
         predicate: (query) => {
@@ -88,4 +88,4 @@ const useProjetoCtxService = ({
   };
 };
 
-export default useProjetoCtxService;
+export default useProjetoCtx;

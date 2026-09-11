@@ -5,11 +5,11 @@ import { NavLink, useParams } from "react-router";
 import { BreadCrumbs, PageLoader } from "@/ui/components";
 
 import { CanvasEditor } from "../components/canvas";
-import { useMetodologiaService } from "../hooks";
+import { useMetodologia } from "../hooks";
 
 const MetodologiaCanvas = () => {
   const { id } = useParams<{ id: string }>();
-  const { metodologia } = useMetodologiaService({
+  const { metodologia } = useMetodologia({
     id,
     metodologia: { enabled: !!id },
   });

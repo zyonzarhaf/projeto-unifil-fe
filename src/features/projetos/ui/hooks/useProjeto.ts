@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { ProjetoCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useProjetoService = ({
+const useProjeto = ({
   id = undefined,
   projeto = { enabled: false },
   projetos = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const useProjetoService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const projetoService = useService("projetoService");
+  const projetoRepository = useDIContainer("projetoRepository");
   const queryClient = useQueryClient();
 
   const projetoQuery = useQuery({
     queryKey: ["projeto", id],
-    queryFn: () => projetoService.getProjetoById(Number(id)),
+    queryFn: () => projetoRepository.getProjetoById(Number(id)),
     enabled: projeto.enabled && !!id,
   });
 
   const projetosQuery = useQuery({
     queryKey: ["projetos", projetos.params],
-    queryFn: () => projetoService.findProjetos(projetos.params),
+    queryFn: () => projetoRepository.findProjetos(projetos.params),
     enabled: projetos.enabled,
   });
 
   const projetosInfiniteQuery = useInfiniteQuery({
     queryKey: ["projetos", "infinite", projetosInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      projetoService.findProjetos({ ...projetosInfinite.params, page: pageParam }),
+      projetoRepository.findProjetos({ ...projetosInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -64,7 +64,7 @@ const useProjetoService = ({
   };
 
   const createProjetoMutation = useMutation({
-    mutationFn: (dto: ProjetoCreationDto) => projetoService.createProjeto(dto),
+    mutationFn: (dto: ProjetoCreationDto) => projetoRepository.createProjeto(dto),
     onSuccess: () =>
       handleMutationSuccess("Projeto criado com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -72,14 +72,14 @@ const useProjetoService = ({
 
   const updateProjetoMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<ProjetoCreationDto> }) =>
-      projetoService.updateProjetoById(Number(id), dto),
+      projetoRepository.updateProjetoById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Projeto atualizado com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deleteProjetoMutation = useMutation({
-    mutationFn: (id: number) => projetoService.deleteProjetoById(id),
+    mutationFn: (id: number) => projetoRepository.deleteProjetoById(id),
     onSuccess: () =>
       handleMutationSuccess("Projeto removido com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -112,4 +112,4 @@ const useProjetoService = ({
   };
 };
 
-export default useProjetoService;
+export default useProjeto;

@@ -2,13 +2,13 @@ import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 import { AuthenticationMapper } from "../../infrastructure";
 import { redefinicaoDeSenhaFormSchema, type RedefinicaoDeSenhaFormSchema } from "../schemas";
 
 const useRedefinicaoDeSenhaForm = (token: string, email: string) => {
-  const authenticationService = useService("authenticationService");
+  const authenticator = useDIContainer("authenticator");
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +29,7 @@ const useRedefinicaoDeSenhaForm = (token: string, email: string) => {
         confirmacaoDaSenha: parsed.confirmacaoDaSenha,
       });
       try {
-        await authenticationService.resetPassword(dto);
+        await authenticator.resetPassword(dto);
         navigate("/?reset=success");
       } catch (err: unknown) {
         const e = err as { validation?: Record<string, string>; message?: string };
@@ -41,7 +41,7 @@ const useRedefinicaoDeSenhaForm = (token: string, email: string) => {
         );
       }
     },
-    [authenticationService, token, email, navigate]
+    [authenticator, token, email, navigate]
   );
 
   return { ...form, error, submit };

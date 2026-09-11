@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 import type { UsuarioCreationDto } from "../../infrastructure";
 
@@ -20,7 +20,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useUsuarioService = ({
+const useUsuario = ({
   id = undefined,
   usuario = { enabled: false },
   usuarios = { enabled: false, params: {} },
@@ -29,7 +29,7 @@ const useUsuarioService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const usuarioService = useService("usuarioService");
+  const usuarioRepository = useDIContainer("usuarioRepository");
   const queryClient = useQueryClient();
 
   const handleMutationSuccess = (
@@ -52,20 +52,20 @@ const useUsuarioService = ({
 
   const usuarioQuery = useQuery({
     queryKey: ["usuario", id],
-    queryFn: () => usuarioService.getUsuarioById(Number(id)),
+    queryFn: () => usuarioRepository.getUsuarioById(Number(id)),
     enabled: usuario.enabled && !!id,
   });
 
   const usuariosQuery = useQuery({
     queryKey: ["usuarios", usuarios.params],
-    queryFn: () => usuarioService.findUsuarios(usuarios.params),
+    queryFn: () => usuarioRepository.findUsuarios(usuarios.params),
     enabled: usuarios.enabled,
   });
 
   const usuariosInfiniteQuery = useInfiniteQuery({
     queryKey: ["usuarios", "infinite", usuariosInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      usuarioService.findUsuarios({ ...usuariosInfinite.params, page: pageParam }),
+      usuarioRepository.findUsuarios({ ...usuariosInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -75,7 +75,7 @@ const useUsuarioService = ({
   });
 
   const createUsuarioMutation = useMutation({
-    mutationFn: (dto: UsuarioCreationDto) => usuarioService.createUsuario(dto),
+    mutationFn: (dto: UsuarioCreationDto) => usuarioRepository.createUsuario(dto),
     onSuccess: () => handleMutationSuccess(
       "Usuário cadastrado com sucesso!",
       onCreateSuccess
@@ -84,7 +84,7 @@ const useUsuarioService = ({
   });
 
   const deleteUsuarioMutation = useMutation({
-    mutationFn: (deleteId: number) => usuarioService.deleteUsuarioById(deleteId),
+    mutationFn: (deleteId: number) => usuarioRepository.deleteUsuarioById(deleteId),
     onSuccess: () => handleMutationSuccess(
       "Usuário removido com sucesso!",
       onDeleteSuccess
@@ -97,7 +97,7 @@ const useUsuarioService = ({
       id: string;
       dto: Partial<UsuarioCreationDto>;
     }) =>
-      usuarioService.updateUsuarioById(Number(id), dto),
+      usuarioRepository.updateUsuarioById(Number(id), dto),
     onSuccess: () => handleMutationSuccess(
       "Dados do usuário atualizados com sucesso!",
       onUpdateSuccess
@@ -132,4 +132,4 @@ const useUsuarioService = ({
   };
 };
 
-export default useUsuarioService;
+export default useUsuario;

@@ -2,7 +2,7 @@ import { notifications } from "@mantine/notifications";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { MetodologiaCreationDto } from "@/infrastructure";
-import { useService } from "@/ui/context";
+import { useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 
@@ -16,7 +16,7 @@ type Options = {
   onDeleteSuccess?: () => void;
 };
 
-const useMetodologiaService = ({
+const useMetodologia = ({
   id = undefined,
   metodologia = { enabled: false },
   metodologias = { enabled: false, params: {} },
@@ -25,25 +25,25 @@ const useMetodologiaService = ({
   onUpdateSuccess,
   onDeleteSuccess,
 }: Options = {}) => {
-  const metodologiaService = useService("metodologiaService");
+  const metodologiaRepository = useDIContainer("metodologiaRepository");
   const queryClient = useQueryClient();
 
   const metodologiaQuery = useQuery({
     queryKey: ["metodologia", id],
-    queryFn: () => metodologiaService.getMetodologiaById(Number(id)),
+    queryFn: () => metodologiaRepository.getMetodologiaById(Number(id)),
     enabled: metodologia.enabled && !!id,
   });
 
   const metodologiasQuery = useQuery({
     queryKey: ["metodologias", metodologias.params],
-    queryFn: () => metodologiaService.findMetodologias(metodologias.params),
+    queryFn: () => metodologiaRepository.findMetodologias(metodologias.params),
     enabled: metodologias.enabled,
   });
 
   const metodologiasInfiniteQuery = useInfiniteQuery({
     queryKey: ["metodologias", "infinite", metodologiasInfinite.params],
     queryFn: ({ pageParam = 1 }) =>
-      metodologiaService.findMetodologias({ ...metodologiasInfinite.params, page: pageParam }),
+      metodologiaRepository.findMetodologias({ ...metodologiasInfinite.params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination && lastPage.pagination.page < lastPage.pagination.lastPage
@@ -64,7 +64,7 @@ const useMetodologiaService = ({
   };
 
   const createMetodologiaMutation = useMutation({
-    mutationFn: (dto: MetodologiaCreationDto) => metodologiaService.createMetodologia(dto),
+    mutationFn: (dto: MetodologiaCreationDto) => metodologiaRepository.createMetodologia(dto),
     onSuccess: () =>
       handleMutationSuccess("Metodologia criada com sucesso!", onCreateSuccess),
     onError: handleMutationError,
@@ -72,14 +72,14 @@ const useMetodologiaService = ({
 
   const updateMetodologiaMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: Partial<MetodologiaCreationDto> }) =>
-      metodologiaService.updateMetodologiaById(Number(id), dto),
+      metodologiaRepository.updateMetodologiaById(Number(id), dto),
     onSuccess: () =>
       handleMutationSuccess("Metodologia atualizada com sucesso!", onUpdateSuccess),
     onError: handleMutationError,
   });
 
   const deleteMetodologiaMutation = useMutation({
-    mutationFn: (id: number) => metodologiaService.deleteMetodologiaById(id),
+    mutationFn: (id: number) => metodologiaRepository.deleteMetodologiaById(id),
     onSuccess: () =>
       handleMutationSuccess("Metodologia removida com sucesso!", onDeleteSuccess),
     onError: handleMutationError,
@@ -112,4 +112,4 @@ const useMetodologiaService = ({
   };
 };
 
-export default useMetodologiaService;
+export default useMetodologia;

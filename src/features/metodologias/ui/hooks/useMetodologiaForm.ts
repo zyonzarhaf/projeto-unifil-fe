@@ -6,11 +6,11 @@ import { MetodologiaMapper } from "@/infrastructure";
 import MetodologiaFormAdapter from "../adapters/MetodologiaFormAdapter";
 import metodologiaFormSchema from "../schemas/metodologiaFormSchema";
 
-import { useMetodologiaService } from "./";
+import { useMetodologia } from "./";
 
 const useMetodologiaForm = (id?: string | undefined) => {
   const { metodologia, createMetodologiaMutation, updateMetodologiaMutation } =
-    useMetodologiaService({ id, metodologia: { enabled: !!id } });
+    useMetodologia({ id, metodologia: { enabled: !!id } });
 
   const { form: initialValues, selectOptions } = MetodologiaFormAdapter({
     metodologia: metodologia.data?.items[0],

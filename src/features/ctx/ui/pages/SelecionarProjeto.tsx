@@ -6,12 +6,12 @@ import { NoData, PageLoader, ServerError } from "@/ui/components";
 import { useAuth } from "@/ui/context";
 
 import { ProjetoCtxList } from "../components";
-import { useProjetoCtxService } from "../hooks";
+import { useProjetoCtx } from "../hooks";
 
 const SelecionarProjeto = () => {
   const { user } = useAuth();
 
-  const { projetosCtx, projetoCtxMutation } = useProjetoCtxService({
+  const { projetosCtx, projetoCtxMutation } = useProjetoCtx({
     projetosCtx: { enabled: true },
   });
 

@@ -1,25 +1,25 @@
 import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect } from "react";
 
-import { useOrganizacaoCtxService } from "@/features/ctx/ui/hooks";
+import { useOrganizacaoCtx } from "@/features/ctx/ui/hooks";
 import usePermissions from "@/ui/hooks/usePermissions";
 
 import { UsuarioMapper } from "../../infrastructure";
 import { UsuarioFormAdapter } from "../adapters";
 import { usuarioFormSchema } from "../schemas";
 
-import useUsuarioService from "./useUsuarioService";
+import useUsuario from "./useUsuario";
 
 const useUsuarioForm = (id?: string) => {
   const { can } = usePermissions();
 
   const { usuario, createUsuarioMutation, updateUsuarioMutation } =
-    useUsuarioService({
+    useUsuario({
       id,
       usuario: { enabled: !!id },
     });
 
-  const { organizacoesCtx } = useOrganizacaoCtxService({
+  const { organizacoesCtx } = useOrganizacaoCtx({
     organizacoesCtx: { enabled: can("usuarios.assign-organizacoes") },
   });
 

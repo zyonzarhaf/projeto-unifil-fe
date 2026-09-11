@@ -18,17 +18,17 @@ type Options = {
   organizacoesCtxInfinite?: QueryConfig;
 };
 
-const useOrganizacaoCtxService = ({
+const useOrganizacaoCtx = ({
   organizacoesCtx = { enabled: false },
   organizacoesCtxInfinite = { enabled: false, params: {} },
 }: Options = {}) => {
-  const organizacaoCtxService = useDIContainer("organizacaoCtxService");
+  const organizacaoCtxRepository = useDIContainer("organizacaoCtxRepository");
   const queryClient = useQueryClient();
   const { refreshAuth } = useAuth();
 
   const organizacoesCtxQuery = useQuery({
     queryKey: ["organizacoes-context"],
-    queryFn: () => organizacaoCtxService.findOrganizacoesCtx(),
+    queryFn: () => organizacaoCtxRepository.findOrganizacoesCtx(),
     enabled: organizacoesCtx.enabled,
   });
 
@@ -50,7 +50,7 @@ const useOrganizacaoCtxService = ({
 
   const organizacaoCtxMutation = useMutation({
     mutationFn: (organizacaoId: number) =>
-      organizacaoCtxService.switchOrganizacaoCtx(organizacaoId),
+      organizacaoCtxRepository.switchOrganizacaoCtx(organizacaoId),
     onSuccess: () => {
       queryClient.removeQueries({
         predicate: (query) => {
@@ -88,4 +88,4 @@ const useOrganizacaoCtxService = ({
   };
 };
 
-export default useOrganizacaoCtxService;
+export default useOrganizacaoCtx;
