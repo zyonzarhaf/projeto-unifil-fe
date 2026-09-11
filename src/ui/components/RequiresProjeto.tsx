@@ -5,13 +5,13 @@ import { useAuth } from "@/ui/context";
 import PageLoader from "./PageLoader";
 
 const RequiresProjeto = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
 
-  if (auth.isPending) {
+  if (isPending) {
     return <PageLoader message="Carregando dados do projeto..." />;
   }
 
-  if (!auth.data?.items[0]?.projetoId) {
+  if (!user?.projetoId) {
     return <Navigate to="/projetos" replace />;
   }
 

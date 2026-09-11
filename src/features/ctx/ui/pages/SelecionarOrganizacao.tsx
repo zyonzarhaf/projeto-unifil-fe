@@ -9,13 +9,13 @@ import { OrganizacaoCtxList } from "../components";
 import { useOrganizacaoCtxService } from "../hooks";
 
 const SelecionarOrganizacao = () => {
-  const auth = useAuth();
+  const { user } = useAuth();
 
   const { organizacoesCtx, organizacaoCtxMutation } = useOrganizacaoCtxService({
     organizacoesCtx: { enabled: true },
   });
 
-  const currentOrganizacaoId = auth.data?.items[0]?.organizacaoId ?? undefined;
+  const currentOrganizacaoId = user?.organizacaoId ?? undefined;
   const organizacoesList = organizacoesCtx.data?.items ?? [];
 
   if (organizacoesCtx.isPending) {

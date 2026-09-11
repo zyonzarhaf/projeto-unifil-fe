@@ -12,8 +12,7 @@ const TarefaDetalhe = () => {
   const { id } = useParams<{ id: string }>();
   const { tarefaQuery, tarefa: rawTarefa, comentarios, createComentarioMutation, deleteComentarioMutation, updateComentarioMutation } = useTarefaDetalhe(id!);
   const tarefa = TarefaDetailAdapter({ tarefa: rawTarefa });
-  const auth = useAuth();
-  const currentUser = auth.data?.items[0];
+  const { user } = useAuth();
 
   if (tarefaQuery.isPending) return <PageLoader />;
 
@@ -25,7 +24,7 @@ const TarefaDetalhe = () => {
 
   const handleComment = (conteudo: string, parentId?: number) => {
     createComentarioMutation.mutate({
-      projeto_id: currentUser!.projetoId!,
+      projeto_id: user!.projetoId!,
       tarefa_id: Number(id),
       conteudo,
       ...(parentId && { parent_id: parentId }),
@@ -61,7 +60,7 @@ const TarefaDetalhe = () => {
       <Title order={4} mb="sm">Comentários</Title>
       <ComentarioList
         comentarios={comentarios}
-        currentUserId={currentUser?.usuarioId}
+        currentUserId={user?.usuarioId}
         onReply={(conteudo, parentId) => handleComment(conteudo, parentId)}
         onEdit={(comentarioId, conteudo) => updateComentarioMutation.mutate({ comentarioId, conteudo })}
         onDelete={(comentarioId) => deleteComentarioMutation.mutate(comentarioId)}

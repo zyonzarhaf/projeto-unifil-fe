@@ -15,8 +15,7 @@ const hasPermission = (
 };
 
 const usePermissions = () => {
-  const auth = useAuth();
-  const user = auth.data?.items[0];
+  const { user } = useAuth();
 
   const existingPermissions = useMemo(
     () => user?.usuarioPermissoes ?? [],

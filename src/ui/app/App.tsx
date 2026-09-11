@@ -1,10 +1,11 @@
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
+import { queryClient } from "@/config/react-query";
 import { SelecionarOrganizacao, SelecionarProjeto } from "@/features/ctx/ui/pages";
 import {
   PageLoader,
@@ -56,8 +57,6 @@ import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/dates/styles.css";
 import "@/index.css";
-
-const queryClient = new QueryClient();
 
 const App = () => {
   return (

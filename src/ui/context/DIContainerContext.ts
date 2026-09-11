@@ -3,22 +3,13 @@ import { createContext } from "react";
 import { CreateLaravelApiResponseTransformer } from "@/infrastructure";
 
 export const createFactories = () => ({
-  authenticationService: async () => {
+  authenticator: async () => {
     const [
-      { default: AuthenticationServiceFactory },
-      { AxiosAuthenticator, MeMapper },
+      { AxiosAuthenticator },
     ] = await Promise.all([
-      import("@/features/auth/application-services/AuthenticationServiceFactory"),
       import("@/features/auth/infrastructure"),
     ]);
-    return AuthenticationServiceFactory({
-      authenticator: AxiosAuthenticator(
-        CreateLaravelApiResponseTransformer({
-          toDomain: MeMapper.toMe,
-          toDomainCollection: MeMapper.toMeCollection,
-        })
-      ),
-    });
+    return AxiosAuthenticator();
   },
 
   organizacaoCtxService: async () => {

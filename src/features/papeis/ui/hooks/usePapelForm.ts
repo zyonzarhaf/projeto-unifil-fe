@@ -10,8 +10,7 @@ import papelFormSchema from "../schemas/papelFormSchema";
 import { usePapelService } from "./";
 
 const usePapelForm = (id?: string | undefined) => {
-  const auth = useAuth();
-  const currentUser = auth.data?.items[0];
+  const { user } = useAuth();
 
   const { papel, createPapelMutation, updatePapelMutation } =
     usePapelService({ id, papel: { enabled: !!id } });
@@ -39,7 +38,7 @@ const usePapelForm = (id?: string | undefined) => {
       const parsed = papelFormSchema.parse(formData);
       const dto = PapelMapper.toPapelCreationDto({
         ...parsed,
-        projetoId: currentUser!.projetoId!,
+        projetoId: user!.projetoId!,
       });
       if (id) {
         await updatePapelMutation.mutateAsync({ id, dto });
@@ -47,7 +46,7 @@ const usePapelForm = (id?: string | undefined) => {
       }
       await createPapelMutation.mutateAsync(dto);
     },
-    [id, currentUser, createPapelMutation, updatePapelMutation]
+    [id, user, createPapelMutation, updatePapelMutation]
   );
 
   return {

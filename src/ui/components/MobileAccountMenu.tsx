@@ -7,13 +7,13 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useAuthenticationService } from "@/features/auth/ui/hooks";
+import { useAuthentication } from "@/features/auth/ui/hooks";
 
 import ThemeToggle from "./ThemeToggle";
 
 const MobileAccountMenu = () => {
   const navigate = useNavigate();
-  const { logoutMutation } = useAuthenticationService({
+  const { logoutMutation } = useAuthentication({
     onLogoutSuccess: () => navigate("/"),
   });
   const [opened, setOpened] = useState(false);
