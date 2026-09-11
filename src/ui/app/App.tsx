@@ -77,11 +77,9 @@ const App = () => {
                       <Route element={<MainLayout />}>
                         <Route path="/perfil" element={<Perfil />} />
                         <Route path="/organizacoes" element={<SelecionarOrganizacao />} />
-                      </Route>
 
-                      {/* Organizacao-scoped routes */}
-                      <Route element={<RequiresOrganizacao />}>
-                        <Route element={<MainLayout />}>
+                        {/* Organizacao-scoped routes */}
+                        <Route element={<RequiresOrganizacao />}>
                           <Route path="/projetos" element={<SelecionarProjeto />} />
 
                           {/* Metodologias & Etapas — organizacao level */}
@@ -102,11 +100,9 @@ const App = () => {
                             <Route path="/usuarios/novo" element={<CadastrarUsuario />} />
                             <Route path="/usuarios/:id/editar" element={<EditarUsuario />} />
                           </Route>
-                        </Route>
 
-                        {/* Projeto-scoped routes */}
-                        <Route element={<RequiresProjeto />}>
-                          <Route element={<MainLayout />}>
+                          {/* Projeto-scoped routes */}
+                          <Route element={<RequiresProjeto />}>
                             <Route element={<RequiresPermissions permissions="tarefas.access" />}>
                               <Route path="/dashboard" element={<Dashboard />} />
                               <Route path="/tarefas" element={<Tarefas />} />
