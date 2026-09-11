@@ -1,14 +1,11 @@
 import { createContext } from "react";
 
 import type { Me } from "@/features/auth/domain-model";
-import type { CanonicalResponse } from "@/types";
 
 type AuthContextValue = {
-  data: CanonicalResponse<Me> | undefined;
-  error: Error | null;
-  isError: boolean;
+  user: Me | null;
   isPending: boolean;
-  refetch: () => void;
+  refreshAuth: () => void;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

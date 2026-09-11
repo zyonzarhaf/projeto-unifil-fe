@@ -5,11 +5,11 @@ import { useAuth } from "@/ui/context";
 import PageLoader from "./PageLoader";
 
 const AuthGuard = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
 
-  if (auth.isPending) return <PageLoader message="Autenticando..." />;
+  if (isPending) return <PageLoader message="Autenticando..." />;
 
-  if (!auth.data?.items[0]?.usuarioId) return <Navigate to="/" replace />;
+  if (!user?.usuarioId) return <Navigate to="/" replace />;
 
   return <Outlet />;
 };

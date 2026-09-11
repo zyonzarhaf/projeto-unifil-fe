@@ -5,11 +5,11 @@ import { useAuth } from "@/ui/context";
 import PageLoader from "./PageLoader";
 
 const TenantGuard = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
 
-  if (auth.isPending) return <PageLoader message="Verificando tenant..." />;
+  if (isPending) return <PageLoader message="Verificando tenant..." />;
 
-  if (!auth.data?.items[0]?.organizacaoId) return <Navigate to="/organizacoes" replace />;
+  if (!user?.organizacaoId) return <Navigate to="/organizacoes" replace />;
 
   return <Outlet />;
 };

@@ -1,7 +1,7 @@
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useDIContainer } from "@/ui/context";
+import { useAuth, useDIContainer } from "@/ui/context";
 
 type QueryConfig = { enabled: boolean; params?: Record<string, unknown> };
 type Options = { projetosCtx?: QueryConfig };
@@ -11,6 +11,7 @@ const useProjetoCtx = ({
 }: Options = {}) => {
   const projetoCtxRepository = useDIContainer("projetoCtxRepository");
   const queryClient = useQueryClient();
+  const { refreshAuth } = useAuth();
 
   const projetosCtxQuery = useQuery({
     queryKey: ["projetos-context"],
@@ -25,10 +26,10 @@ const useProjetoCtx = ({
       queryClient.removeQueries({
         predicate: (query) => {
           const key = query.queryKey[0];
-          return key !== "me" && key !== "projetos-context";
+          return key !== "projetos-context";
         },
       });
-      queryClient.invalidateQueries({ queryKey: ["me"] });
+      refreshAuth();
     },
     onError: (error: Error) => {
       notifications.show({

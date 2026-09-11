@@ -1,7 +1,6 @@
-import type { Etapa, Projeto, Status } from "@/domain-model";
+import type { Etapa, Projeto, Status , Tarefa } from "@/domain-model";
 import type { Usuario } from "@/features/usuarios/domain-model";
 
-import type { Tarefa } from "@/domain-model";
 
 type Props = {
   tarefa: Tarefa | undefined;

@@ -2,7 +2,9 @@ import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { AuthenticationMapper } from "../../infrastructure";
+import type { CustomError } from "@/infrastructure/api-client";
+
+import { AuthenticationMapper, MeMapper, readTokenPayload } from "../../infrastructure";
 import { loginFormSchema, type LoginFormSchema } from "../schemas";
 
 import useAuthentication from "./useAuthentication";
@@ -11,20 +13,23 @@ const useLoginForm = () => {
   const navigate = useNavigate();
 
   const { loginMutation } = useAuthentication({
-    onLoginSuccess: (me) => {
-      const path = me.usuarioPermissoes.includes("organizacoes.access")
+    onLoginSuccess: () => {
+      const claims = readTokenPayload();
+      const user = claims ? MeMapper.toMe(claims) : null;
+
+      const path = user?.usuarioPermissoes.includes("organizacoes.access")
         ? "/super-admin/configuracoes/organizacoes"
         : "/organizacoes";
       navigate(path);
     },
   });
-  const [credentialsError, setCredentialsError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm({
     initialValues: { email: "", senha: "" },
     validate: schemaResolver(loginFormSchema),
     validateInputOnBlur: true,
-    onValuesChange: () => setCredentialsError(null),
+    onValuesChange: () => setFormError(null),
   });
 
   const submit = useCallback(
@@ -34,14 +39,21 @@ const useLoginForm = () => {
       try {
         await loginMutation.mutateAsync(dto);
       } catch (error: unknown) {
-        const err = error as {
-          status?: number;
-          validation?: Record<string, string>;
-        };
-        if (err.status === 422 && err.validation?.email) {
+        const err = error as CustomError;
+
+        /*
+         * O backend responde com 422 e corpo:
+         * { errors: { email: ["Credenciais inválidas"] } }
+         *
+         * O erro é atribuído ao campo "email" por convenção do
+         * backend (Auth::attempt falha → ValidationException com
+         * key "email"), mas representa uma falha de credenciais
+         * genérica — não significa que apenas o email está errado.
+         */
+        if (err.status === 422 && err.validation?.email?.[0]) {
           form.setFieldError("email", true);
           form.setFieldError("senha", true);
-          setCredentialsError(err.validation.email);
+          setFormError(err.validation.email[0]);
         }
       }
     },
@@ -50,7 +62,7 @@ const useLoginForm = () => {
 
   return {
     ...form,
-    credentialsError,
+    formError,
     submit,
   };
 };

@@ -23,12 +23,11 @@ const MainLayout = () => {
   const [mobileOpened, { toggle: toggleMobile }] = useDisclosure();
   const [desktopOpened, { toggle: toggleDesktop }] = useDisclosure(true);
   const { can } = usePermissions();
-  const auth = useAuth();
-  const me = auth.data?.items[0];
+  const { user } = useAuth();
 
   const isVisible = (link: FlatLinkDef) => {
-    if (link.requiresOrganizacao && !me?.organizacaoId) return false;
-    if (link.requiresProjeto && !me?.projetoId) return false;
+    if (link.requiresOrganizacao && !user?.organizacaoId) return false;
+    if (link.requiresProjeto && !user?.projetoId) return false;
     if (link.requiredPermissions.length > 0) return can(link.requiredPermissions);
     return true;
   };

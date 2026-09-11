@@ -11,14 +11,13 @@ import { useAuthentication } from "@/features/auth/ui/hooks";
 import { useAuth } from "@/ui/context";
 
 const DesktopAccountMenu = () => {
-  const auth = useAuth();
+  const { user, isPending } = useAuth();
   const navigate = useNavigate();
   const { logoutMutation } = useAuthentication({
     onLogoutSuccess: () => navigate("/"),
   });
   const [opened, setOpened] = useState(false);
 
-  const me = auth.data?.items[0];
   const close = () => setOpened(false);
 
   const handleViewProfile = () => {
@@ -31,8 +30,8 @@ const DesktopAccountMenu = () => {
     logoutMutation.mutate();
   };
 
-  if (auth.isPending) return <Loader size={18} />;
-  if (auth.isError) return <IconAlertTriangle size={18} />;
+  if (isPending) return <Loader size={18} />;
+  if (!user) return <IconAlertTriangle size={18} />;
 
   return (
     <Menu
@@ -53,7 +52,7 @@ const DesktopAccountMenu = () => {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>
-          {me?.usuarioNome ?? "Usuário"}
+          {user?.usuarioNome ?? "Usuário"}
         </Menu.Label>
         <Divider />
         <Menu.Item

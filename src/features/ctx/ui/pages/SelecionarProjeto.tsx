@@ -9,13 +9,13 @@ import { ProjetoCtxList } from "../components";
 import { useProjetoCtx } from "../hooks";
 
 const SelecionarProjeto = () => {
-  const auth = useAuth();
+  const { user } = useAuth();
 
   const { projetosCtx, projetoCtxMutation } = useProjetoCtx({
     projetosCtx: { enabled: true },
   });
 
-  const currentProjetoId = auth.data?.items[0]?.projetoId ?? undefined;
+  const currentProjetoId = user?.projetoId ?? undefined;
   const projetosList = projetosCtx.data?.items ?? [];
 
   if (projetosCtx.isPending) {

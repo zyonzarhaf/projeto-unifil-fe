@@ -4,15 +4,10 @@ import { CreateLaravelApiResponseTransformer } from "@/infrastructure";
 
 export const createDIContainer = () => ({
   authenticator: async () => {
-    const [{ AxiosAuthenticator, MeMapper }] = await Promise.all([
+    const [{ AxiosAuthenticator }] = await Promise.all([
       import("@/features/auth/infrastructure"),
     ]);
-    return AxiosAuthenticator(
-      CreateLaravelApiResponseTransformer({
-        toDomain: MeMapper.toMe,
-        toDomainCollection: MeMapper.toMeCollection,
-      })
-    );
+    return AxiosAuthenticator();
   },
 
   organizacaoCtxRepository: async () => {
