@@ -154,14 +154,6 @@ export const theme = createTheme({
    * Borders are structural. Typography is commanding.
    */
   components: {
-    /**
-     * PALIATIVO: classNames força botões filled
-     * (Cadastrar, Atualizar, Salvar e Sair) a serem
-     * pretos com texto branco independente do tema.
-     * No tema escuro ficavam brancos com texto branco.
-     * TODO: Remover quando o tema escuro for
-     * devidamente implementado.
-     */
     Button: Button.extend({
       defaultProps: {
         radius: 0,
@@ -174,14 +166,52 @@ export const theme = createTheme({
           letterSpacing: "0.05em",
         },
       },
-      classNames: (_theme, props) => {
-        if (
-          !props.variant ||
-          props.variant === "filled"
-        ) {
-          return { root: "force-dark-button" };
+      vars: (_theme, props) => {
+        // Filled (default): sempre preto com texto branco
+        if (!props.variant || props.variant === "filled") {
+          return {
+            root: {
+              "--button-bg": "var(--app-button-filled-bg)",
+              "--button-hover": "var(--app-button-filled-hover)",
+              "--button-color": "var(--app-button-filled-text)",
+              "--button-bd": "2px solid var(--app-button-filled-bg)",
+            },
+          };
         }
-        return {};
+        // Outline: transparente com borda e texto escuros
+        if (props.variant === "outline") {
+          return {
+            root: {
+              "--button-bg": "transparent",
+              "--button-hover": "var(--app-button-outline-hover)",
+              "--button-color": "var(--app-button-outline-text)",
+              "--button-bd": "2px solid var(--app-border)",
+            },
+          };
+        }
+        // Subtle: sem borda, apenas hover
+        if (props.variant === "subtle") {
+          return {
+            root: {
+              "--button-bg": "transparent",
+              "--button-hover": "var(--app-button-subtle-hover)",
+              "--button-color": "var(--app-button-subtle-text)",
+              "--button-bd": "2px solid transparent",
+            },
+          };
+        }
+        // Light: fundo suave
+        if (props.variant === "light") {
+          return {
+            root: {
+              "--button-bg": "var(--app-button-light-bg)",
+              "--button-hover": "var(--app-button-light-hover)",
+              "--button-color": "var(--app-button-light-text)",
+              "--button-bd": "2px solid transparent",
+            },
+          };
+        }
+        return { root: {} };
       },
     }),
 
@@ -368,19 +398,10 @@ export const theme = createTheme({
           borderColor: "var(--app-border)",
           borderRadius: 0,
           fontWeight: 700,
-          /**
-           * PALIATIVO: Força o controle ativo da
-           * paginação a ser preto com texto branco,
-           * independente do tema.
-           * No tema escuro o botão ativo ficava branco
-           * com texto branco (ilegível).
-           * TODO: Remover quando o tema escuro for
-           * devidamente implementado.
-           */
           "&[data-active]": {
-            backgroundColor: "var(--mantine-color-black)",
-            color: "var(--mantine-color-white)",
-            borderColor: "var(--mantine-color-black)",
+            backgroundColor: "var(--app-button-filled-bg)",
+            color: "var(--app-button-filled-text)",
+            borderColor: "var(--app-button-filled-bg)",
           },
         },
       },
@@ -516,6 +537,22 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
       "var(--mantine-color-gray-2)",
     "--app-surface-hover": "var(--mantine-color-gray-1)",
 
+    // ─── BUTTON VARIANTS ─────────────────────────────
+    // Filled: preto com texto branco (sempre)
+    "--app-button-filled-bg": "var(--mantine-color-gray-9)",
+    "--app-button-filled-hover": "var(--mantine-color-gray-7)",
+    "--app-button-filled-text": "var(--mantine-color-gray-0)",
+    // Outline: transparente com borda preta
+    "--app-button-outline-hover": "var(--mantine-color-gray-1)",
+    "--app-button-outline-text": "var(--mantine-color-gray-9)",
+    // Subtle: sem borda, hover suave
+    "--app-button-subtle-hover": "var(--mantine-color-gray-1)",
+    "--app-button-subtle-text": "var(--mantine-color-gray-9)",
+    // Light: fundo claro
+    "--app-button-light-bg": "var(--mantine-color-gray-1)",
+    "--app-button-light-hover": "var(--mantine-color-gray-2)",
+    "--app-button-light-text": "var(--mantine-color-gray-9)",
+
     // ─── MANTINE OVERRIDES ───────────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-0)",
     "--mantine-color-text": "var(--mantine-color-gray-9)",
@@ -558,6 +595,22 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-surface-selected":
       "var(--mantine-color-gray-6)",
     "--app-surface-hover": "var(--mantine-color-gray-7)",
+
+    // ─── BUTTON VARIANTS ─────────────────────────────
+    // Filled: preto com texto branco (mantém consistência)
+    "--app-button-filled-bg": "var(--mantine-color-gray-9)",
+    "--app-button-filled-hover": "var(--mantine-color-gray-7)",
+    "--app-button-filled-text": "var(--mantine-color-gray-0)",
+    // Outline: transparente com borda clara
+    "--app-button-outline-hover": "var(--mantine-color-gray-7)",
+    "--app-button-outline-text": "var(--mantine-color-gray-1)",
+    // Subtle: sem borda, hover suave
+    "--app-button-subtle-hover": "var(--mantine-color-gray-7)",
+    "--app-button-subtle-text": "var(--mantine-color-gray-1)",
+    // Light: fundo escuro suave
+    "--app-button-light-bg": "var(--mantine-color-gray-7)",
+    "--app-button-light-hover": "var(--mantine-color-gray-6)",
+    "--app-button-light-text": "var(--mantine-color-gray-1)",
 
     // ─── MANTINE OVERRIDES ───────────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-8)",
