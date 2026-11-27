@@ -7,7 +7,7 @@ type NoDataProps = {
   onRetry?: () => void;
 };
 
-const NoData = ({
+export const NoData = ({
   title = "Nenhum resultado encontrado",
   message,
   onRetry,
@@ -33,5 +33,3 @@ const NoData = ({
     </Stack>
   </Center>
 );
-
-export default NoData;

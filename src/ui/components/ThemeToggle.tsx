@@ -6,29 +6,27 @@ import {
 } from "@mantine/core";
 import { IconMoon, IconSun } from "@tabler/icons-react";
 
-const ThemeToggle = ({
+export const ThemeToggle = ({
   variant = "button",
 }: {
   variant?: "button" | "menu-item";
 }) => {
-  const { colorScheme, setColorScheme } =
-    useMantineColorScheme();
+  const { colorScheme, setColorScheme } = useMantineColorScheme();
 
-  const icon = colorScheme === "dark"
-    ? <IconSun size={variant === "button" ? 16 : 14} />
-    : <IconMoon size={variant === "button" ? 16 : 14} />;
+  const icon =
+    colorScheme === "dark" ? (
+      <IconSun size={variant === "button" ? 16 : 14} />
+    ) : (
+      <IconMoon size={variant === "button" ? 16 : 14} />
+    );
 
   const toggle = () =>
-    setColorScheme(
-      colorScheme === "light" ? "dark" : "light"
-    );
+    setColorScheme(colorScheme === "light" ? "dark" : "light");
 
   if (variant === "menu-item") {
     return (
       <Menu.Item leftSection={icon} onClick={toggle}>
-        {colorScheme === "dark"
-          ? "Tema claro"
-          : "Tema escuro"}
+        {colorScheme === "dark" ? "Tema claro" : "Tema escuro"}
       </Menu.Item>
     );
   }
@@ -46,5 +44,3 @@ const ThemeToggle = ({
     </Tooltip>
   );
 };
-
-export default ThemeToggle;

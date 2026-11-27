@@ -5,7 +5,7 @@ type ServerErrorProps = {
   onRetry?: () => void;
 };
 
-const ServerError = ({ onRetry }: ServerErrorProps) => (
+export const ServerError = ({ onRetry }: ServerErrorProps) => (
   <Center h="60vh">
     <Stack align="center" maw={400}>
       <ThemeIcon variant="light" color="red" size={100}>
@@ -27,5 +27,3 @@ const ServerError = ({ onRetry }: ServerErrorProps) => (
     </Stack>
   </Center>
 );
-
-export default ServerError;

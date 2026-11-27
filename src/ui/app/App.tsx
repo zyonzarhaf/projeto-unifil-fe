@@ -5,120 +5,343 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
-import { queryClient } from "@/config/react-query";
-import { SelecionarOrganizacao, SelecionarProjeto } from "@/features/ctx/ui/pages";
-import {
-  PageLoader,
-  RequiresAuthentication,
-  RequiresOrganizacao,
-  RequiresPermissions,
-  RequiresProjeto,
-} from "@/ui/components";
-import { theme, cssVarResolver } from "@/ui/config/theme";
-import { AuthProvider, DIContainerProvider } from "@/ui/context";
-import { MainLayout } from "@/ui/layouts";
+import type { AppDependenciesContainer } from "@/config/appDependenciesContainer";
+import { queryClient } from "@/config/reactQuery";
+import { theme, cssVarResolver } from "@/config/theme";
+import { PageLoader } from "@/ui/components/PageLoader";
+import { AppDependenciesProvider } from "@/ui/context/AppDependenciesProvider";
+import { AuthProvider } from "@/ui/context/AuthProvider";
+import { ExigeAutenticacao } from "@/ui/guards/ExigeAutenticacao";
+import { ExigeOrganizacao } from "@/ui/guards/ExigeOrganizacao";
+import { ExigePermissoes } from "@/ui/guards/ExigePermissoes";
+import { ExigeProjeto } from "@/ui/guards/ExigeProjeto";
+import { RecusaBackoffice } from "@/ui/guards/RecusaBackoffice";
+import { MainLayout } from "@/ui/layouts/MainLayout";
+import { Organizacao, Projeto } from "@/ui/pages/Sessao";
 
 // Auth
-const Login = lazy(() => import("@/features/auth/ui/pages/Login"));
-const EsqueciASenha = lazy(() => import("@/features/auth/ui/pages/EsqueciASenha"));
-const RedefinicaoDeSenha = lazy(() => import("@/features/auth/ui/pages/RedefinicaoDeSenha"));
+const Entrar = lazy(() =>
+  import("@/ui/pages/Entrar").then((m) => ({ default: m.Entrar }))
+);
+const EsqueciASenha = lazy(() =>
+  import("@/ui/pages/EsqueciASenha").then((m) => ({ default: m.EsqueciASenha }))
+);
+const RedefinicaoDeSenha = lazy(() =>
+  import("@/ui/pages/RedefinicaoDeSenha").then((m) => ({
+    default: m.RedefinicaoDeSenha,
+  }))
+);
 
 // Global
-const Dashboard = lazy(() => import("@/ui/pages/Dashboard"));
-const Perfil = lazy(() => import("@/ui/pages/Perfil"));
-const NotFound = lazy(() => import("@/ui/pages/NotFound"));
+const Dashboard = lazy(() =>
+  import("@/ui/pages/Dashboard").then((m) => ({ default: m.Dashboard }))
+);
+const Perfil = lazy(() =>
+  import("@/ui/pages/Perfil").then((m) => ({ default: m.Perfil }))
+);
+const NotFound = lazy(() =>
+  import("@/ui/pages/NotFound").then((m) => ({ default: m.NotFound }))
+);
+
+// Features — Global
+const Organizacoes = lazy(() =>
+  import("@/ui/pages/Organizacoes").then((m) => ({ default: m.Organizacoes }))
+);
+const CadastrarOrganizacao = lazy(() =>
+  import("@/ui/pages/CadastrarOrganizacao").then((m) => ({
+    default: m.CadastrarOrganizacao,
+  }))
+);
 
 // Features — Organizacao level
-const Metodologias = lazy(() => import("@/features/metodologias/ui/pages/Metodologias"));
-const CadastrarMetodologia = lazy(() => import("@/features/metodologias/ui/pages/CadastrarMetodologia"));
-const EditarMetodologia = lazy(() => import("@/features/metodologias/ui/pages/EditarMetodologia"));
-const MetodologiaDetalhe = lazy(() => import("@/features/metodologias/ui/pages/MetodologiaDetalhe"));
-const MetodologiaCanvas = lazy(() => import("@/features/metodologias/ui/pages/MetodologiaCanvas"));
-const Etapas = lazy(() => import("@/features/etapas/ui/pages/Etapas"));
-const CadastrarEtapa = lazy(() => import("@/features/etapas/ui/pages/CadastrarEtapa"));
-const EditarEtapa = lazy(() => import("@/features/etapas/ui/pages/EditarEtapa"));
-const Usuarios = lazy(() => import("@/features/usuarios/ui/pages/Usuarios"));
-const CadastrarUsuario = lazy(() => import("@/features/usuarios/ui/pages/CadastrarUsuario"));
-const EditarUsuario = lazy(() => import("@/features/usuarios/ui/pages/EditarUsuario"));
+const Metodologias = lazy(() =>
+  import("@/ui/pages/Metodologias").then((m) => ({ default: m.Metodologias }))
+);
+const CadastrarMetodologia = lazy(() =>
+  import("@/ui/pages/CadastrarMetodologia").then((m) => ({
+    default: m.CadastrarMetodologia,
+  }))
+);
+const MetodologiaDetalhe = lazy(() =>
+  import("@/ui/pages/MetodologiaDetalhe").then((m) => ({
+    default: m.MetodologiaDetalhe,
+  }))
+);
+const MetodologiaCanvas = lazy(() =>
+  import("@/ui/pages/MetodologiaCanvas").then((m) => ({
+    default: m.MetodologiaCanvas,
+  }))
+);
+const Etapas = lazy(() =>
+  import("@/ui/pages/Etapas").then((m) => ({ default: m.Etapas }))
+);
+const CadastrarEtapa = lazy(() =>
+  import("@/ui/pages/CadastrarEtapa").then((m) => ({
+    default: m.CadastrarEtapa,
+  }))
+);
+const Usuarios = lazy(() =>
+  import("@/ui/pages/Usuarios").then((m) => ({ default: m.Usuarios }))
+);
+const CadastrarUsuario = lazy(() =>
+  import("@/ui/pages/CadastrarUsuario").then((m) => ({
+    default: m.CadastrarUsuario,
+  }))
+);
+const Projetos = lazy(() =>
+  import("@/ui/pages/Projetos").then((m) => ({ default: m.Projetos }))
+);
+const CadastrarProjeto = lazy(() =>
+  import("@/ui/pages/CadastrarProjeto").then((m) => ({
+    default: m.CadastrarProjeto,
+  }))
+);
+const ProjetoDetalhe = lazy(() =>
+  import("@/ui/pages/ProjetoDetalhe").then((m) => ({
+    default: m.ProjetoDetalhe,
+  }))
+);
 
 // Features — Projeto level
-const Tarefas = lazy(() => import("@/features/tarefas/ui/pages/Tarefas"));
-const CadastrarTarefa = lazy(() => import("@/features/tarefas/ui/pages/CadastrarTarefa"));
-const EditarTarefa = lazy(() => import("@/features/tarefas/ui/pages/EditarTarefa"));
-const TarefaDetalhe = lazy(() => import("@/features/tarefas/ui/pages/TarefaDetalhe"));
-const Status = lazy(() => import("@/features/status/ui/pages/Status"));
-const CadastrarStatus = lazy(() => import("@/features/status/ui/pages/CadastrarStatus"));
-const EditarStatus = lazy(() => import("@/features/status/ui/pages/EditarStatus"));
-const Papeis = lazy(() => import("@/features/papeis/ui/pages/Papeis"));
-const CadastrarPapel = lazy(() => import("@/features/papeis/ui/pages/CadastrarPapel"));
-const EditarPapel = lazy(() => import("@/features/papeis/ui/pages/EditarPapel"));
+const Tarefas = lazy(() =>
+  import("@/ui/pages/Tarefas").then((m) => ({ default: m.Tarefas }))
+);
+const CadastrarTarefa = lazy(() =>
+  import("@/ui/pages/CadastrarTarefa").then((m) => ({
+    default: m.CadastrarTarefa,
+  }))
+);
+const TarefaDetalhe = lazy(() =>
+  import("@/ui/pages/TarefaDetalhe").then((m) => ({ default: m.TarefaDetalhe }))
+);
+const Status = lazy(() =>
+  import("@/ui/pages/Status").then((m) => ({ default: m.Status }))
+);
+const CadastrarStatus = lazy(() =>
+  import("@/ui/pages/CadastrarStatus").then((m) => ({
+    default: m.CadastrarStatus,
+  }))
+);
+const Papeis = lazy(() =>
+  import("@/ui/pages/Papeis").then((m) => ({ default: m.Papeis }))
+);
+const CadastrarPapel = lazy(() =>
+  import("@/ui/pages/CadastrarPapel").then((m) => ({
+    default: m.CadastrarPapel,
+  }))
+);
 
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/dates/styles.css";
 import "@/index.css";
 
-const App = () => {
+type Props = {
+  appDependenciesContainer: AppDependenciesContainer;
+};
+
+export const App = ({ appDependenciesContainer }: Props) => {
   return (
-    <MantineProvider theme={theme} cssVariablesResolver={cssVarResolver} defaultColorScheme="light">
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVarResolver}
+      defaultColorScheme="light"
+    >
       <ModalsProvider>
         <Notifications position="top-right" />
         <BrowserRouter>
           <QueryClientProvider client={queryClient}>
-            <DIContainerProvider>
+            <AppDependenciesProvider
+              appDependenciesContainer={appDependenciesContainer}
+            >
               <AuthProvider>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
-                    <Route path="/" index element={<Login />} />
-                    <Route path="/esqueci-a-senha" element={<EsqueciASenha />} />
-                    <Route path="/redefinir-senha" element={<RedefinicaoDeSenha />} />
+                    <Route path="/" index element={<Entrar />} />
+                    <Route
+                      path="/esqueci-a-senha"
+                      element={<EsqueciASenha />}
+                    />
+                    <Route
+                      path="/redefinir-senha"
+                      element={<RedefinicaoDeSenha />}
+                    />
 
-                    <Route element={<RequiresAuthentication />}>
+                    <Route element={<ExigeAutenticacao />}>
                       <Route element={<MainLayout />}>
                         <Route path="/perfil" element={<Perfil />} />
-                        <Route path="/organizacoes" element={<SelecionarOrganizacao />} />
 
-                        {/* Organizacao-scoped routes */}
-                        <Route element={<RequiresOrganizacao />}>
-                          <Route path="/projetos" element={<SelecionarProjeto />} />
+                        <Route
+                          element={
+                            <ExigePermissoes permissions="organizacoes.acessar" />
+                          }
+                        >
+                          <Route
+                            path="/organizacoes"
+                            element={<Organizacoes />}
+                          />
+                          <Route
+                            path="/organizacoes/nova"
+                            element={<CadastrarOrganizacao />}
+                          />
+                          <Route
+                            path="/organizacoes/:id/editar"
+                            element={<CadastrarOrganizacao />}
+                          />
+                        </Route>
 
-                          {/* Metodologias & Etapas — organizacao level */}
-                          <Route element={<RequiresPermissions permissions="metodologias.access" />}>
-                            <Route path="/metodologias" element={<Metodologias />} />
-                            <Route path="/metodologias/nova" element={<CadastrarMetodologia />} />
-                            <Route path="/metodologias/:id" element={<MetodologiaDetalhe />} />
-                            <Route path="/metodologias/:id/editar" element={<EditarMetodologia />} />
-                            <Route path="/metodologias/:id/canvas" element={<MetodologiaCanvas />} />
-                          </Route>
-                          <Route element={<RequiresPermissions permissions="etapas.access" />}>
-                            <Route path="/etapas" element={<Etapas />} />
-                            <Route path="/etapas/nova" element={<CadastrarEtapa />} />
-                            <Route path="/etapas/:id/editar" element={<EditarEtapa />} />
-                          </Route>
-                          <Route element={<RequiresPermissions permissions={["usuarios.access", "usuarios.access-cross-organizacao"]} mode="or" />}>
-                            <Route path="/usuarios" element={<Usuarios />} />
-                            <Route path="/usuarios/novo" element={<CadastrarUsuario />} />
-                            <Route path="/usuarios/:id/editar" element={<EditarUsuario />} />
-                          </Route>
+                        {/* Super-administrador em todas as organizações; administrador na da sessão */}
+                        <Route
+                          element={
+                            <ExigePermissoes
+                              permissions={[
+                                "usuarios.acessar",
+                                "usuarios.acessar-entre-organizacoes",
+                              ]}
+                              mode="or"
+                            />
+                          }
+                        >
+                          <Route path="/usuarios" element={<Usuarios />} />
+                          <Route
+                            path="/usuarios/novo"
+                            element={<CadastrarUsuario />}
+                          />
+                          <Route
+                            path="/usuarios/:id/editar"
+                            element={<CadastrarUsuario />}
+                          />
+                        </Route>
 
-                          {/* Projeto-scoped routes */}
-                          <Route element={<RequiresProjeto />}>
-                            <Route element={<RequiresPermissions permissions="tarefas.access" />}>
-                              <Route path="/dashboard" element={<Dashboard />} />
-                              <Route path="/tarefas" element={<Tarefas />} />
-                              <Route path="/tarefas/nova" element={<CadastrarTarefa />} />
-                              <Route path="/tarefas/:id" element={<TarefaDetalhe />} />
-                              <Route path="/tarefas/:id/editar" element={<EditarTarefa />} />
+                        {/* Organizacao-scoped routes; backoffice não seleciona organização */}
+                        <Route element={<RecusaBackoffice />}>
+                          <Route
+                            path="/sessao/organizacao"
+                            element={<Organizacao />}
+                          />
+                          <Route element={<ExigeOrganizacao />}>
+                            <Route
+                              path="/sessao/projeto"
+                              element={<Projeto />}
+                            />
+
+                            {/* Metodologias & Etapas — organizacao level */}
+                            <Route
+                              element={
+                                <ExigePermissoes permissions="metodologias.acessar" />
+                              }
+                            >
+                              <Route
+                                path="/metodologias"
+                                element={<Metodologias />}
+                              />
+                              <Route
+                                path="/metodologias/nova"
+                                element={<CadastrarMetodologia />}
+                              />
+                              <Route
+                                path="/metodologias/:id"
+                                element={<MetodologiaDetalhe />}
+                              />
+                              <Route
+                                path="/metodologias/:id/editar"
+                                element={<CadastrarMetodologia />}
+                              />
+                              <Route
+                                path="/metodologias/:id/canvas"
+                                element={<MetodologiaCanvas />}
+                              />
                             </Route>
-                            <Route element={<RequiresPermissions permissions="status.access" />}>
-                              <Route path="/status" element={<Status />} />
-                              <Route path="/status/novo" element={<CadastrarStatus />} />
-                              <Route path="/status/:id/editar" element={<EditarStatus />} />
+                            <Route
+                              element={
+                                <ExigePermissoes permissions="etapas.acessar" />
+                              }
+                            >
+                              <Route path="/etapas" element={<Etapas />} />
+                              <Route
+                                path="/etapas/nova"
+                                element={<CadastrarEtapa />}
+                              />
+                              <Route
+                                path="/etapas/:id/editar"
+                                element={<CadastrarEtapa />}
+                              />
                             </Route>
-                            <Route element={<RequiresPermissions permissions="papeis.access" />}>
-                              <Route path="/papeis" element={<Papeis />} />
-                              <Route path="/papeis/novo" element={<CadastrarPapel />} />
-                              <Route path="/papeis/:id/editar" element={<EditarPapel />} />
+                            <Route
+                              element={
+                                <ExigePermissoes permissions="projetos.acessar" />
+                              }
+                            >
+                              <Route path="/projetos" element={<Projetos />} />
+                              <Route
+                                path="/projetos/novo"
+                                element={<CadastrarProjeto />}
+                              />
+                              <Route
+                                path="/projetos/:id"
+                                element={<ProjetoDetalhe />}
+                              />
+                              <Route
+                                path="/projetos/:id/editar"
+                                element={<CadastrarProjeto />}
+                              />
+                            </Route>
+
+                            {/* Projeto-scoped routes */}
+                            <Route element={<ExigeProjeto />}>
+                              <Route
+                                element={
+                                  <ExigePermissoes permissions="tarefas.acessar" />
+                                }
+                              >
+                                <Route
+                                  path="/dashboard"
+                                  element={<Dashboard />}
+                                />
+                                <Route path="/tarefas" element={<Tarefas />} />
+                                <Route
+                                  path="/tarefas/nova"
+                                  element={<CadastrarTarefa />}
+                                />
+                                <Route
+                                  path="/tarefas/:id"
+                                  element={<TarefaDetalhe />}
+                                />
+                                <Route
+                                  path="/tarefas/:id/editar"
+                                  element={<CadastrarTarefa />}
+                                />
+                              </Route>
+                              <Route
+                                element={
+                                  <ExigePermissoes permissions="status.acessar" />
+                                }
+                              >
+                                <Route path="/status" element={<Status />} />
+                                <Route
+                                  path="/status/novo"
+                                  element={<CadastrarStatus />}
+                                />
+                                <Route
+                                  path="/status/:id/editar"
+                                  element={<CadastrarStatus />}
+                                />
+                              </Route>
+                              <Route
+                                element={
+                                  <ExigePermissoes permissions="papeis.acessar" />
+                                }
+                              >
+                                <Route path="/papeis" element={<Papeis />} />
+                                <Route
+                                  path="/papeis/novo"
+                                  element={<CadastrarPapel />}
+                                />
+                                <Route
+                                  path="/papeis/:id/editar"
+                                  element={<CadastrarPapel />}
+                                />
+                              </Route>
                             </Route>
                           </Route>
                         </Route>
@@ -129,12 +352,10 @@ const App = () => {
                   </Routes>
                 </Suspense>
               </AuthProvider>
-            </DIContainerProvider>
+            </AppDependenciesProvider>
           </QueryClientProvider>
         </BrowserRouter>
       </ModalsProvider>
     </MantineProvider>
   );
 };
-
-export default App;

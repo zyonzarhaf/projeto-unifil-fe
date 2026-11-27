@@ -9,7 +9,7 @@ type DeleteButtonProps<T = number> = {
   entityName: string;
 };
 
-const DeleteButton = <T = number,>({
+export const DeleteButton = <T = number,>({
   target,
   deleting,
   onConfirm,
@@ -41,5 +41,3 @@ const DeleteButton = <T = number,>({
     </ActionIcon>
   );
 };
-
-export default DeleteButton;

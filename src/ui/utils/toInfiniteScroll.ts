@@ -11,10 +11,10 @@ export type InfiniteScroll = {
   loadMore: () => void;
 };
 
-const toInfiniteScroll = (query: InfiniteQueryResult): InfiniteScroll => ({
+export const toInfiniteScroll = (
+  query: InfiniteQueryResult
+): InfiniteScroll => ({
   hasMore: query.hasNextPage,
   isLoading: query.isFetchingNextPage || query.isPending,
   loadMore: query.fetchNextPage,
 });
-
-export default toInfiniteScroll;

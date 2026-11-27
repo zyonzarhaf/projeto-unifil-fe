@@ -3,7 +3,7 @@ import { NavLink } from "react-router";
 
 type Link = { url: string; label: string };
 
-const BreadCrumbs = ({ links }: { links: Link[] }) => (
+export const BreadCrumbs = ({ links }: { links: Link[] }) => (
   <Breadcrumbs
     separator=">"
     mb="lg"
@@ -22,5 +22,3 @@ const BreadCrumbs = ({ links }: { links: Link[] }) => (
     ))}
   </Breadcrumbs>
 );
-
-export default BreadCrumbs;

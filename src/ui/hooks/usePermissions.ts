@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import { useAuth } from "@/ui/context";
+import { useAuth } from "@/ui/context/useAuth";
 
 type Permissions = string | string[];
 type Mode = "and" | "or";
@@ -10,16 +10,18 @@ const hasPermission = (
   requiredPermission: string
 ) => {
   if (existingPermissions.includes(requiredPermission)) return true;
+
   const resource = requiredPermission.split(".")[0];
+
   return existingPermissions.includes(`${resource}.*`);
 };
 
-const usePermissions = () => {
+export const usePermissions = () => {
   const { user } = useAuth();
 
   const existingPermissions = useMemo(
-    () => user?.usuarioPermissoes ?? [],
-    [user?.usuarioPermissoes]
+    () => user?.permissoes ?? [],
+    [user?.permissoes]
   );
 
   const can = useCallback(
@@ -37,5 +39,3 @@ const usePermissions = () => {
 
   return { can };
 };
-
-export default usePermissions;

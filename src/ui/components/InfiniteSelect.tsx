@@ -44,7 +44,7 @@ type InfiniteSelectProps = {
 const findOptionByValue = (data: SelectOption[], value: string | null) =>
   data.find((item) => item.value === value);
 
-const InfiniteSelect = ({
+export const InfiniteSelect = ({
   clearable,
   data,
   debounceMs = 400,
@@ -94,6 +94,7 @@ const InfiniteSelect = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!searchable) return;
+
     setSearch(e.currentTarget.value);
     combobox.openDropdown();
     combobox.updateSelectedOptionIndex();
@@ -161,18 +162,22 @@ const InfiniteSelect = ({
 
       <Combobox.Dropdown>
         <Combobox.Options>
-          <ScrollArea.Autosize mah={200} type="scroll" onBottomReached={handleLoadMore}>
+          <ScrollArea.Autosize
+            mah={200}
+            type="scroll"
+            onBottomReached={handleLoadMore}
+          >
             {options.length === 0 && !infiniteScroll?.isLoading ? (
               <Combobox.Empty>{nothingFoundMessage}</Combobox.Empty>
             ) : (
               options
             )}
-            {infiniteScroll?.isLoading && <Combobox.Empty>Carregando...</Combobox.Empty>}
+            {infiniteScroll?.isLoading && (
+              <Combobox.Empty>Carregando...</Combobox.Empty>
+            )}
           </ScrollArea.Autosize>
         </Combobox.Options>
       </Combobox.Dropdown>
     </Combobox>
   );
 };
-
-export default InfiniteSelect;

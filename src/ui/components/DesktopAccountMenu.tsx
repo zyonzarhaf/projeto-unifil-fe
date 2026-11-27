@@ -1,21 +1,13 @@
 import { Avatar, Divider, Loader, Menu } from "@mantine/core";
-import {
-  IconAlertTriangle,
-  IconLogout,
-  IconUser,
-} from "@tabler/icons-react";
+import { IconAlertTriangle, IconLogout, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useAuthentication } from "@/features/auth/ui/hooks";
-import { useAuth } from "@/ui/context";
+import { useAuth } from "@/ui/context/useAuth";
 
-const DesktopAccountMenu = () => {
-  const { user, isPending } = useAuth();
+export const DesktopAccountMenu = () => {
+  const { user, isPending, logoutMutation } = useAuth();
   const navigate = useNavigate();
-  const { logoutMutation } = useAuthentication({
-    onLogoutSuccess: () => navigate("/"),
-  });
   const [opened, setOpened] = useState(false);
 
   const close = () => setOpened(false);
@@ -43,17 +35,12 @@ const DesktopAccountMenu = () => {
       withinPortal
     >
       <Menu.Target>
-        <Avatar
-          size={32}
-          radius="xl"
-        >
+        <Avatar size={32} radius="xl">
           <IconUser size={18} />
         </Avatar>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>
-          {user?.usuarioNome ?? "Usuário"}
-        </Menu.Label>
+        <Menu.Label>{user.nome || "Usuário"}</Menu.Label>
         <Divider />
         <Menu.Item
           leftSection={<IconUser size={14} />}
@@ -72,5 +59,3 @@ const DesktopAccountMenu = () => {
     </Menu>
   );
 };
-
-export default DesktopAccountMenu;

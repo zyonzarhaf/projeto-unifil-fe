@@ -1,8 +1,5 @@
 import { Popover, Stack, TextInput } from "@mantine/core";
-import {
-  DatePicker as MantineDatePicker,
-  TimePicker,
-} from "@mantine/dates";
+import { DatePicker as MantineDatePicker, TimePicker } from "@mantine/dates";
 import { useCallback, useState } from "react";
 
 import {
@@ -28,7 +25,7 @@ const extractDate = (value: string): string | null =>
 const extractTime = (value: string): string =>
   value.split(" ")[1]?.slice(0, 5) ?? "00:00";
 
-const DateInput = ({
+export const DateInput = ({
   value,
   onChange,
   datetime = false,
@@ -41,11 +38,11 @@ const DateInput = ({
 
   const val = value ?? "";
 
-  const displayValue = val
-    ? (toLocalDateString(val, { datetime }) ?? val)
-    : "";
+  const displayValue = val ? (toLocalDateString(val, { datetime }) ?? val) : "";
 
-  const placeholder = (datetime ? localeDateTimeFormat : localeDateFormat).toLowerCase();
+  const placeholder = (
+    datetime ? localeDateTimeFormat : localeDateFormat
+  ).toLowerCase();
 
   const pickerValue = val ? extractDate(val) : null;
   const timeValue = datetime ? extractTime(val) : "00:00";
@@ -53,6 +50,7 @@ const DateInput = ({
   const handleDateChange = useCallback(
     (newDate: string | null) => {
       if (!newDate) return;
+
       const iso = datetime
         ? toIsoDateString(`${newDate} ${timeValue}`, { datetime: true })
         : toIsoDateString(newDate);
@@ -65,7 +63,10 @@ const DateInput = ({
   const handleTimeChange = useCallback(
     (newTime: string) => {
       if (!pickerValue) return;
-      const iso = toIsoDateString(`${pickerValue} ${newTime}`, { datetime: true });
+
+      const iso = toIsoDateString(`${pickerValue} ${newTime}`, {
+        datetime: true,
+      });
       if (iso) onChange(iso);
     },
     [pickerValue, onChange]
@@ -115,5 +116,3 @@ const DateInput = ({
     </Popover>
   );
 };
-
-export default DateInput;

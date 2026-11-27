@@ -1,9 +1,11 @@
 import {
+  IconBuilding,
   IconCalendarEvent,
   IconCheckbox,
   IconClipboardList,
   IconDashboard,
   IconFolderOpen,
+  IconFolders,
   IconSettings,
   IconUser,
   IconUsers,
@@ -18,7 +20,7 @@ const definitions: LinkDef[] = [
     url: "/dashboard",
     icon: IconDashboard,
     label: "Dashboard",
-    requiredPermissions: ["tarefas.access"],
+    requiredPermissions: ["tarefas.acessar"],
     requiresProjeto: true,
   },
   {
@@ -26,7 +28,7 @@ const definitions: LinkDef[] = [
     url: "/tarefas",
     icon: IconCheckbox,
     label: "Tarefas",
-    requiredPermissions: ["tarefas.access"],
+    requiredPermissions: ["tarefas.acessar"],
     requiresProjeto: true,
   },
   {
@@ -41,21 +43,30 @@ const definitions: LinkDef[] = [
         url: "/metodologias",
         icon: IconClipboardList,
         label: "Metodologias",
-        requiredPermissions: ["metodologias.access"],
+        requiredPermissions: ["metodologias.acessar"],
       },
       {
         id: 5,
         url: "/etapas",
         icon: IconCalendarEvent,
         label: "Etapas",
-        requiredPermissions: ["etapas.access"],
+        requiredPermissions: ["etapas.acessar"],
+      },
+      {
+        // Administração dos projetos da organização; independe do projeto da
+        // sessão, escolhido no link 10
+        id: 14,
+        url: "/projetos",
+        icon: IconFolders,
+        label: "Projetos",
+        requiredPermissions: ["projetos.acessar"],
       },
       {
         id: 6,
         url: "/status",
         icon: IconSettings,
         label: "Status",
-        requiredPermissions: ["status.access"],
+        requiredPermissions: ["status.acessar"],
         requiresProjeto: true,
       },
       {
@@ -63,7 +74,7 @@ const definitions: LinkDef[] = [
         url: "/papeis",
         icon: IconUsers,
         label: "Papéis",
-        requiredPermissions: ["papeis.access"],
+        requiredPermissions: ["papeis.acessar"],
         requiresProjeto: true,
       },
       {
@@ -71,20 +82,20 @@ const definitions: LinkDef[] = [
         url: "/usuarios",
         icon: IconUsers,
         label: "Usuários",
-        requiredPermissions: ["usuarios.access"],
+        requiredPermissions: ["usuarios.acessar"],
       },
     ],
   },
   {
     id: 9,
-    url: "/organizacoes",
+    url: "/sessao/organizacao",
     icon: IconFolderOpen,
     label: "Organizações",
     requiredPermissions: [],
   },
   {
     id: 10,
-    url: "/projetos",
+    url: "/sessao/projeto",
     icon: IconFolderOpen,
     label: "Projetos",
     requiredPermissions: [],
@@ -97,6 +108,21 @@ const definitions: LinkDef[] = [
     label: "Perfil",
     requiredPermissions: [],
   },
+  {
+    id: 12,
+    url: "/organizacoes",
+    icon: IconBuilding,
+    label: "Organizações",
+    requiredPermissions: ["organizacoes.acessar"],
+  },
+  {
+    // Super-administrador; o administrador usa o link 8, na organização da sessão
+    id: 13,
+    url: "/usuarios",
+    icon: IconUsers,
+    label: "Usuários",
+    requiredPermissions: ["usuarios.acessar-entre-organizacoes"],
+  },
 ];
 
 export const links: FlatLinkDef[] = flatten(definitions);
@@ -104,5 +130,6 @@ export const links: FlatLinkDef[] = flatten(definitions);
 export const groups: NavigationGroup[] = [
   { label: "Operação", linkIds: [1, 2] },
   { label: "Configurações", linkIds: [3] },
+  { label: "Administração", linkIds: [12, 13] },
   { label: "Conta", linkIds: [11] },
 ];

@@ -17,8 +17,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/ui/*": ["./src/ui/*"],
-      "@/features/*": ["./src/features/*"],
-      "@/infrastructure/*": ["./src/infrastructure/*"],
       "@/utils/*": ["./src/utils/*"],
       "@/assets/*": ["./src/assets/*"]
     }

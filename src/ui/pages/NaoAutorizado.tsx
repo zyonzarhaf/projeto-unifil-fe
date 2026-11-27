@@ -1,7 +1,7 @@
 import { Button, Divider, Group, Stack, Text, Title } from "@mantine/core";
 import { useNavigate } from "react-router";
 
-const NaoAutorizado = () => {
+export const NaoAutorizado = () => {
   const navigate = useNavigate();
 
   return (
@@ -15,5 +15,3 @@ const NaoAutorizado = () => {
     </Stack>
   );
 };
-
-export default NaoAutorizado;

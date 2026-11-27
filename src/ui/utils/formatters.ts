@@ -20,11 +20,16 @@ const getLocaleDateFormat = (): string => {
   return parts
     .map((p) => {
       switch (p.type) {
-        case "day": return "DD";
-        case "month": return "MM";
-        case "year": return "YYYY";
-        case "literal": return p.value;
-        default: return "";
+        case "day":
+          return "DD";
+        case "month":
+          return "MM";
+        case "year":
+          return "YYYY";
+        case "literal":
+          return p.value;
+        default:
+          return "";
       }
     })
     .join("");
@@ -35,10 +40,13 @@ export const localeDateTimeFormat = `${localeDateFormat} HH:mm`;
 
 /**
  * Converte uma string de data no formato locale ou ISO para ISO canônico.
- * Aceita apenas dois formatos de entrada (strict, sem fallback pra parse livre):
+ * Aceita apenas dois formatos de entrada (strict, sem fallback pra parse
+ * livre):
  *
- * - Sem { datetime }: locale (ex: "15/03/2024") ou ISO (ex: "2024-03-15") → "YYYY-MM-DD"
- * - Com { datetime: true }: locale (ex: "15/03/2024 14:30") ou ISO (ex: "2024-03-15 14:30:00")
+ * - Sem { datetime }: locale (ex: "15/03/2024") ou ISO (ex: "2024-03-15") →
+ *   "YYYY-MM-DD"
+ * - Com { datetime: true }: locale (ex: "15/03/2024 14:30") ou ISO (ex:
+ *   "2024-03-15 14:30:00")
  *   → converte pra UTC → "YYYY-MM-DDTHH:mm:ss.000000Z"
  *
  * Retorna null se o input não bater com nenhum dos dois formatos aceitos.
@@ -74,8 +82,10 @@ export const toIsoDateString = (
 /**
  * Converte uma string ISO para formato de exibição no locale do usuário.
  *
- * - Sem { datetime }: parseia "YYYY-MM-DD" strict (literal, sem timezone) → exibe no locale
- * - Com { datetime: true }: parseia datetime ISO com timezone (ex: "2024-03-15T03:00:00Z"),
+ * - Sem { datetime }: parseia "YYYY-MM-DD" strict (literal, sem timezone) →
+ *   exibe no locale
+ * - Com { datetime: true }: parseia datetime ISO com timezone (ex:
+ *   "2024-03-15T03:00:00Z"),
  *   converte pra hora local do usuário → exibe com data e hora
  *
  * Retorna null se o input for inválido.
@@ -86,9 +96,7 @@ export const toLocalDateString = (
 ): string | null => {
   if (!input) return null;
 
-  const date = datetime
-    ? dayjs(input)
-    : dayjs(input, "YYYY-MM-DD", true);
+  const date = datetime ? dayjs(input) : dayjs(input, "YYYY-MM-DD", true);
 
   return date.isValid()
     ? date.format(datetime ? localeDateTimeFormat : localeDateFormat)

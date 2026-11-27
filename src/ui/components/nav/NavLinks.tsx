@@ -28,6 +28,7 @@ const CollapsibleLink = ({ link, links }: CollapsibleLinkProps) => (
   >
     {resolveLinks(link.links!, links).map((child) => {
       if (!child.url) return null;
+
       return (
         <NavLink
           key={child.id}
@@ -40,7 +41,7 @@ const CollapsibleLink = ({ link, links }: CollapsibleLinkProps) => (
   </NavLink>
 );
 
-const NavLinks = ({ links, groups }: NavLinksProps) => {
+export const NavLinks = ({ links, groups }: NavLinksProps) => {
   const visibleGroups = groups
     .map((group) => ({
       label: group.label,
@@ -71,5 +72,3 @@ const NavLinks = ({ links, groups }: NavLinksProps) => {
     </>
   );
 };
-
-export default NavLinks;

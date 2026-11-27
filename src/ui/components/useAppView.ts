@@ -1,84 +1,103 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 
-import { useOrganizacaoCtx, useProjetoCtx } from "@/features/ctx/ui/hooks";
-import { useAuth } from "@/ui/context";
-import usePermissions from "@/ui/hooks/usePermissions";
-import toInfiniteScroll from "@/ui/utils/toInfiniteScroll";
+import { useAuth } from "@/ui/context/useAuth";
+import { usePermissions } from "@/ui/hooks/usePermissions";
+import { useSessao } from "@/ui/hooks/useSessao";
+import type { InfiniteScroll } from "@/ui/utils/toInfiniteScroll";
 
 import { filterLinks } from "./nav/helpers";
 import { groups, links } from "./nav/links";
 import type { FlatLinkDef } from "./nav/types";
 
-const useAppView = () => {
+type Option = { value: string; label: string };
+
+const toOptions = (options: Option[], search: string) => {
+  const termo = search.trim().toLocaleLowerCase();
+
+  return options
+    .filter((option) => option.label.toLocaleLowerCase().includes(termo))
+    .sort((a, b) => a.label.localeCompare(b.label));
+};
+
+const semMaisPaginas = (isLoading: boolean): InfiniteScroll => ({
+  hasMore: false,
+  isLoading,
+  loadMore: () => {},
+});
+
+export const useAppView = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { can } = usePermissions();
+  // Backoffice não seleciona organização nem projeto
+  const acessaBackoffice = can("backoffice.acessar");
+
   const hasOrganizacao = !!user?.organizacaoId;
 
   const [searchOrganizacao, setSearchOrganizacao] = useState("");
   const [searchProjeto, setSearchProjeto] = useState("");
 
-  const { organizacoesCtxInfinite, organizacaoCtxMutation } = useOrganizacaoCtx({
-    organizacoesCtxInfinite: {
-      enabled: true,
-      params: {
-        sort: "nome",
-        ...(searchOrganizacao && { "filter[nome]": searchOrganizacao }),
-      },
-    },
+  const {
+    organizacoes,
+    projetos,
+    updateOrganizacaoMutation,
+    updateProjetoMutation,
+  } = useSessao({
+    organizacoes: { enabled: !acessaBackoffice },
+    projetos: { enabled: hasOrganizacao },
   });
 
-  const { projetosCtxInfinite, projetoCtxMutation } = useProjetoCtx({
-    projetosCtxInfinite: {
-      enabled: hasOrganizacao,
-      params: {
-        sort: "titulo",
-        ...(searchProjeto && { "filter[titulo]": searchProjeto }),
-      },
-    },
-  });
-
+  // A sessão devolve as listas inteiras, sem paginação nem filtro: busca e
+  // ordenação ficam no cliente
   const organizacaoOptions = useMemo(
     () =>
-      organizacoesCtxInfinite.data.map((org) => ({
-        value: String(org.id),
-        label: org.nome,
-      })),
-    [organizacoesCtxInfinite.data]
+      toOptions(
+        (organizacoes.data?.items ?? []).map((org) => ({
+          value: String(org.id),
+          label: org.nome,
+        })),
+        searchOrganizacao
+      ),
+    [organizacoes.data, searchOrganizacao]
   );
 
   const projetoOptions = useMemo(
     () =>
-      projetosCtxInfinite.data.map((proj) => ({
-        value: String(proj.id),
-        label: proj.titulo,
-      })),
-    [projetosCtxInfinite.data]
+      toOptions(
+        (projetos.data?.items ?? []).map((proj) => ({
+          value: String(proj.id),
+          label: proj.titulo,
+        })),
+        searchProjeto
+      ),
+    [projetos.data, searchProjeto]
   );
 
   const handleOrganizacaoChange = useCallback(
     (val: string | null) => {
       if (!val) return;
-      organizacaoCtxMutation.mutate(Number(val), {
+
+      updateOrganizacaoMutation.mutate(Number(val), {
         onSuccess: () => {
-          navigate("/projetos");
+          navigate("/sessao/projeto");
         },
       });
     },
-    [navigate, organizacaoCtxMutation]
+    [navigate, updateOrganizacaoMutation]
   );
 
   const handleProjetoChange = useCallback(
     (val: string | null) => {
       if (!val) return;
-      projetoCtxMutation.mutate(Number(val), {
+
+      updateProjetoMutation.mutate(Number(val), {
         onSuccess: () => {
           navigate("/dashboard");
         },
       });
     },
-    [navigate, projetoCtxMutation]
+    [navigate, updateProjetoMutation]
   );
 
   const lacksOrganizacao = (link: FlatLinkDef) =>
@@ -99,21 +118,20 @@ const useAppView = () => {
     visibleLinks,
     groups,
     hasOrganizacao,
+    acessaBackoffice,
     organizacao: {
       options: organizacaoOptions,
       value: user?.organizacaoId ? String(user.organizacaoId) : null,
       onChange: handleOrganizacaoChange,
       onSearchChange: setSearchOrganizacao,
-      infiniteScroll: toInfiniteScroll(organizacoesCtxInfinite),
+      infiniteScroll: semMaisPaginas(organizacoes.isPending),
     },
     projeto: {
       options: projetoOptions,
       value: user?.projetoId ? String(user.projetoId) : null,
       onChange: handleProjetoChange,
       onSearchChange: setSearchProjeto,
-      infiniteScroll: toInfiniteScroll(projetosCtxInfinite),
+      infiniteScroll: semMaisPaginas(projetos.isPending),
     },
   };
 };
-
-export default useAppView;
