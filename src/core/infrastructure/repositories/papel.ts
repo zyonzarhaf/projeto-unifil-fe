@@ -35,10 +35,9 @@ const toPapelCreationDataModel = (
 });
 
 export const papel = (): PapelRepository => ({
-  findPapeis: async (consulta = {}, options) => {
+  findPapeis: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.PAPEIS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toPapel);

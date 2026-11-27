@@ -11,7 +11,4 @@ export const etapa = z.object({
   duracao: z
     .union([z.literal(""), z.coerce.number().int().positive()])
     .transform((val) => (val !== "" ? val : null)),
-  ordem: z
-    .union([z.literal(""), z.coerce.number().int()])
-    .transform((val) => (val !== "" ? val : null)),
 });

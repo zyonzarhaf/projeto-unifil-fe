@@ -4,6 +4,7 @@ import {
   Container,
   Grid,
   Group,
+  NumberInput,
   Paper,
   Stack,
   Text,
@@ -15,21 +16,20 @@ import { schemaResolver, useForm } from "@mantine/form";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import type { TarefaInputDto } from "@/core/application-services/types";
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DateInput } from "@/ui/components/form/DateInput";
 import { InfiniteSelect } from "@/ui/components/InfiniteSelect";
 import { useAuth } from "@/ui/context/useAuth";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { useProjeto } from "@/ui/hooks/useProjeto";
 import { useTarefa } from "@/ui/hooks/useTarefa";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { TarefaFormPresenter } from "@/ui/presenters/TarefaFormPresenter";
 import { toInfiniteScroll } from "@/ui/utils/toInfiniteScroll";
 
 import { tarefa as tarefaSchema } from "../schemas/tarefa";
 
 export const CadastrarTarefa = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("projeto");
   const { id } = useParams();
   const { user } = useAuth();
 
@@ -100,8 +100,7 @@ export const CadastrarTarefa = () => {
 
   const submit = useCallback(
     async (formData: typeof initialValues) => {
-      const parsed = tarefaSchema.parse(formData);
-      const dados = parsed as TarefaInputDto;
+      const dados = tarefaSchema.parse(formData);
 
       if (id) {
         await updateTarefaMutation.mutateAsync({ id, form: dados });
@@ -119,8 +118,8 @@ export const CadastrarTarefa = () => {
   const navigate = useNavigate();
 
   const links = [
-    inicio,
-    { url: "/tarefas", label: "Tarefas" },
+    ...trilha,
+    { url: "/inicio", label: "Página Inicial" },
     {
       url: id ? `/tarefas/${id}/editar` : "/tarefas/nova",
       label: id ? "Editar" : "Cadastrar",
@@ -140,7 +139,7 @@ export const CadastrarTarefa = () => {
         <form
           onSubmit={form.onSubmit(async (formData) => {
             await submit(formData);
-            navigate("/tarefas");
+            navigate("/inicio");
           })}
         >
           <Stack gap="md">
@@ -188,6 +187,14 @@ export const CadastrarTarefa = () => {
                   {...form.getInputProps("etapaId")}
                 />
               </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 4 }}>
+                <TextInput
+                  label="Prioridade"
+                  placeholder="Ex: Alta"
+                  maxLength={50}
+                  {...form.getInputProps("prioridade")}
+                />
+              </Grid.Col>
             </Grid>
 
             <Grid>
@@ -202,16 +209,28 @@ export const CadastrarTarefa = () => {
             </Grid>
 
             <Grid>
-              <Grid.Col span={{ base: 12, sm: 6 }}>
+              <Grid.Col span={{ base: 12, sm: 4 }}>
                 <DateInput
                   label="Data de Início"
                   {...form.getInputProps("dataInicio")}
                 />
               </Grid.Col>
-              <Grid.Col span={{ base: 12, sm: 6 }}>
+              <Grid.Col span={{ base: 12, sm: 4 }}>
                 <DateInput
                   label="Data de Fim"
                   {...form.getInputProps("dataFim")}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 4 }}>
+                <NumberInput
+                  label="Horas gastas"
+                  description="Em horas: 1,5 = 1h30 · 0,25 = 15min"
+                  placeholder="Ex: 1,5"
+                  allowNegative={false}
+                  decimalScale={2}
+                  decimalSeparator=","
+                  step={0.25}
+                  {...form.getInputProps("horasGastas")}
                 />
               </Grid.Col>
             </Grid>

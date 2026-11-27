@@ -45,7 +45,14 @@ const toComentario = (dataModel: ComentarioResponseDataModel): Comentario => ({
 const toComentarioCreationDataModel = (
   entidade: Omit<
     Comentario,
-    "id" | "usuarioId" | "deletedAt" | "createdAt" | "updatedAt"
+    | "id"
+    | "usuarioId"
+    | "deletedAt"
+    | "createdAt"
+    | "updatedAt"
+    | "tarefaTitulo"
+    | "usuarioNome"
+    | "usuarioEmail"
   > & {
     conteudo: string;
   }
@@ -58,7 +65,14 @@ const toComentarioCreationDataModel = (
 const toComentarioUpdateDataModel = (
   entidade: Omit<
     Comentario,
-    "id" | "usuarioId" | "deletedAt" | "createdAt" | "updatedAt"
+    | "id"
+    | "usuarioId"
+    | "deletedAt"
+    | "createdAt"
+    | "updatedAt"
+    | "tarefaTitulo"
+    | "usuarioNome"
+    | "usuarioEmail"
   > & {
     conteudo: string;
   }
@@ -67,10 +81,9 @@ const toComentarioUpdateDataModel = (
 });
 
 export const comentario = (): ComentarioRepository => ({
-  findComentarios: async (consulta = {}, options) => {
+  findComentarios: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.COMENTARIOS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toComentario);

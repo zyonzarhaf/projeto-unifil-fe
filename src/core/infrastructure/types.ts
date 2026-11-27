@@ -2,6 +2,8 @@ export type CanvasNodeDto = {
   id: string;
   entity_type: string | null;
   entity_id: number | null;
+  // Só no envio: o backend troca pelo id da entidade criada
+  entity_ref?: string;
   type: string | null;
   position: { x: number; y: number };
   data: Record<string, unknown>;
@@ -22,6 +24,66 @@ export type CanvasStateDto = {
   nodes: CanvasNodeDto[];
   edges: CanvasEdgeDto[];
   viewport: { x: number; y: number; zoom: number };
+};
+
+// dados: o corpo do POST/PUT da entidade (o backend usa os mesmos requests)
+type CreationDataModelPorEntidadeDoCanvas = {
+  etapa: EtapaCreationDataModel;
+  metodologia: MetodologiaCreationDataModel;
+  papel: PapelCreationDataModel;
+  projeto: ProjetoCreationDataModel;
+  status: StatusCreationDataModel;
+  tarefa: TarefaCreationDataModel;
+  usuario: UsuarioCreationDataModel;
+};
+
+export type CanvasOperacaoDataModel = {
+  [E in keyof CreationDataModelPorEntidadeDoCanvas]: {
+    entidade: E;
+    acao: "criar" | "atualizar";
+    ref?: string;
+    id?: number;
+    dados: CreationDataModelPorEntidadeDoCanvas[E];
+  };
+}[keyof CreationDataModelPorEntidadeDoCanvas];
+
+export type CanvasUpdateDataModel = {
+  canvas_state: CanvasStateDto;
+  operacoes: CanvasOperacaoDataModel[];
+};
+
+export type CanvasResponseDataModel = {
+  projeto_id: number;
+  canvas_state: CanvasStateDto | null;
+};
+
+// Membro do canal de presença do canvas
+export type ParticipanteDoCanvasDataModel = {
+  id: number;
+  nome: string;
+  sobrenome: string;
+  usuario: string | null;
+};
+
+export type CanvasAtualizadoDataModel = {
+  usuario_id: number;
+};
+
+export type EntidadeDoCanvasAlteradaDataModel = {
+  entity_type: string;
+  entity_id: number;
+};
+
+// Eventos de cliente (whisper) entre os participantes do canvas
+export type CursorDoCanvasDataModel = {
+  usuario_id: number;
+  // Nulo quando o cursor sai do canvas
+  ponto: { x: number; y: number } | null;
+};
+
+export type PosicoesDosNosDataModel = {
+  usuario_id: number;
+  posicoes: { id: string; x: number; y: number }[];
 };
 
 export type EsqueciASenhaDataModel = {
@@ -94,6 +156,9 @@ export type TarefaCreationDataModel = {
   descricao?: string | null | undefined;
   data_inicio: string | null;
   data_fim: string | null;
+  prioridade: string | null;
+  // Horas com fração; ausente ou nulo: não informadas
+  horas_gastas: number | null;
 };
 
 export type UsuarioCreationDataModel = {
@@ -138,6 +203,8 @@ export type DashboardResponseDataModel = {
     tarefas_concluidas: number;
     comentarios: number;
     membros: number;
+    // Horas com fração (até 2 casas); a API nunca manda nulo
+    horas_gastas: number;
   };
   recent_tarefas: {
     id: number;
@@ -161,6 +228,7 @@ export type MetodologiaResponseDataModel = {
   id: number;
   descricao: string;
   etapas_count: number | null;
+  etapas_descricoes?: string[];
 };
 
 export type OrganizacaoResponseDataModel = {
@@ -213,6 +281,7 @@ export type TarefaResponseDataModel = {
   data_inicio: string | null;
   data_fim: string | null;
   prioridade: string | null;
+  horas_gastas?: number | null;
   projeto_titulo: string | null;
   status_descricao: string | null;
   etapa_descricao: string | null;

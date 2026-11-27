@@ -1,4 +1,5 @@
 import {
+  Badge,
   Box,
   Button,
   Container,
@@ -31,33 +32,33 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  MetodologiaCampoOrdenavel,
-  MetodologiaConsulta,
-  MetodologiaFiltros,
+  MetodologiaFiltrosInputDto,
   MetodologiaOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { ViewButton } from "@/ui/components/ViewButton";
 import { useMetodologia } from "@/ui/hooks/useMetodologia";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
+import {
+  MetodologiaTablePresenter,
+  type MetodologiaTableViewModel,
+} from "@/ui/presenters/MetodologiaTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semMetodologias: MetodologiaOutputDto[] = [];
 
-const columnHelper = createColumnHelper<MetodologiaOutputDto>();
+const columnHelper =
+  createColumnHelper<MetodologiaTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("descricao", {
-    header: "Descrição",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("etapasCount", {
-    header: "Etapas",
-    enableSorting: false,
-    cell: (ctx) => ctx.getValue() ?? 0,
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
@@ -73,37 +74,70 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
+
+const Etiquetas = ({
+  etiquetas,
+  excedentes,
+}: MetodologiaTableViewModel["linhas"][number]["etapas"]) =>
+  etiquetas.length === 0 ? (
+    "—"
+  ) : (
+    <Group gap={4} wrap="nowrap">
+      {etiquetas.map((etiqueta, i) => (
+        <Badge key={i} size="sm" maw={160}>
+          {etiqueta}
+        </Badge>
+      ))}
+      {excedentes > 0 && (
+        <Text span fw={700} title={`Mais ${excedentes} etapa(s)`}>
+          …
+        </Text>
+      )}
+    </Group>
+  );
 
 export const Metodologias = () => {
+  const trilha = useTrilhaDaSessao("organizacao");
+  const links = [...trilha, { url: "/metodologias", label: "Metodologias" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<MetodologiaFiltros>({});
+  const [filtros, setFiltros] = useState<MetodologiaFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: MetodologiaConsulta = {
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as MetodologiaCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    ordenacao,
     filtros,
-  };
+  });
 
   const { metodologias, deleteMetodologiaMutation } = useMetodologia({
     metodologias: { enabled: true, consulta },
   });
 
-  const colunas = useMemo(
+  const viewModel = useMemo(
     () =>
-      criarColunas(
+      MetodologiaTablePresenter({
+        metodologias: metodologias.data?.items ?? semMetodologias,
+      }),
+    [metodologias.data]
+  );
+
+  const colunas = useMemo(
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
         deleteMetodologiaMutation.isPending,
         deleteMetodologiaMutation.mutate
       ),
-    [deleteMetodologiaMutation.isPending, deleteMetodologiaMutation.mutate]
+    ],
+    [
+      viewModel,
+      deleteMetodologiaMutation.isPending,
+      deleteMetodologiaMutation.mutate,
+    ]
   );
 
   const voltarParaPrimeiraPagina = () =>
@@ -114,13 +148,16 @@ export const Metodologias = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof MetodologiaFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (
+    campo: keyof MetodologiaFiltrosInputDto,
+    valor: string
+  ) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: metodologias.data?.items ?? semMetodologias,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     // A API devolve todos os registros de uma vez: ordenação e filtro no
@@ -139,6 +176,7 @@ export const Metodologias = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Metodologias</Title>
           <Text c="dimmed">Visão geral de todas as metodologias</Text>
         </Box>
@@ -161,7 +199,8 @@ export const Metodologias = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof MetodologiaFiltros;
+                      const campo =
+                        column.id as keyof MetodologiaFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()
@@ -215,9 +254,14 @@ export const Metodologias = () => {
                     <Table.Tr key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <Table.Td key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
+                          {cell.column.columnDef.meta?.exibicao ===
+                          "etiquetas" ? (
+                            <Etiquetas {...row.original.etapas} />
+                          ) : (
+                            flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )
                           )}
                         </Table.Td>
                       ))}

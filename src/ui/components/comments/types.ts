@@ -14,6 +14,7 @@ export type CommentItem = {
 export type CommentEditorLabels = {
   placeholder: string;
   submit: string;
+  cancel: string;
 };
 
 export type CommentThreadLabels = {

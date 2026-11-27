@@ -9,6 +9,10 @@ export const apiRoutes = {
   // Dashboard
   DASHBOARD: "/dashboard",
 
+  // Canvas do projeto da sessão e autorização dos canais em tempo real
+  CANVAS: "/canvas",
+  BROADCASTING_AUTH: "/broadcasting/auth",
+
   // Sessão
   SESSAO_ORGANIZACAO: "/sessao/organizacao",
   SESSAO_PROJETO: "/sessao/projeto",

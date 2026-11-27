@@ -19,8 +19,8 @@ import { Navigate, useNavigate, useParams } from "react-router";
 
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { useAuth } from "@/ui/context/useAuth";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { usePermissions } from "@/ui/hooks/usePermissions";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { useUsuario } from "@/ui/hooks/useUsuario";
 import { UsuarioFormPresenter } from "@/ui/presenters/UsuarioFormPresenter";
 import { usuario as usuarioSchema } from "@/ui/schemas/usuario";
@@ -31,7 +31,7 @@ const papelOptions = [
 ];
 
 export const CadastrarUsuario = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("organizacao");
   const { id } = useParams();
   const { can } = usePermissions();
   const { user } = useAuth();
@@ -129,11 +129,8 @@ export const CadastrarUsuario = () => {
     organizacaoId;
 
   const links = [
-    inicio,
-    // Sem projeto na sessão, o início já é a listagem de usuários
-    ...(inicio.url === "/usuarios"
-      ? []
-      : [{ url: "/usuarios", label: "Listar Usuários" }]),
+    ...trilha,
+    { url: "/usuarios", label: "Usuários" },
     {
       url: id ? `/usuarios/${id}/editar` : "/usuarios/novo",
       label: id ? "Editar" : "Cadastrar",

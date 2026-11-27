@@ -31,27 +31,32 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  StatusCampoOrdenavel,
-  StatusConsulta,
-  StatusFiltros,
+  StatusFiltrosInputDto,
   StatusOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { useStatus } from "@/ui/hooks/useStatus";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
+import {
+  StatusTablePresenter,
+  type StatusTableViewModel,
+} from "@/ui/presenters/StatusTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semStatus: StatusOutputDto[] = [];
 
-const columnHelper = createColumnHelper<StatusOutputDto>();
+const columnHelper =
+  createColumnHelper<StatusTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("descricao", {
-    header: "Descrição",
-    meta: { filtro: "texto" },
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
@@ -66,34 +71,43 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
 export const Status = () => {
+  const trilha = useTrilhaDaSessao("projeto");
+  const links = [...trilha, { url: "/status", label: "Status" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<StatusFiltros>({});
+  const [filtros, setFiltros] = useState<StatusFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: StatusConsulta = {
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as StatusCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    ordenacao,
     filtros,
-  };
+  });
 
   const { statusList, deleteStatusMutation } = useStatus({
     statusList: { enabled: true, consulta },
   });
 
-  const colunas = useMemo(
+  const viewModel = useMemo(
     () =>
-      criarColunas(deleteStatusMutation.isPending, deleteStatusMutation.mutate),
-    [deleteStatusMutation.isPending, deleteStatusMutation.mutate]
+      StatusTablePresenter({ statusList: statusList.data?.items ?? semStatus }),
+    [statusList.data]
+  );
+
+  const colunas = useMemo(
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
+        deleteStatusMutation.isPending,
+        deleteStatusMutation.mutate
+      ),
+    ],
+    [viewModel, deleteStatusMutation.isPending, deleteStatusMutation.mutate]
   );
 
   const voltarParaPrimeiraPagina = () =>
@@ -104,13 +118,13 @@ export const Status = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof StatusFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (campo: keyof StatusFiltrosInputDto, valor: string) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: statusList.data?.items ?? semStatus,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     // A API devolve todos os registros de uma vez: ordenação e filtro no
@@ -129,6 +143,7 @@ export const Status = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Status</Title>
           <Text c="dimmed">Visão geral de todos os status</Text>
         </Box>
@@ -151,7 +166,7 @@ export const Status = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof StatusFiltros;
+                      const campo = column.id as keyof StatusFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()

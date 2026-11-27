@@ -30,104 +30,79 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  UsuarioCampoOrdenavel,
-  UsuarioConsulta,
-  UsuarioFiltros,
+  UsuarioFiltrosInputDto,
   UsuarioOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { useAuth } from "@/ui/context/useAuth";
 import { usePermissions } from "@/ui/hooks/usePermissions";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { useUsuario } from "@/ui/hooks/useUsuario";
+import {
+  UsuarioTablePresenter,
+  type UsuarioTableViewModel,
+} from "@/ui/presenters/UsuarioTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semUsuarios: UsuarioOutputDto[] = [];
 
-const columnHelper = createColumnHelper<UsuarioOutputDto>();
+const columnHelper =
+  createColumnHelper<UsuarioTableViewModel["linhas"][number]>();
 
-type Acoes = {
-  excluindo: boolean;
-  excluir: (id: number) => void;
-  usuarioAutenticadoId: number | undefined;
-  // Sem atualizar-entre-organizacoes, o administrador só altera e exclui membros
-  gerenciaQualquerPapel: boolean;
-};
-
-const criarColunas = ({
-  excluindo,
-  excluir,
-  usuarioAutenticadoId,
-  gerenciaQualquerPapel,
-}: Acoes) => [
-  columnHelper.accessor("nome", { header: "Nome", meta: { filtro: "texto" } }),
-  columnHelper.accessor("sobrenome", {
-    header: "Sobrenome",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("usuario", {
-    header: "Usuário",
-    enableSorting: false, // a API não filtra nem ordena por usuario
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("email", {
-    header: "E-mail",
-    meta: { filtro: "texto" },
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
     cell: ({ row }) => {
-      // A própria conta é editada no perfil e não pode ser excluída
-      if (row.original.id === usuarioAutenticadoId) {
-        return (
-          <Group gap={0} wrap="nowrap" justify="center">
-            <EditButton to="/perfil" />
-          </Group>
-        );
+      switch (row.original.acoes) {
+        case "perfil":
+          return (
+            <Group gap={0} wrap="nowrap" justify="center">
+              <EditButton to="/perfil" />
+            </Group>
+          );
+        case "gerenciar":
+          return (
+            <Group gap={0} wrap="nowrap" justify="center">
+              <EditButton to={`${row.id}/editar`} />
+              <DeleteButton
+                target={row.original.id}
+                deleting={excluindo}
+                onConfirm={excluir}
+                entityName="o usuário"
+              />
+            </Group>
+          );
+        case "nenhuma":
+          return null;
       }
-
-      const gerencia =
-        gerenciaQualquerPapel ||
-        row.original.organizacoesPapeis[0]?.papel === "membro";
-
-      if (!gerencia) return null;
-
-      return (
-        <Group gap={0} wrap="nowrap" justify="center">
-          <EditButton to={`${row.id}/editar`} />
-          <DeleteButton
-            target={row.original.id}
-            deleting={excluindo}
-            onConfirm={excluir}
-            entityName="o usuário"
-          />
-        </Group>
-      );
     },
-  }),
-];
+  });
 
 export const Usuarios = () => {
+  const trilha = useTrilhaDaSessao("organizacao");
+  const links = [...trilha, { url: "/usuarios", label: "Usuários" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<UsuarioFiltros>({});
+  const [filtros, setFiltros] = useState<UsuarioFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: UsuarioConsulta = {
-    pagina: paginacao.pageIndex + 1,
-    itensPorPagina: paginacao.pageSize,
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as UsuarioCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    paginacao,
+    ordenacao,
     filtros,
-  };
+  });
 
   const { usuarios, deleteUsuarioMutation } = useUsuario({
     usuarios: { enabled: true, consulta },
@@ -137,20 +112,25 @@ export const Usuarios = () => {
   const { can } = usePermissions();
   const gerenciaQualquerPapel = can("usuarios.atualizar-entre-organizacoes");
 
-  const colunas = useMemo(
+  const viewModel = useMemo(
     () =>
-      criarColunas({
-        excluindo: deleteUsuarioMutation.isPending,
-        excluir: deleteUsuarioMutation.mutate,
+      UsuarioTablePresenter({
+        usuarios: usuarios.data?.items ?? semUsuarios,
         usuarioAutenticadoId: user?.id,
         gerenciaQualquerPapel,
       }),
-    [
-      deleteUsuarioMutation.isPending,
-      deleteUsuarioMutation.mutate,
-      user?.id,
-      gerenciaQualquerPapel,
-    ]
+    [usuarios.data, user?.id, gerenciaQualquerPapel]
+  );
+
+  const colunas = useMemo(
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
+        deleteUsuarioMutation.isPending,
+        deleteUsuarioMutation.mutate
+      ),
+    ],
+    [viewModel, deleteUsuarioMutation.isPending, deleteUsuarioMutation.mutate]
   );
 
   // Com manualPagination, o TanStack não volta para a página 1 sozinho
@@ -163,13 +143,16 @@ export const Usuarios = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof UsuarioFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (
+    campo: keyof UsuarioFiltrosInputDto,
+    valor: string
+  ) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: usuarios.data?.items ?? semUsuarios,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (linha) => String(linha.id),
@@ -187,6 +170,7 @@ export const Usuarios = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Usuários</Title>
           <Text c="dimmed">Visão geral de todos os usuários</Text>
         </Box>
@@ -209,7 +193,7 @@ export const Usuarios = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof UsuarioFiltros;
+                      const campo = column.id as keyof UsuarioFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()

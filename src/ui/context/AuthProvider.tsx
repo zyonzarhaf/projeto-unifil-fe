@@ -6,8 +6,8 @@ import type {
   EsqueciASenhaInputDto,
   LoginInputDto,
   RedefinicaoDeSenhaInputDto,
+  UsuarioAutenticadoOutputDto,
 } from "@/core/application-services/types";
-import type { UsuarioAutenticado } from "@/core/domain-model/types";
 import type { CustomError } from "@/core/infrastructure/http/apiClient";
 
 import { AuthContext } from "./AuthContext";
@@ -21,23 +21,29 @@ const handleMutationError = (error: Error, title = "Erro") => {
 
 export const AuthProvider = ({ children }: Props) => {
   const appDependenciesContainer = useAppDependenciesContainer();
-  const autenticador = appDependenciesContainer.resolve("autenticador");
+  const entrar = appDependenciesContainer.resolve("entrar");
+  const esqueciASenha = appDependenciesContainer.resolve("esqueciASenha");
+  const obterUsuarioAutenticado = appDependenciesContainer.resolve(
+    "obterUsuarioAutenticado"
+  );
+  const redefinirSenha = appDependenciesContainer.resolve("redefinirSenha");
+  const sair = appDependenciesContainer.resolve("sair");
   const queryClient = useQueryClient();
-  const [user, setUser] = useState<UsuarioAutenticado | null>(null);
+  const [user, setUser] = useState<UsuarioAutenticadoOutputDto | null>(null);
   const [isPending, setIsPending] = useState(true);
 
   const recarregarSessao = useCallback(
-    () => setUser(autenticador.usuarioAutenticado()),
-    [autenticador]
+    () => setUser(obterUsuarioAutenticado()),
+    [obterUsuarioAutenticado]
   );
 
   useEffect(() => {
-    setUser(autenticador.usuarioAutenticado());
+    setUser(obterUsuarioAutenticado());
     setIsPending(false);
-  }, [autenticador]);
+  }, [obterUsuarioAutenticado]);
 
   const loginMutation = useMutation({
-    mutationFn: (form: LoginInputDto) => autenticador.entrar(form),
+    mutationFn: (form: LoginInputDto) => entrar(form),
     onSuccess: setUser,
     onError: (error) => {
       const err = error as unknown as CustomError;
@@ -48,7 +54,7 @@ export const AuthProvider = ({ children }: Props) => {
   });
 
   const logoutMutation = useMutation({
-    mutationFn: () => autenticador.sair(),
+    mutationFn: () => sair(),
     onSuccess: (usuario) => {
       setUser(usuario);
       queryClient.removeQueries();
@@ -57,13 +63,11 @@ export const AuthProvider = ({ children }: Props) => {
   });
 
   const forgotPasswordMutation = useMutation({
-    mutationFn: (form: EsqueciASenhaInputDto) =>
-      autenticador.esqueciASenha(form),
+    mutationFn: (form: EsqueciASenhaInputDto) => esqueciASenha(form),
   });
 
   const resetPasswordMutation = useMutation({
-    mutationFn: (form: RedefinicaoDeSenhaInputDto) =>
-      autenticador.redefinirSenha(form),
+    mutationFn: (form: RedefinicaoDeSenhaInputDto) => redefinirSenha(form),
   });
 
   const value = useMemo(

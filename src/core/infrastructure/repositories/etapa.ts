@@ -41,7 +41,7 @@ const toEtapa = (dataModel: EtapaResponseDataModel): Etapa => ({
 });
 
 const toEtapaCreationDataModel = (
-  entidade: Omit<Etapa, "id">
+  entidade: Omit<Etapa, "id" | "metodologiaDescricao">
 ): EtapaCreationDataModel => ({
   descricao: entidade.descricao,
   metodologia_id: entidade.metodologiaId,
@@ -50,10 +50,9 @@ const toEtapaCreationDataModel = (
 });
 
 export const etapa = (): EtapaRepository => ({
-  findEtapas: async (consulta = {}, options) => {
+  findEtapas: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.ETAPAS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toEtapa);

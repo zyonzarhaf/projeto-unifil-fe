@@ -93,7 +93,7 @@ export const useAppView = () => {
 
       updateProjetoMutation.mutate(Number(val), {
         onSuccess: () => {
-          navigate("/dashboard");
+          navigate("/inicio");
         },
       });
     },

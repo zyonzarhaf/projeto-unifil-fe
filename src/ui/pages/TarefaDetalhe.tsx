@@ -8,7 +8,8 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { useMemo } from "react";
+import { IconMessagePlus } from "@tabler/icons-react";
+import { useMemo, useState } from "react";
 import { NavLink, useParams } from "react-router";
 
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
@@ -20,8 +21,8 @@ import {
 } from "@/ui/components/comments/types";
 import { PageLoader } from "@/ui/components/PageLoader";
 import { useAuth } from "@/ui/context/useAuth";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { useTarefa } from "@/ui/hooks/useTarefa";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { TarefaDetailPresenter } from "@/ui/presenters/TarefaDetailPresenter";
 import { toLocalDateString } from "@/ui/utils/formatters";
 
@@ -32,7 +33,11 @@ const commentLabels: CommentThreadLabels = {
   edit: "Editar",
   delete: "Remover",
   save: "Salvar",
-  form: { placeholder: "Escreva um comentário...", submit: "Comentar" },
+  form: {
+    placeholder: "Escreva um comentário...",
+    submit: "Comentar",
+    cancel: "Cancelar",
+  },
   deleteConfirm: {
     title: "Remover comentário",
     message: "Deseja remover este comentário? As respostas serão mantidas.",
@@ -42,7 +47,8 @@ const commentLabels: CommentThreadLabels = {
 };
 
 export const TarefaDetalhe = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("projeto");
+  const [comentando, setComentando] = useState(false);
   const { id } = useParams<{ id: string }>();
   const {
     tarefa: tarefaQuery,
@@ -86,8 +92,8 @@ export const TarefaDetalhe = () => {
   if (tarefaQuery.isPending) return <PageLoader />;
 
   const links = [
-    inicio,
-    { url: "/tarefas", label: "Tarefas" },
+    ...trilha,
+    { url: "/inicio", label: "Página Inicial" },
     { url: `/tarefas/${id}`, label: tarefa?.titulo ?? "Detalhe" },
   ];
 
@@ -103,7 +109,7 @@ export const TarefaDetalhe = () => {
     <Container fluid>
       <BreadCrumbs links={links} />
       <Group justify="space-between" mb="lg">
-        <Button variant="light" component={NavLink} to="/tarefas">
+        <Button variant="light" component={NavLink} to="/inicio">
           Voltar
         </Button>
         <Button component={NavLink} to={`/tarefas/${id}/editar`}>
@@ -133,6 +139,9 @@ export const TarefaDetalhe = () => {
                 <Text size="sm">Início: {tarefa.dataInicio}</Text>
               )}
               {tarefa.dataFim && <Text size="sm">Fim: {tarefa.dataFim}</Text>}
+              {tarefa.horasGastas && (
+                <Text size="sm">Horas gastas: {tarefa.horasGastas}</Text>
+              )}
             </Group>
           </Stack>
         </Paper>
@@ -161,14 +170,31 @@ export const TarefaDetalhe = () => {
         deleting={deleteComentarioMutation.isPending}
       />
 
-      <Title order={5} mt="lg" mb="xs">
-        Novo Comentário
-      </Title>
-      <CommentEditor
-        labels={commentLabels.form}
-        onSubmit={handleComment}
-        loading={createComentarioMutation.isPending}
-      />
+      {comentando ? (
+        <>
+          <Title order={5} mt="lg" mb="xs">
+            Novo Comentário
+          </Title>
+          <CommentEditor
+            labels={commentLabels.form}
+            onSubmit={(conteudo) => {
+              handleComment(conteudo);
+              setComentando(false);
+            }}
+            onCancel={() => setComentando(false)}
+            loading={createComentarioMutation.isPending}
+          />
+        </>
+      ) : (
+        <Button
+          mt="lg"
+          variant="outline"
+          leftSection={<IconMessagePlus size={16} />}
+          onClick={() => setComentando(true)}
+        >
+          Novo Comentário
+        </Button>
+      )}
     </Container>
   );
 };

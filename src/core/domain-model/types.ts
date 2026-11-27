@@ -5,12 +5,22 @@ export type CanvasEdge = {
   [key: string]: unknown;
 };
 
-export type CanvasEntityType = "etapa" | "tarefa";
+// Entidades que um nó do canvas vincula, cria e atualiza
+export type CanvasEntityType =
+  | "etapa"
+  | "metodologia"
+  | "papel"
+  | "projeto"
+  | "status"
+  | "tarefa"
+  | "usuario";
 
 export type CanvasNode = {
   id: string;
   entityType: CanvasEntityType | null;
   entityId: number | null;
+  // Entidade criada no mesmo save, antes de ter id; o backend troca pelo id
+  entityRef: string | null;
   type: string | null;
   position: { x: number; y: number };
   data: Record<string, unknown>;
@@ -23,6 +33,19 @@ export type CanvasState = {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   viewport: { x: number; y: number; zoom: number };
+};
+
+// Posição no plano do canvas (coordenadas do fluxo, não da tela)
+export type PontoDoCanvas = { x: number; y: number };
+
+export type PosicaoDeNo = { nodeId: string } & PontoDoCanvas;
+
+// Quem está com o canvas do projeto aberto
+export type ParticipanteDoCanvas = {
+  id: number;
+  nome: string;
+  sobrenome: string;
+  usuario: string | null;
 };
 
 export type Comentario = {
@@ -49,6 +72,8 @@ export type Dashboard = {
     tarefasConcluidas: number;
     comentarios: number;
     membros: number;
+    // Soma das horas das tarefas do projeto; sem horas conta como 0
+    horasGastas: number;
   };
   tarefasRecentes: {
     id: number;
@@ -72,6 +97,8 @@ export type Metodologia = {
   id: number;
   descricao: string;
   etapasCount: number | null;
+  // Na ordem das etapas
+  etapasDescricoes: string[];
 };
 
 export type Organizacao = {
@@ -119,6 +146,8 @@ export type Tarefa = {
   dataInicio: string | null;
   dataFim: string | null;
   prioridade: string | null;
+  // Em horas, com fração (1.5 = 1h30); nulo quando não informadas
+  horasGastas: number | null;
   projetoTitulo: string | null;
   statusDescricao: string | null;
   etapaDescricao: string | null;

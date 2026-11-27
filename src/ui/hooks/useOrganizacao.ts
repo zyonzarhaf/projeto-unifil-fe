@@ -9,7 +9,7 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  OrganizacaoConsulta,
+  OrganizacaoConsultaInputDto,
   OrganizacaoInputDto,
 } from "@/core/application-services/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
@@ -23,8 +23,8 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   organizacao?: QueryConfig;
-  organizacoes?: ConsultaQueryConfig<OrganizacaoConsulta>;
-  organizacoesInfinite?: ConsultaQueryConfig<OrganizacaoConsulta>;
+  organizacoes?: ConsultaQueryConfig<OrganizacaoConsultaInputDto>;
+  organizacoesInfinite?: ConsultaQueryConfig<OrganizacaoConsultaInputDto>;
 };
 
 export const useOrganizacao = ({

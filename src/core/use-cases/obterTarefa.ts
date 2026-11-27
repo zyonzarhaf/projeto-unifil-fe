@@ -17,6 +17,7 @@ const toTarefaOutputDto = (tarefa: Tarefa): TarefaOutputDto => ({
   dataInicio: tarefa.dataInicio,
   dataFim: tarefa.dataFim,
   prioridade: tarefa.prioridade,
+  horasGastas: tarefa.horasGastas,
   projetoTitulo: tarefa.projetoTitulo,
   statusDescricao: tarefa.statusDescricao,
   etapaDescricao: tarefa.etapaDescricao,

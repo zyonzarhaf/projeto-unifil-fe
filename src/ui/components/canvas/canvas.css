@@ -59,3 +59,9 @@
 .react-flow__controls button svg {
   fill: currentColor;
 }
+
+/* Entidade criada ou editada no canvas e ainda não salva */
+.react-flow__node.canvas-node-pendente {
+  outline: 2px dashed var(--app-state-warning);
+  outline-offset: 4px;
+}

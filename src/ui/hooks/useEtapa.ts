@@ -9,9 +9,10 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  EtapaConsulta,
+  EtapaConsultaInputDto,
   EtapaInputDto,
-  MetodologiaConsulta,
+  EtapaOrdemInputDto,
+  MetodologiaConsultaInputDto,
 } from "@/core/application-services/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
 
@@ -24,9 +25,9 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   etapa?: QueryConfig;
-  etapas?: ConsultaQueryConfig<EtapaConsulta>;
-  etapasInfinite?: ConsultaQueryConfig<EtapaConsulta>;
-  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsulta>;
+  etapas?: ConsultaQueryConfig<EtapaConsultaInputDto>;
+  etapasInfinite?: ConsultaQueryConfig<EtapaConsultaInputDto>;
+  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsultaInputDto>;
 };
 
 export const useEtapa = ({
@@ -44,6 +45,7 @@ export const useEtapa = ({
   const listarMetodologias =
     appDependenciesContainer.resolve("listarMetodologias");
   const obterEtapa = appDependenciesContainer.resolve("obterEtapa");
+  const reordenarEtapas = appDependenciesContainer.resolve("reordenarEtapas");
   const queryClient = useQueryClient();
 
   const etapaQuery = useQuery({
@@ -87,6 +89,10 @@ export const useEtapa = ({
     notifications.show({ title: "Etapas", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: queryKeys.listas("etapa") });
     queryClient.invalidateQueries({ queryKey: queryKeys.detalhes("etapa") });
+    // A listagem de metodologias mostra as etapas de cada uma
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.listas("metodologia"),
+    });
   };
 
   const handleMutationError = (error: Error) => {
@@ -116,6 +122,49 @@ export const useEtapa = ({
     onError: handleMutationError,
   });
 
+  // Rascunhos do cadastro, gravados em sequência com um aviso só. aoCriar
+  // avisa cada etapa gravada: se uma falhar, a página tira as anteriores da
+  // lista para não duplicá-las ao tentar de novo
+  const createEtapasMutation = useMutation({
+    mutationFn: async ({
+      etapas,
+      aoCriar,
+    }: {
+      etapas: { chave: string; dados: EtapaInputDto }[];
+      aoCriar: (chave: string) => void;
+    }) => {
+      for (const { chave, dados } of etapas) {
+        await criarEtapa(dados);
+        aoCriar(chave);
+      }
+
+      return etapas.length;
+    },
+    onSuccess: (quantidade) =>
+      handleMutationSuccess(
+        quantidade === 1
+          ? "Etapa criada com sucesso!"
+          : `${quantidade} etapas criadas com sucesso!`
+      ),
+    onError: (error: Error) => {
+      // As etapas gravadas antes da falha já existem
+      queryClient.invalidateQueries({ queryKey: queryKeys.listas("etapa") });
+      handleMutationError(error);
+    },
+  });
+
+  // Complementa a gravação da etapa, que já avisa o usuário: só invalida
+  const reorderEtapasMutation = useMutation({
+    mutationFn: (ordens: EtapaOrdemInputDto[]) => reordenarEtapas(ordens),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.listas("etapa") });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.listas("metodologia"),
+      });
+    },
+    onError: handleMutationError,
+  });
+
   return {
     etapa: {
       data: etapaQuery.data,
@@ -128,6 +177,7 @@ export const useEtapa = ({
       error: etapasQuery.error,
       isError: etapasQuery.isError,
       isPending: etapasQuery.isPending,
+      isFetching: etapasQuery.isFetching,
       isPlaceholderData: etapasQuery.isPlaceholderData,
       refetch: etapasQuery.refetch,
     },
@@ -148,5 +198,7 @@ export const useEtapa = ({
     createEtapaMutation,
     updateEtapaMutation,
     deleteEtapaMutation,
+    createEtapasMutation,
+    reorderEtapasMutation,
   };
 };

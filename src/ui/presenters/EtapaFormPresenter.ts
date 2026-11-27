@@ -14,7 +14,6 @@ export const EtapaFormPresenter = ({ etapa, metodologias }: Props) => ({
     metodologiaId:
       etapa?.metodologiaId != null ? String(etapa.metodologiaId) : "",
     duracao: etapa?.duracao ?? "",
-    ordem: etapa?.ordem ?? "",
   },
   selectOptions: {
     metodologias: metodologias.map((m) => ({

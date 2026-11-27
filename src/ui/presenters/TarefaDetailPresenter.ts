@@ -1,5 +1,5 @@
 import type { TarefaOutputDto } from "@/core/application-services/types";
-import { toLocalDateString } from "@/ui/utils/formatters";
+import { toHorasEMinutos, toLocalDateString } from "@/ui/utils/formatters";
 
 type Props = {
   tarefa: TarefaOutputDto | undefined;
@@ -12,6 +12,8 @@ export const TarefaDetailPresenter = ({ tarefa }: Props) => {
     ...tarefa,
     dataInicio: tarefa.dataInicio ? toLocalDateString(tarefa.dataInicio) : null,
     dataFim: tarefa.dataFim ? toLocalDateString(tarefa.dataFim) : null,
+    horasGastas:
+      tarefa.horasGastas != null ? toHorasEMinutos(tarefa.horasGastas) : null,
   };
 };
 

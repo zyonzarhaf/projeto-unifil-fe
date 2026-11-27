@@ -9,13 +9,13 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  ComentarioConsulta,
+  ComentarioConsultaInputDto,
   ComentarioInputDto,
-  EtapaConsulta,
-  StatusConsulta,
-  TarefaConsulta,
+  EtapaConsultaInputDto,
+  StatusConsultaInputDto,
+  TarefaConsultaInputDto,
   TarefaInputDto,
-  UsuarioConsulta,
+  UsuarioConsultaInputDto,
 } from "@/core/application-services/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
 
@@ -28,12 +28,12 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   tarefa?: QueryConfig;
-  tarefas?: ConsultaQueryConfig<TarefaConsulta>;
-  tarefasInfinite?: ConsultaQueryConfig<TarefaConsulta>;
-  comentarios?: ConsultaQueryConfig<ComentarioConsulta>;
-  etapasInfinite?: ConsultaQueryConfig<EtapaConsulta>;
-  statusListInfinite?: ConsultaQueryConfig<StatusConsulta>;
-  usuariosInfinite?: ConsultaQueryConfig<UsuarioConsulta>;
+  tarefas?: ConsultaQueryConfig<TarefaConsultaInputDto>;
+  tarefasInfinite?: ConsultaQueryConfig<TarefaConsultaInputDto>;
+  comentarios?: ConsultaQueryConfig<ComentarioConsultaInputDto>;
+  etapasInfinite?: ConsultaQueryConfig<EtapaConsultaInputDto>;
+  statusListInfinite?: ConsultaQueryConfig<StatusConsultaInputDto>;
+  usuariosInfinite?: ConsultaQueryConfig<UsuarioConsultaInputDto>;
 };
 
 export const useTarefa = ({

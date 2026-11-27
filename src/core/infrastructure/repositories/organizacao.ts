@@ -15,8 +15,6 @@ import type {
   OrganizacaoResponseDataModel,
 } from "../types";
 
-// TODO: a API ainda não tem CRUD de organizações; conferir os nomes com
-// allowedFilters/allowedSorts quando o controller existir
 const nomesNaApi = {
   filtros: {
     id: "id",
@@ -44,7 +42,7 @@ const toOrganizacao = (
 });
 
 const toOrganizacaoCreationDataModel = (
-  entidade: Omit<Organizacao, "id">
+  entidade: Omit<Organizacao, "id" | "papel">
 ): OrganizacaoCreationDataModel => ({
   nome: entidade.nome,
   slug: entidade.slug,
@@ -53,10 +51,9 @@ const toOrganizacaoCreationDataModel = (
 });
 
 export const organizacao = (): OrganizacaoRepository => ({
-  findOrganizacoes: async (consulta = {}, options) => {
+  findOrganizacoes: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.ORGANIZACOES, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toOrganizacao);

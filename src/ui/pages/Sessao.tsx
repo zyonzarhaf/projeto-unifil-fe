@@ -7,12 +7,14 @@ import {
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { NoData } from "@/ui/components/NoData";
 import { PageLoader } from "@/ui/components/PageLoader";
 import { SelectableList } from "@/ui/components/SelectableList";
 import { ServerError } from "@/ui/components/ServerError";
 import { useAuth } from "@/ui/context/useAuth";
 import { useSessao } from "@/ui/hooks/useSessao";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 
 type SelecaoProps = {
   titulo: string;
@@ -25,6 +27,8 @@ type SelecaoProps = {
   };
   vazia: { titulo: string; mensagem: string };
   continuar: { para: string; desabilitado: boolean };
+  // Passos de seleção até esta; a própria seleção é o último
+  trilha: { url: string; label: string }[];
   children: ReactNode;
 };
 
@@ -34,6 +38,7 @@ const Selecao = ({
   lista,
   vazia,
   continuar,
+  trilha,
   children,
 }: SelecaoProps) => {
   if (lista.isPending) {
@@ -56,6 +61,7 @@ const Selecao = ({
 
   return (
     <Container fluid>
+      <BreadCrumbs links={trilha} />
       <Paper mb="lg" p="lg">
         <Title order={3}>{titulo}</Title>
         <Text c="dimmed">{descricao}</Text>
@@ -78,6 +84,7 @@ const Selecao = ({
 };
 
 export const Organizacao = () => {
+  const trilha = useTrilhaDaSessao("organizacao");
   const { user } = useAuth();
   const { organizacoes, updateOrganizacaoMutation } = useSessao({
     organizacoes: { enabled: true },
@@ -94,6 +101,7 @@ export const Organizacao = () => {
 
   return (
     <Selecao
+      trilha={trilha}
       titulo="Selecionar Organização"
       descricao="Escolha a organização na qual você deseja trabalhar"
       lista={{
@@ -127,6 +135,7 @@ export const Projeto = () => {
     projetos: { enabled: true },
   });
 
+  const trilha = useTrilhaDaSessao("projeto");
   const currentProjetoId = user?.projetoId ?? undefined;
   const projetosList = projetos.data?.items ?? [];
 
@@ -137,6 +146,7 @@ export const Projeto = () => {
 
   return (
     <Selecao
+      trilha={trilha}
       titulo="Selecionar Projeto"
       descricao="Escolha o projeto no qual você deseja trabalhar"
       lista={{
@@ -149,7 +159,7 @@ export const Projeto = () => {
         titulo: "Nenhum projeto encontrado",
         mensagem: "Não há projetos cadastrados ou você ainda não possui acesso",
       }}
-      continuar={{ para: "/dashboard", desabilitado: !currentProjetoId }}
+      continuar={{ para: "/inicio", desabilitado: !currentProjetoId }}
     >
       <SelectableList
         items={itens}

@@ -9,10 +9,10 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  MetodologiaConsulta,
-  ProjetoConsulta,
+  MetodologiaConsultaInputDto,
+  ProjetoConsultaInputDto,
   ProjetoInputDto,
-  StatusConsulta,
+  StatusConsultaInputDto,
 } from "@/core/application-services/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
 
@@ -25,9 +25,9 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   projeto?: QueryConfig;
-  projetos?: ConsultaQueryConfig<ProjetoConsulta>;
-  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsulta>;
-  statusListInfinite?: ConsultaQueryConfig<StatusConsulta>;
+  projetos?: ConsultaQueryConfig<ProjetoConsultaInputDto>;
+  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsultaInputDto>;
+  statusListInfinite?: ConsultaQueryConfig<StatusConsultaInputDto>;
 };
 
 export const useProjeto = ({

@@ -15,14 +15,14 @@ import { useCallback, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { usePapel } from "@/ui/hooks/usePapel";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { PapelFormPresenter } from "@/ui/presenters/PapelFormPresenter";
 
 import { papel as papelSchema } from "../schemas/papel";
 
 export const CadastrarPapel = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("projeto");
   const { id } = useParams();
 
   const { papel, createPapelMutation, updatePapelMutation } = usePapel({
@@ -67,8 +67,8 @@ export const CadastrarPapel = () => {
   const navigate = useNavigate();
 
   const links = [
-    inicio,
-    { url: "/papeis", label: "Listar Papéis" },
+    ...trilha,
+    { url: "/papeis", label: "Papéis" },
     {
       url: id ? `/papeis/${id}/editar` : "/papeis/novo",
       label: id ? "Editar" : "Cadastrar",

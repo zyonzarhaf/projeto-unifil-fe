@@ -1,41 +1,59 @@
 import { Button, Paper, Stack, Text } from "@mantine/core";
 import {
-  IconDeviceFloppy,
   IconLink,
   IconLinkOff,
+  IconPencil,
+  IconSquarePlus,
   IconTrash,
 } from "@tabler/icons-react";
 import { memo } from "react";
 
+import { entidadesDoCanvas, tiposDoCanvas } from "./entidades";
+import type { CanvasEntityType } from "./types";
+
 type NodeContextMenuProps = {
   nodeId: string;
-  hasBind: boolean;
-  dirty: boolean;
-  saving: boolean;
+  // Entidade vinculada ao nó; nulo quando não há vínculo
+  entidade: CanvasEntityType | null;
+  podeCriar: Record<CanvasEntityType, boolean>;
+  podeEditar: Record<CanvasEntityType, boolean>;
   onClose: () => void;
   onDelete: () => void;
   onBind: () => void;
   onUnbind: () => void;
-  onSave: () => void;
+  onCreate: (entidade: CanvasEntityType) => void;
+  onEdit: () => void;
 };
 
 const NodeContextMenuBase = ({
-  hasBind,
-  dirty,
-  saving,
+  entidade,
+  podeCriar,
+  podeEditar,
   onClose,
   onDelete,
   onBind,
   onUnbind,
-  onSave,
-}: NodeContextMenuProps) => {
-  return (
-    <Paper p="sm" w={160}>
-      <Text size="xs" fw={700} c="dimmed" mb="xs">
-        Ações do Nó
-      </Text>
-      <Stack gap="xs">
-        {hasBind ? (
+  onCreate,
+  onEdit,
+}: NodeContextMenuProps) => (
+  <Paper p="sm" w={180}>
+    <Text size="xs" fw={700} c="dimmed" mb="xs">
+      Ações do Nó
+    </Text>
+    <Stack gap="xs">
+      {entidade ? (
+        <>
+          {podeEditar[entidade] && (
+            <Button
+              variant="light"
+              size="compact-sm"
+              fullWidth
+              leftSection={<IconPencil size={14} />}
+              onClick={onEdit}
+            >
+              Editar {entidadesDoCanvas[entidade].rotulo.toLowerCase()}
+            </Button>
+          )}
           <Button
             variant="light"
             size="compact-sm"
@@ -45,7 +63,23 @@ const NodeContextMenuBase = ({
           >
             Desassociar
           </Button>
-        ) : (
+        </>
+      ) : (
+        <>
+          {tiposDoCanvas
+            .filter((tipo) => podeCriar[tipo])
+            .map((tipo) => (
+              <Button
+                key={tipo}
+                variant="light"
+                size="compact-sm"
+                fullWidth
+                leftSection={<IconSquarePlus size={14} />}
+                onClick={() => onCreate(tipo)}
+              >
+                {entidadesDoCanvas[tipo].rotulo}
+              </Button>
+            ))}
           <Button
             variant="light"
             size="compact-sm"
@@ -53,36 +87,25 @@ const NodeContextMenuBase = ({
             leftSection={<IconLink size={14} />}
             onClick={onBind}
           >
-            Associar
+            Associar existente
           </Button>
-        )}
-        <Button
-          variant="light"
-          color="red"
-          size="compact-sm"
-          fullWidth
-          leftSection={<IconTrash size={14} />}
-          onClick={onDelete}
-        >
-          Excluir nó
-        </Button>
-        <Button
-          variant="light"
-          size="compact-sm"
-          fullWidth
-          leftSection={<IconDeviceFloppy size={14} />}
-          disabled={!dirty}
-          loading={saving}
-          onClick={onSave}
-        >
-          Salvar
-        </Button>
-        <Button variant="subtle" size="compact-xs" fullWidth onClick={onClose}>
-          Fechar
-        </Button>
-      </Stack>
-    </Paper>
-  );
-};
+        </>
+      )}
+      <Button
+        variant="light"
+        color="red"
+        size="compact-sm"
+        fullWidth
+        leftSection={<IconTrash size={14} />}
+        onClick={onDelete}
+      >
+        Excluir nó
+      </Button>
+      <Button variant="subtle" size="compact-xs" fullWidth onClick={onClose}>
+        Fechar
+      </Button>
+    </Stack>
+  </Paper>
+);
 
 export const NodeContextMenu = memo(NodeContextMenuBase);

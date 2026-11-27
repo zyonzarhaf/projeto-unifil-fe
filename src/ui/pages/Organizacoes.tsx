@@ -30,40 +30,30 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  OrganizacaoCampoOrdenavel,
-  OrganizacaoConsulta,
-  OrganizacaoFiltros,
+  OrganizacaoFiltrosInputDto,
   OrganizacaoOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { useOrganizacao } from "@/ui/hooks/useOrganizacao";
+import {
+  OrganizacaoTablePresenter,
+  type OrganizacaoTableViewModel,
+} from "@/ui/presenters/OrganizacaoTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semOrganizacoes: OrganizacaoOutputDto[] = [];
 
-const columnHelper = createColumnHelper<OrganizacaoOutputDto>();
+const columnHelper =
+  createColumnHelper<OrganizacaoTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("nome", { header: "Nome", meta: { filtro: "texto" } }),
-  columnHelper.accessor("slug", {
-    header: "Slug",
-    meta: { filtro: "texto" },
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("email", {
-    header: "E-mail",
-    meta: { filtro: "texto" },
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("cpfCnpj", {
-    header: "CPF/CNPJ",
-    enableSorting: false,
-    meta: { filtro: "texto" },
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
@@ -78,8 +68,7 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
 export const Organizacoes = () => {
   const [paginacao, setPaginacao] = useState<PaginationState>({
@@ -87,30 +76,39 @@ export const Organizacoes = () => {
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<OrganizacaoFiltros>({});
+  const [filtros, setFiltros] = useState<OrganizacaoFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: OrganizacaoConsulta = {
-    pagina: paginacao.pageIndex + 1,
-    itensPorPagina: paginacao.pageSize,
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as OrganizacaoCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    paginacao,
+    ordenacao,
     filtros,
-  };
+  });
 
   const { organizacoes, deleteOrganizacaoMutation } = useOrganizacao({
     organizacoes: { enabled: true, consulta },
   });
 
-  const colunas = useMemo(
+  const viewModel = useMemo(
     () =>
-      criarColunas(
+      OrganizacaoTablePresenter({
+        organizacoes: organizacoes.data?.items ?? semOrganizacoes,
+      }),
+    [organizacoes.data]
+  );
+
+  const colunas = useMemo(
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
         deleteOrganizacaoMutation.isPending,
         deleteOrganizacaoMutation.mutate
       ),
-    [deleteOrganizacaoMutation.isPending, deleteOrganizacaoMutation.mutate]
+    ],
+    [
+      viewModel,
+      deleteOrganizacaoMutation.isPending,
+      deleteOrganizacaoMutation.mutate,
+    ]
   );
 
   // Com manualPagination, o TanStack não volta para a página 1 sozinho
@@ -123,13 +121,16 @@ export const Organizacoes = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof OrganizacaoFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (
+    campo: keyof OrganizacaoFiltrosInputDto,
+    valor: string
+  ) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: organizacoes.data?.items ?? semOrganizacoes,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (linha) => String(linha.id),
@@ -169,7 +170,8 @@ export const Organizacoes = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof OrganizacaoFiltros;
+                      const campo =
+                        column.id as keyof OrganizacaoFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()

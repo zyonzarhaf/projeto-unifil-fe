@@ -3,8 +3,10 @@ import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
+import { EntidadeDoNo } from "./EntidadeDoNo";
 import { RotateControl } from "./RotateControl";
 import type {
+  ResolvedEntidade,
   RectangleNode as RectangleNodeType,
   ResolvedEtapa,
   ResolvedTarefa,
@@ -37,6 +39,7 @@ const RectangleNodeBase = ({
   const entityData = data.entityData;
   const isTarefa = data.entity_type === "tarefa" && entityData;
   const isEtapa = data.entity_type === "etapa" && entityData;
+  const isOutra = !!entityData && !!data.entity_type && !isTarefa && !isEtapa;
 
   let borderColor = "var(--app-border-subtle)";
   if (isTarefa) {
@@ -115,7 +118,14 @@ const RectangleNodeBase = ({
           </>
         )}
 
-        {!isTarefa && !isEtapa && (
+        {isOutra && data.entity_type && (
+          <EntidadeDoNo
+            tipo={data.entity_type}
+            dados={entityData as ResolvedEntidade}
+          />
+        )}
+
+        {!isTarefa && !isEtapa && !isOutra && (
           <>
             <Text size="sm" lineClamp={2} ta="center">
               {data.label}

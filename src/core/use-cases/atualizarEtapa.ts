@@ -6,7 +6,9 @@ import type { Etapa } from "@/core/domain-model/types";
 
 type Dependencias = { etapaRepository: EtapaRepository };
 
-const toEtapa = (dto: EtapaInputDto): Omit<Etapa, "id"> => {
+const toEtapa = (
+  dto: EtapaInputDto
+): Omit<Etapa, "id" | "metodologiaDescricao"> => {
   const { metodologiaId } = dto;
 
   if (metodologiaId === null) throw new Error("Metodologia é obrigatória");
@@ -16,7 +18,6 @@ const toEtapa = (dto: EtapaInputDto): Omit<Etapa, "id"> => {
     ordem: dto.ordem,
     duracao: dto.duracao,
     metodologiaId,
-    metodologiaDescricao: null,
   };
 };
 

@@ -1,10 +1,13 @@
 import { Drawer, Select, Stack } from "@mantine/core";
 import { useCallback, useState } from "react";
 
-import type { CanvasEntityType } from "@/core/domain-model/types";
 import { InfiniteSelect } from "@/ui/components/InfiniteSelect";
-import { useMetodologia } from "@/ui/hooks/useMetodologia";
+import { useCanvas } from "@/ui/hooks/useCanvas";
+import { CanvasEntidadesPresenter } from "@/ui/presenters/CanvasEntidadesPresenter";
 import { toInfiniteScroll } from "@/ui/utils/toInfiniteScroll";
+
+import { entidadesDoCanvas, tiposDoCanvas } from "./entidades";
+import type { CanvasEntityType } from "./types";
 
 type EntityBindDrawerProps = {
   opened: boolean;
@@ -12,10 +15,10 @@ type EntityBindDrawerProps = {
   onBind: (entityType: CanvasEntityType, entityId: number) => void;
 };
 
-const ENTITY_OPTIONS = [
-  { value: "etapa", label: "Etapa" },
-  { value: "tarefa", label: "Tarefa" },
-];
+const opcoesDeTipo = tiposDoCanvas.map((tipo) => ({
+  value: tipo,
+  label: entidadesDoCanvas[tipo].rotulo,
+}));
 
 export const EntityBindDrawer = ({
   opened,
@@ -23,65 +26,36 @@ export const EntityBindDrawer = ({
   onBind,
 }: EntityBindDrawerProps) => {
   const [entityType, setEntityType] = useState<CanvasEntityType | null>(null);
-  const [searchEtapas, setSearchEtapas] = useState("");
-  const [searchTarefas, setSearchTarefas] = useState("");
+  const [termo, setTermo] = useState("");
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
 
-  const { etapasInfinite, tarefasInfinite } = useMetodologia({
-    etapasInfinite: {
-      enabled: entityType === "etapa",
-      consulta: { filtros: { descricao: searchEtapas || undefined } },
-    },
-    tarefasInfinite: {
-      enabled: entityType === "tarefa",
-      consulta: { filtros: { titulo: searchTarefas || undefined } },
-    },
+  const { busca } = useCanvas({ busca: { entidade: entityType, termo } });
+  const { opcoes } = CanvasEntidadesPresenter({
+    listas: busca.lista ? [busca.lista] : [],
   });
 
-  const etapaOptions = etapasInfinite.data.map((etapa) => ({
-    value: String(etapa.id),
-    label: etapa.descricao ?? `Etapa #${etapa.id}`,
-  }));
-
-  const tarefaOptions = tarefasInfinite.data.map((tarefa) => ({
-    value: String(tarefa.id),
-    label: tarefa.titulo ?? `Tarefa #${tarefa.id}`,
-  }));
-
-  const handleEntityTypeChange = useCallback((val: string | null) => {
-    setEntityType(val as CanvasEntityType | null);
-    setSelectedEntityId(null);
-    setSearchEtapas("");
-    setSearchTarefas("");
-  }, []);
-
-  const handleEntitySelect = useCallback(
-    (val: string | null) => {
-      setSelectedEntityId(val);
-
-      if (!entityType || !val) return;
-      onBind(entityType, Number(val));
-      onClose();
-      setEntityType(null);
-      setSelectedEntityId(null);
-      setSearchEtapas("");
-      setSearchTarefas("");
-    },
-    [entityType, onBind, onClose]
-  );
-
-  const handleClose = useCallback(() => {
-    onClose();
+  const limpar = useCallback(() => {
     setEntityType(null);
     setSelectedEntityId(null);
-    setSearchEtapas("");
-    setSearchTarefas("");
-  }, [onClose]);
+    setTermo("");
+  }, []);
+
+  const handleEntitySelect = (val: string | null) => {
+    setSelectedEntityId(val);
+
+    if (!entityType || !val) return;
+    onBind(entityType, Number(val));
+    onClose();
+    limpar();
+  };
 
   return (
     <Drawer
       opened={opened}
-      onClose={handleClose}
+      onClose={() => {
+        onClose();
+        limpar();
+      }}
       title="Associar a Entidade"
       position="right"
       size="sm"
@@ -90,30 +64,24 @@ export const EntityBindDrawer = ({
         <Select
           label="Tipo de entidade"
           placeholder="Selecione"
-          data={ENTITY_OPTIONS}
+          data={opcoesDeTipo}
           value={entityType}
-          onChange={handleEntityTypeChange}
+          onChange={(val) => {
+            setEntityType(val as CanvasEntityType | null);
+            setSelectedEntityId(null);
+            setTermo("");
+          }}
         />
-        {entityType === "etapa" && (
+        {entityType && (
           <InfiniteSelect
-            label="Etapa"
-            placeholder="Buscar etapa..."
-            data={etapaOptions}
+            key={entityType}
+            label={entidadesDoCanvas[entityType].rotulo}
+            placeholder="Buscar..."
+            data={opcoes}
             value={selectedEntityId}
             onChange={handleEntitySelect}
-            onSearchChange={setSearchEtapas}
-            infiniteScroll={toInfiniteScroll(etapasInfinite)}
-          />
-        )}
-        {entityType === "tarefa" && (
-          <InfiniteSelect
-            label="Tarefa"
-            placeholder="Buscar tarefa..."
-            data={tarefaOptions}
-            value={selectedEntityId}
-            onChange={handleEntitySelect}
-            onSearchChange={setSearchTarefas}
-            infiniteScroll={toInfiniteScroll(tarefasInfinite)}
+            onSearchChange={setTermo}
+            infiniteScroll={toInfiniteScroll(busca)}
           />
         )}
       </Stack>

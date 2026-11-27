@@ -1,21 +1,17 @@
 import {
-  Box,
-  Button,
-  Container,
   Group,
   Pagination,
   ScrollArea,
   Select,
   Table,
   Text,
-  Title,
   UnstyledButton,
 } from "@mantine/core";
 import {
   IconArrowDown,
   IconArrowUp,
   IconArrowsSort,
-  IconPlus,
+  IconMessage,
 } from "@tabler/icons-react";
 import {
   createColumnHelper,
@@ -27,61 +23,43 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import { NavLink } from "react-router";
 
 import type {
-  TarefaCampoOrdenavel,
-  TarefaConsulta,
-  TarefaFiltros,
+  TarefaFiltrosInputDto,
   TarefaOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { ViewButton } from "@/ui/components/ViewButton";
 import { useTarefa } from "@/ui/hooks/useTarefa";
-import { toLocalDateString } from "@/ui/utils/formatters";
+import {
+  TarefaTablePresenter,
+  type TarefaTableViewModel,
+} from "@/ui/presenters/TarefaTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semTarefas: TarefaOutputDto[] = [];
 
-const columnHelper = createColumnHelper<TarefaOutputDto>();
+const columnHelper =
+  createColumnHelper<TarefaTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("titulo", {
-    header: "Título",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("etapaDescricao", {
-    id: "etapa",
-    header: "Etapa",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("statusDescricao", {
-    id: "status",
-    header: "Status",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("usuarioNome", {
-    header: "Responsável",
-    enableSorting: false,
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("prioridade", {
-    header: "Prioridade",
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("dataFim", {
-    header: "Fim",
-    cell: (ctx) => toLocalDateString(ctx.getValue() ?? "") ?? "—",
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
     cell: ({ row }) => (
       <Group gap={0} wrap="nowrap" justify="center">
-        <ViewButton to={`/tarefas/${row.id}`} />
+        <ViewButton
+          to={`/tarefas/${row.id}`}
+          icon={IconMessage}
+          label="Comentários"
+        />
         <EditButton to={`/tarefas/${row.id}/editar`} />
         <DeleteButton
           target={row.original.id}
@@ -91,36 +69,53 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
-export const Tarefas = () => {
+type Props = {
+  // Restringe às tarefas do responsável; ausente, lista todas
+  usuarioId?: number | undefined;
+};
+
+// Tarefas do projeto da sessão, que a API aplica sozinha
+export const TarefaTable = ({ usuarioId }: Props) => {
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<TarefaFiltros>({});
+  const [filtros, setFiltros] = useState<TarefaFiltrosInputDto>({});
+  const [usuarioIdAnterior, setUsuarioIdAnterior] = useState(usuarioId);
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: TarefaConsulta = {
-    pagina: paginacao.pageIndex + 1,
-    itensPorPagina: paginacao.pageSize,
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as TarefaCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
-    filtros,
-  };
+  // Trocar o responsável muda o total de páginas: volta para a primeira
+  if (usuarioId !== usuarioIdAnterior) {
+    setUsuarioIdAnterior(usuarioId);
+    setPaginacao((atual) => ({ ...atual, pageIndex: 0 }));
+  }
+
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    paginacao,
+    ordenacao,
+    filtros: { ...filtros, usuarioId },
+  });
 
   const { tarefas, deleteTarefaMutation } = useTarefa({
     tarefas: { enabled: true, consulta },
   });
 
+  const viewModel = useMemo(
+    () => TarefaTablePresenter({ tarefas: tarefas.data?.items ?? semTarefas }),
+    [tarefas.data]
+  );
+
   const colunas = useMemo(
-    () =>
-      criarColunas(deleteTarefaMutation.isPending, deleteTarefaMutation.mutate),
-    [deleteTarefaMutation.isPending, deleteTarefaMutation.mutate]
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
+        deleteTarefaMutation.isPending,
+        deleteTarefaMutation.mutate
+      ),
+    ],
+    [viewModel, deleteTarefaMutation.isPending, deleteTarefaMutation.mutate]
   );
 
   // Com manualPagination, o TanStack não volta para a página 1 sozinho
@@ -133,13 +128,13 @@ export const Tarefas = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof TarefaFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (campo: keyof TarefaFiltrosInputDto, valor: string) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: tarefas.data?.items ?? semTarefas,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (linha) => String(linha.id),
@@ -154,17 +149,7 @@ export const Tarefas = () => {
   });
 
   return (
-    <Container fluid>
-      <Group justify="space-between" align="end" wrap="wrap" mb="lg">
-        <Box>
-          <Title order={3}>Listar Tarefas</Title>
-          <Text c="dimmed">Visão geral de todas as tarefas</Text>
-        </Box>
-        <Button leftSection={<IconPlus />} component={NavLink} to="nova">
-          Cadastrar
-        </Button>
-      </Group>
-
+    <>
       {tarefas.isPending ? (
         <TableSkeleton />
       ) : (
@@ -179,7 +164,7 @@ export const Tarefas = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof TarefaFiltros;
+                      const campo = column.id as keyof TarefaFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()
@@ -267,6 +252,6 @@ export const Tarefas = () => {
           </Group>
         </>
       )}
-    </Container>
+    </>
   );
 };

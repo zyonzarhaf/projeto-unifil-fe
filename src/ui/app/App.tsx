@@ -33,8 +33,10 @@ const RedefinicaoDeSenha = lazy(() =>
 );
 
 // Global
-const Dashboard = lazy(() =>
-  import("@/ui/pages/Dashboard").then((m) => ({ default: m.Dashboard }))
+const PaginaInicial = lazy(() =>
+  import("@/ui/pages/PaginaInicial").then((m) => ({
+    default: m.PaginaInicial,
+  }))
 );
 const Perfil = lazy(() =>
   import("@/ui/pages/Perfil").then((m) => ({ default: m.Perfil }))
@@ -67,11 +69,6 @@ const MetodologiaDetalhe = lazy(() =>
     default: m.MetodologiaDetalhe,
   }))
 );
-const MetodologiaCanvas = lazy(() =>
-  import("@/ui/pages/MetodologiaCanvas").then((m) => ({
-    default: m.MetodologiaCanvas,
-  }))
-);
 const Etapas = lazy(() =>
   import("@/ui/pages/Etapas").then((m) => ({ default: m.Etapas }))
 );
@@ -96,16 +93,8 @@ const CadastrarProjeto = lazy(() =>
     default: m.CadastrarProjeto,
   }))
 );
-const ProjetoDetalhe = lazy(() =>
-  import("@/ui/pages/ProjetoDetalhe").then((m) => ({
-    default: m.ProjetoDetalhe,
-  }))
-);
 
 // Features — Projeto level
-const Tarefas = lazy(() =>
-  import("@/ui/pages/Tarefas").then((m) => ({ default: m.Tarefas }))
-);
 const CadastrarTarefa = lazy(() =>
   import("@/ui/pages/CadastrarTarefa").then((m) => ({
     default: m.CadastrarTarefa,
@@ -247,10 +236,6 @@ export const App = ({ appDependenciesContainer }: Props) => {
                                 path="/metodologias/:id/editar"
                                 element={<CadastrarMetodologia />}
                               />
-                              <Route
-                                path="/metodologias/:id/canvas"
-                                element={<MetodologiaCanvas />}
-                              />
                             </Route>
                             <Route
                               element={
@@ -278,10 +263,6 @@ export const App = ({ appDependenciesContainer }: Props) => {
                                 element={<CadastrarProjeto />}
                               />
                               <Route
-                                path="/projetos/:id"
-                                element={<ProjetoDetalhe />}
-                              />
-                              <Route
                                 path="/projetos/:id/editar"
                                 element={<CadastrarProjeto />}
                               />
@@ -295,10 +276,9 @@ export const App = ({ appDependenciesContainer }: Props) => {
                                 }
                               >
                                 <Route
-                                  path="/dashboard"
-                                  element={<Dashboard />}
+                                  path="/inicio"
+                                  element={<PaginaInicial />}
                                 />
-                                <Route path="/tarefas" element={<Tarefas />} />
                                 <Route
                                   path="/tarefas/nova"
                                   element={<CadastrarTarefa />}

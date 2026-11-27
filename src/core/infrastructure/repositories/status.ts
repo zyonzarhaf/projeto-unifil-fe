@@ -38,10 +38,9 @@ const toStatusCreationDataModel = (
 });
 
 export const status = (): StatusRepository => ({
-  findStatus: async (consulta = {}, options) => {
+  findStatus: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.STATUS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toStatus);

@@ -3,8 +3,10 @@ import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
+import { EntidadeDoNo } from "./EntidadeDoNo";
 import { RotateControl } from "./RotateControl";
 import type {
+  ResolvedEntidade,
   CircleNode as CircleNodeType,
   ResolvedEtapa,
   ResolvedTarefa,
@@ -33,6 +35,7 @@ const CircleNodeBase = ({ id, data, selected }: NodeProps<CircleNodeType>) => {
   const entityData = data.entityData;
   const isTarefa = data.entity_type === "tarefa" && entityData;
   const isEtapa = data.entity_type === "etapa" && entityData;
+  const isOutra = !!entityData && !!data.entity_type && !isTarefa && !isEtapa;
 
   let borderColor = "var(--app-border-subtle)";
   if (isTarefa) {
@@ -87,7 +90,15 @@ const CircleNodeBase = ({ id, data, selected }: NodeProps<CircleNodeType>) => {
           </>
         )}
 
-        {!isTarefa && !isEtapa && (
+        {isOutra && data.entity_type && (
+          <EntidadeDoNo
+            tipo={data.entity_type}
+            dados={entityData as ResolvedEntidade}
+            compacto
+          />
+        )}
+
+        {!isTarefa && !isEtapa && !isOutra && (
           <Text size="xs" ta="center" lineClamp={2}>
             {data.label}
           </Text>

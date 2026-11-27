@@ -1,5 +1,6 @@
 import { createDependencyContainer } from "@/core/createDependencyContainer";
 import { autenticador as autenticadorAuthentication } from "@/core/infrastructure/authentication/autenticador";
+import { canvasTempoReal as canvasTempoRealRealtime } from "@/core/infrastructure/realtime/canvasTempoReal";
 import { canvas } from "@/core/infrastructure/repositories/canvas";
 import { comentario } from "@/core/infrastructure/repositories/comentario";
 import { dashboard } from "@/core/infrastructure/repositories/dashboard";
@@ -12,6 +13,7 @@ import { sessao } from "@/core/infrastructure/repositories/sessao";
 import { status } from "@/core/infrastructure/repositories/status";
 import { tarefa } from "@/core/infrastructure/repositories/tarefa";
 import { usuario } from "@/core/infrastructure/repositories/usuario";
+import { acompanharCanvas } from "@/core/use-cases/acompanharCanvas";
 import { atualizarComentario } from "@/core/use-cases/atualizarComentario";
 import { atualizarEtapa } from "@/core/use-cases/atualizarEtapa";
 import { atualizarMetodologia } from "@/core/use-cases/atualizarMetodologia";
@@ -30,6 +32,8 @@ import { criarProjeto } from "@/core/use-cases/criarProjeto";
 import { criarStatus } from "@/core/use-cases/criarStatus";
 import { criarTarefa } from "@/core/use-cases/criarTarefa";
 import { criarUsuario } from "@/core/use-cases/criarUsuario";
+import { entrar } from "@/core/use-cases/entrar";
+import { esqueciASenha } from "@/core/use-cases/esqueciASenha";
 import { excluirComentario } from "@/core/use-cases/excluirComentario";
 import { excluirEtapa } from "@/core/use-cases/excluirEtapa";
 import { excluirMetodologia } from "@/core/use-cases/excluirMetodologia";
@@ -43,11 +47,15 @@ import { listarComentarios } from "@/core/use-cases/listarComentarios";
 import { listarEtapas } from "@/core/use-cases/listarEtapas";
 import { listarMetodologias } from "@/core/use-cases/listarMetodologias";
 import { listarOrganizacoes } from "@/core/use-cases/listarOrganizacoes";
+import { listarOrganizacoesDaSessao } from "@/core/use-cases/listarOrganizacoesDaSessao";
 import { listarPapeis } from "@/core/use-cases/listarPapeis";
 import { listarProjetos } from "@/core/use-cases/listarProjetos";
+import { listarProjetosDaSessao } from "@/core/use-cases/listarProjetosDaSessao";
 import { listarStatus } from "@/core/use-cases/listarStatus";
 import { listarTarefas } from "@/core/use-cases/listarTarefas";
 import { listarUsuarios } from "@/core/use-cases/listarUsuarios";
+import { obterCanvas } from "@/core/use-cases/obterCanvas";
+import { obterDashboard } from "@/core/use-cases/obterDashboard";
 import { obterEtapa } from "@/core/use-cases/obterEtapa";
 import { obterMetodologia } from "@/core/use-cases/obterMetodologia";
 import { obterOrganizacao } from "@/core/use-cases/obterOrganizacao";
@@ -56,7 +64,13 @@ import { obterProjeto } from "@/core/use-cases/obterProjeto";
 import { obterStatus } from "@/core/use-cases/obterStatus";
 import { obterTarefa } from "@/core/use-cases/obterTarefa";
 import { obterUsuario } from "@/core/use-cases/obterUsuario";
+import { obterUsuarioAutenticado } from "@/core/use-cases/obterUsuarioAutenticado";
+import { redefinirSenha } from "@/core/use-cases/redefinirSenha";
 import { reordenarEtapas } from "@/core/use-cases/reordenarEtapas";
+import { sair } from "@/core/use-cases/sair";
+import { salvarCanvas } from "@/core/use-cases/salvarCanvas";
+import { trocarOrganizacao } from "@/core/use-cases/trocarOrganizacao";
+import { trocarProjeto } from "@/core/use-cases/trocarProjeto";
 
 const autenticador = autenticadorAuthentication();
 const sessaoRepository = sessao();
@@ -68,23 +82,12 @@ const etapaRepository = etapa();
 const projetoRepository = projeto();
 const tarefaRepository = tarefa();
 const comentarioRepository = comentario();
-const usuarioRepository = usuario({ autenticador });
+const usuarioRepository = usuario();
 const dashboardRepository = dashboard();
+const canvasRepository = canvas();
+const canvasTempoReal = canvasTempoRealRealtime();
 
 export const appDependenciesContainer = createDependencyContainer()
-  .register("autenticador", autenticador)
-  .register("sessaoRepository", sessaoRepository)
-  .register("organizacaoRepository", organizacaoRepository)
-  .register("statusRepository", statusRepository)
-  .register("metodologiaRepository", metodologiaRepository)
-  .register("papelRepository", papelRepository)
-  .register("etapaRepository", etapaRepository)
-  .register("projetoRepository", projetoRepository)
-  .register("tarefaRepository", tarefaRepository)
-  .register("comentarioRepository", comentarioRepository)
-  .register("usuarioRepository", usuarioRepository)
-  .register("canvasRepository", canvas())
-  .register("dashboardRepository", dashboardRepository)
   .register(
     "atualizarComentario",
     atualizarComentario({ comentarioRepository })
@@ -104,8 +107,11 @@ export const appDependenciesContainer = createDependencyContainer()
   .register("criarPapel", criarPapel({ papelRepository }))
   .register("atualizarStatus", atualizarStatus({ statusRepository }))
   .register("criarStatus", criarStatus({ statusRepository }))
-  .register("atualizarUsuario", atualizarUsuario({ usuarioRepository }))
-  .register("criarUsuario", criarUsuario({ usuarioRepository }))
+  .register(
+    "atualizarUsuario",
+    atualizarUsuario({ autenticador, usuarioRepository })
+  )
+  .register("criarUsuario", criarUsuario({ autenticador, usuarioRepository }))
   .register("atualizarTarefa", atualizarTarefa({ tarefaRepository }))
   .register("criarEtapa", criarEtapa({ etapaRepository }))
   .register("criarMetodologia", criarMetodologia({ metodologiaRepository }))
@@ -138,6 +144,28 @@ export const appDependenciesContainer = createDependencyContainer()
   .register("obterStatus", obterStatus({ statusRepository }))
   .register("obterTarefa", obterTarefa({ tarefaRepository }))
   .register("obterUsuario", obterUsuario({ usuarioRepository }))
-  .register("reordenarEtapas", reordenarEtapas({ etapaRepository }));
+  .register("reordenarEtapas", reordenarEtapas({ etapaRepository }))
+  .register("entrar", entrar({ autenticador }))
+  .register("esqueciASenha", esqueciASenha({ autenticador }))
+  .register(
+    "listarOrganizacoesDaSessao",
+    listarOrganizacoesDaSessao({ sessaoRepository })
+  )
+  .register(
+    "listarProjetosDaSessao",
+    listarProjetosDaSessao({ sessaoRepository })
+  )
+  .register("acompanharCanvas", acompanharCanvas({ canvasTempoReal }))
+  .register("obterCanvas", obterCanvas({ canvasRepository }))
+  .register("obterDashboard", obterDashboard({ dashboardRepository }))
+  .register(
+    "obterUsuarioAutenticado",
+    obterUsuarioAutenticado({ autenticador })
+  )
+  .register("redefinirSenha", redefinirSenha({ autenticador }))
+  .register("sair", sair({ autenticador }))
+  .register("salvarCanvas", salvarCanvas({ autenticador, canvasRepository }))
+  .register("trocarOrganizacao", trocarOrganizacao({ sessaoRepository }))
+  .register("trocarProjeto", trocarProjeto({ sessaoRepository }));
 
 export type AppDependenciesContainer = typeof appDependenciesContainer;

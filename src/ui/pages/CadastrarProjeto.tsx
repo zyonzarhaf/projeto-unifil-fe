@@ -18,15 +18,15 @@ import { useNavigate, useParams } from "react-router";
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DateInput } from "@/ui/components/form/DateInput";
 import { InfiniteSelect } from "@/ui/components/InfiniteSelect";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { useProjeto } from "@/ui/hooks/useProjeto";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { ProjetoFormPresenter } from "@/ui/presenters/ProjetoFormPresenter";
 import { toInfiniteScroll } from "@/ui/utils/toInfiniteScroll";
 
 import { projeto as projetoSchema } from "../schemas/projeto";
 
 export const CadastrarProjeto = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("organizacao");
   const { id } = useParams();
 
   const [searchMetodologias, setSearchMetodologias] = useState("");
@@ -93,8 +93,8 @@ export const CadastrarProjeto = () => {
   const navigate = useNavigate();
 
   const links = [
-    inicio,
-    { url: "/projetos", label: "Listar Projetos" },
+    ...trilha,
+    { url: "/projetos", label: "Projetos" },
     {
       url: id ? `/projetos/${id}/editar` : "/projetos/novo",
       label: id ? "Editar" : "Cadastrar",

@@ -9,13 +9,10 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  EtapaConsulta,
-  EtapaOrdemInputDto,
-  MetodologiaConsulta,
+  EtapaConsultaInputDto,
+  MetodologiaConsultaInputDto,
   MetodologiaInputDto,
-  TarefaConsulta,
 } from "@/core/application-services/types";
-import type { CanvasState } from "@/core/domain-model/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
 
 type QueryConfig = { enabled: boolean };
@@ -27,13 +24,9 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   metodologia?: QueryConfig;
-  metodologias?: ConsultaQueryConfig<MetodologiaConsulta>;
-  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsulta>;
-  canvas?: QueryConfig;
-  etapas?: ConsultaQueryConfig<EtapaConsulta>;
-  etapasInfinite?: ConsultaQueryConfig<EtapaConsulta>;
-  tarefas?: ConsultaQueryConfig<TarefaConsulta>;
-  tarefasInfinite?: ConsultaQueryConfig<TarefaConsulta>;
+  metodologias?: ConsultaQueryConfig<MetodologiaConsultaInputDto>;
+  metodologiasInfinite?: ConsultaQueryConfig<MetodologiaConsultaInputDto>;
+  etapas?: ConsultaQueryConfig<EtapaConsultaInputDto>;
 };
 
 export const useMetodologia = ({
@@ -41,27 +34,19 @@ export const useMetodologia = ({
   metodologia = { enabled: false },
   metodologias = { enabled: false, consulta: {} },
   metodologiasInfinite = { enabled: false, consulta: {} },
-  canvas = { enabled: false },
   etapas = { enabled: false, consulta: {} },
-  etapasInfinite = { enabled: false, consulta: {} },
-  tarefas = { enabled: false, consulta: {} },
-  tarefasInfinite = { enabled: false, consulta: {} },
 }: Options = {}) => {
   const appDependenciesContainer = useAppDependenciesContainer();
-  const reordenarEtapas = appDependenciesContainer.resolve("reordenarEtapas");
   const atualizarMetodologia = appDependenciesContainer.resolve(
     "atualizarMetodologia"
   );
   const criarMetodologia = appDependenciesContainer.resolve("criarMetodologia");
-  const excluirEtapa = appDependenciesContainer.resolve("excluirEtapa");
   const excluirMetodologia =
     appDependenciesContainer.resolve("excluirMetodologia");
   const listarEtapas = appDependenciesContainer.resolve("listarEtapas");
   const listarMetodologias =
     appDependenciesContainer.resolve("listarMetodologias");
-  const listarTarefas = appDependenciesContainer.resolve("listarTarefas");
   const obterMetodologia = appDependenciesContainer.resolve("obterMetodologia");
-  const canvasRepository = appDependenciesContainer.resolve("canvasRepository");
   const queryClient = useQueryClient();
 
   const metodologiaQuery = useQuery({
@@ -89,46 +74,10 @@ export const useMetodologia = ({
     enabled: metodologiasInfinite.enabled,
   });
 
-  const canvasQuery = useQuery({
-    queryKey: queryKeys.canvas(id),
-    queryFn: () => canvasRepository.getCanvas(Number(id)),
-    enabled: canvas.enabled && !!id,
-  });
-
   const etapasQuery = useQuery({
     queryKey: queryKeys.lista("etapa", etapas.consulta),
     queryFn: () => listarEtapas(etapas.consulta),
     enabled: etapas.enabled,
-  });
-
-  const etapasInfiniteQuery = useInfiniteQuery({
-    queryKey: queryKeys.infinite("etapa", etapasInfinite.consulta),
-    queryFn: ({ pageParam = 1 }) =>
-      listarEtapas({
-        ...etapasInfinite.consulta,
-        pagina: pageParam,
-      }),
-    initialPageParam: 1,
-    getNextPageParam,
-    enabled: etapasInfinite.enabled,
-  });
-
-  const tarefasQuery = useQuery({
-    queryKey: queryKeys.lista("tarefa", tarefas.consulta),
-    queryFn: () => listarTarefas(tarefas.consulta),
-    enabled: tarefas.enabled,
-  });
-
-  const tarefasInfiniteQuery = useInfiniteQuery({
-    queryKey: queryKeys.infinite("tarefa", tarefasInfinite.consulta),
-    queryFn: ({ pageParam = 1 }) =>
-      listarTarefas({
-        ...tarefasInfinite.consulta,
-        pagina: pageParam,
-      }),
-    initialPageParam: 1,
-    getNextPageParam,
-    enabled: tarefasInfinite.enabled,
   });
 
   const handleMutationSuccess = (message: string) => {
@@ -144,19 +93,6 @@ export const useMetodologia = ({
   const handleMutationError = (error: Error) => {
     notifications.show({
       title: "Metodologias",
-      message: error.message,
-      color: "red",
-    });
-  };
-
-  const handleEtapaMutationSuccess = (message: string) => {
-    notifications.show({ title: "Etapas", message, color: "green" });
-    queryClient.invalidateQueries({ queryKey: queryKeys.listas("etapa") });
-  };
-
-  const handleEtapaMutationError = (error: Error) => {
-    notifications.show({
-      title: "Etapas",
       message: error.message,
       color: "red",
     });
@@ -182,26 +118,6 @@ export const useMetodologia = ({
     onError: handleMutationError,
   });
 
-  const saveCanvasMutation = useMutation({
-    mutationFn: (state: CanvasState) =>
-      canvasRepository.saveCanvas(Number(id), state),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.canvas(id) }),
-  });
-
-  const deleteEtapaMutation = useMutation({
-    mutationFn: (etapaId: number) => excluirEtapa(etapaId),
-    onSuccess: () => handleEtapaMutationSuccess("Etapa removida com sucesso!"),
-    onError: handleEtapaMutationError,
-  });
-
-  const saveEtapasOrderMutation = useMutation({
-    mutationFn: (orderedEtapas: EtapaOrdemInputDto[]) =>
-      reordenarEtapas(orderedEtapas),
-    onSuccess: () => handleEtapaMutationSuccess("Ordem salva com sucesso!"),
-    onError: handleEtapaMutationError,
-  });
-
   return {
     metodologia: {
       data: metodologiaQuery.data,
@@ -224,12 +140,6 @@ export const useMetodologia = ({
       isFetchingNextPage: metodologiasInfiniteQuery.isFetchingNextPage,
       isPending: metodologiasInfiniteQuery.isPending,
     },
-    canvas: {
-      data: canvasQuery.data,
-      error: canvasQuery.error,
-      isError: canvasQuery.isError,
-      isPending: canvasQuery.isPending,
-    },
     etapas: {
       data: etapasQuery.data,
       error: etapasQuery.error,
@@ -237,32 +147,8 @@ export const useMetodologia = ({
       isPending: etapasQuery.isPending,
       refetch: etapasQuery.refetch,
     },
-    etapasInfinite: {
-      data: etapasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
-      fetchNextPage: etapasInfiniteQuery.fetchNextPage,
-      hasNextPage: etapasInfiniteQuery.hasNextPage,
-      isFetchingNextPage: etapasInfiniteQuery.isFetchingNextPage,
-      isPending: etapasInfiniteQuery.isPending,
-    },
-    tarefas: {
-      data: tarefasQuery.data,
-      error: tarefasQuery.error,
-      isError: tarefasQuery.isError,
-      isPending: tarefasQuery.isPending,
-      refetch: tarefasQuery.refetch,
-    },
-    tarefasInfinite: {
-      data: tarefasInfiniteQuery.data?.pages.flatMap((p) => p.items) ?? [],
-      fetchNextPage: tarefasInfiniteQuery.fetchNextPage,
-      hasNextPage: tarefasInfiniteQuery.hasNextPage,
-      isFetchingNextPage: tarefasInfiniteQuery.isFetchingNextPage,
-      isPending: tarefasInfiniteQuery.isPending,
-    },
     createMetodologiaMutation,
     updateMetodologiaMutation,
     deleteMetodologiaMutation,
-    saveCanvasMutation,
-    deleteEtapaMutation,
-    saveEtapasOrderMutation,
   };
 };

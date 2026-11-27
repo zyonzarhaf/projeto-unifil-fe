@@ -80,6 +80,8 @@ export const TarefaFormPresenter = ({
       etapaId: tarefa?.etapaId != null ? String(tarefa.etapaId) : "",
       dataInicio: tarefa?.dataInicio ?? "",
       dataFim: tarefa?.dataFim ?? "",
+      prioridade: tarefa?.prioridade ?? "",
+      horasGastas: tarefa?.horasGastas ?? ("" as number | ""),
     },
     selectOptions: {
       status: statusOptions,

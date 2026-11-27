@@ -28,7 +28,7 @@ export const toQueryBuilderParams = <
   }
 
   Object.entries(filtros ?? {}).forEach(([campo, valor]) => {
-    if (valor === undefined || valor === "") return;
+    if (valor === undefined) return;
 
     params[`filter[${nomes.filtros[campo as keyof TFiltros]}]`] = Array.isArray(
       valor

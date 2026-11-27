@@ -22,6 +22,8 @@ export type CustomError = {
 
 type ErrorResponseData = {
   code?: string;
+  // Conflito (409): por exemplo, excluir uma entidade vinculada ao canvas
+  error?: string;
   errors?: Record<string, string[]>;
 };
 
@@ -51,6 +53,11 @@ const createCustomError = (error: AxiosError<ErrorResponseData>) => {
 
     if (status === 404) {
       customError.message = "Recurso não encontrado.";
+    }
+
+    if (status === 409) {
+      customError.message =
+        data?.error ?? "A operação conflita com o estado atual do recurso.";
     }
 
     if (status === 419) {

@@ -9,7 +9,7 @@ import {
 
 import { getNextPageParam, queryKeys } from "@/config/reactQuery";
 import type {
-  PapelConsulta,
+  PapelConsultaInputDto,
   PapelInputDto,
 } from "@/core/application-services/types";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
@@ -23,8 +23,8 @@ type ConsultaQueryConfig<TConsulta> = {
 type Options = {
   id?: string | undefined;
   papel?: QueryConfig;
-  papeis?: ConsultaQueryConfig<PapelConsulta>;
-  papeisInfinite?: ConsultaQueryConfig<PapelConsulta>;
+  papeis?: ConsultaQueryConfig<PapelConsultaInputDto>;
+  papeisInfinite?: ConsultaQueryConfig<PapelConsultaInputDto>;
 };
 
 export const usePapel = ({

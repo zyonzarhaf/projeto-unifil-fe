@@ -3,8 +3,10 @@ import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
+import { EntidadeDoNo } from "./EntidadeDoNo";
 import { RotateControl } from "./RotateControl";
 import type {
+  ResolvedEntidade,
   DiamondNode as DiamondNodeType,
   ResolvedEtapa,
   ResolvedTarefa,
@@ -38,6 +40,7 @@ const DiamondNodeBase = ({
   const entityData = data.entityData;
   const isTarefa = data.entity_type === "tarefa" && entityData;
   const isEtapa = data.entity_type === "etapa" && entityData;
+  const isOutra = !!entityData && !!data.entity_type && !isTarefa && !isEtapa;
 
   let borderColor = "var(--app-border-subtle)";
   if (isTarefa) {
@@ -100,7 +103,15 @@ const DiamondNodeBase = ({
             </>
           )}
 
-          {!isTarefa && !isEtapa && (
+          {isOutra && data.entity_type && (
+            <EntidadeDoNo
+              tipo={data.entity_type}
+              dados={entityData as ResolvedEntidade}
+              compacto
+            />
+          )}
+
+          {!isTarefa && !isEtapa && !isOutra && (
             <Text size="xs" lineClamp={2}>
               {data.label}
             </Text>

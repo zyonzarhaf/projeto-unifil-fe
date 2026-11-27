@@ -3,8 +3,10 @@ import { Handle, NodeResizer, Position, useReactFlow } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import { memo, useCallback } from "react";
 
+import { entidadesDoCanvas } from "./entidades";
 import { RotateControl } from "./RotateControl";
 import type {
+  ResolvedEntidade,
   ResolvedEtapa,
   ResolvedTarefa,
   TextNode as TextNodeType,
@@ -28,7 +30,9 @@ const TextNodeBase = ({ id, data, selected }: NodeProps<TextNodeType>) => {
     ? (entityData as ResolvedTarefa).titulo
     : isEtapa
       ? (entityData as ResolvedEtapa).descricao
-      : data.label;
+      : data.entity_type && entityData
+        ? (entityData as ResolvedEntidade).titulo
+        : data.label;
 
   return (
     <>
@@ -53,7 +57,7 @@ const TextNodeBase = ({ id, data, selected }: NodeProps<TextNodeType>) => {
           <Text size="sm">{displayLabel}</Text>
           {data.entity_type && entityData && (
             <Badge size="xs" variant="light" mt={2}>
-              {data.entity_type}
+              {entidadesDoCanvas[data.entity_type].rotulo}
             </Badge>
           )}
         </div>

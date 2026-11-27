@@ -108,3 +108,16 @@ export const money = (
   { currency = "BRL", style = "currency", ...rest }: MoneyOptions = {}
 ): string =>
   new Intl.NumberFormat("pt-BR", { currency, style, ...rest }).format(value);
+
+/**
+ * Horas com fração em horas e minutos: 1.5 → "1h30", 2 → "2h", 0.25 → "15min".
+ */
+export const toHorasEMinutos = (horas: number): string => {
+  const totalDeMinutos = Math.round(horas * 60);
+  const h = Math.floor(totalDeMinutos / 60);
+  const min = totalDeMinutos % 60;
+
+  if (h === 0) return `${min}min`;
+
+  return min === 0 ? `${h}h` : `${h}h${String(min).padStart(2, "0")}`;
+};

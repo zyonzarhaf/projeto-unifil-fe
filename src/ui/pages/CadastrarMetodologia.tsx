@@ -15,14 +15,14 @@ import { useCallback, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { useMetodologia } from "@/ui/hooks/useMetodologia";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { MetodologiaFormPresenter } from "@/ui/presenters/MetodologiaFormPresenter";
 
 import { metodologia as metodologiaSchema } from "../schemas/metodologia";
 
 export const CadastrarMetodologia = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("organizacao");
   const { id } = useParams();
 
   const { metodologia, createMetodologiaMutation, updateMetodologiaMutation } =
@@ -65,8 +65,8 @@ export const CadastrarMetodologia = () => {
   const navigate = useNavigate();
 
   const links = [
-    inicio,
-    { url: "/metodologias", label: "Listar Metodologias" },
+    ...trilha,
+    { url: "/metodologias", label: "Metodologias" },
     {
       url: id ? `/metodologias/${id}/editar` : "/metodologias/nova",
       label: id ? "Editar" : "Cadastrar",

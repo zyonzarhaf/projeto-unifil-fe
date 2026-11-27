@@ -61,7 +61,7 @@ export const CadastrarOrganizacao = () => {
   const navigate = useNavigate();
 
   const links = [
-    { url: "/organizacoes", label: "Listar Organizações" },
+    { url: "/organizacoes", label: "Organizações" },
     {
       url: id ? `/organizacoes/${id}/editar` : "/organizacoes/nova",
       label: id ? "Editar" : "Cadastrar",

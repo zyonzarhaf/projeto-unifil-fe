@@ -15,14 +15,14 @@ import { useCallback, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
-import { useInicio } from "@/ui/hooks/useInicio";
 import { useStatus } from "@/ui/hooks/useStatus";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import { StatusFormPresenter } from "@/ui/presenters/StatusFormPresenter";
 
 import { status as statusSchema } from "../schemas/status";
 
 export const CadastrarStatus = () => {
-  const inicio = useInicio();
+  const trilha = useTrilhaDaSessao("projeto");
   const { id } = useParams();
 
   const { status, createStatusMutation, updateStatusMutation } = useStatus({
@@ -68,8 +68,8 @@ export const CadastrarStatus = () => {
   const navigate = useNavigate();
 
   const links = [
-    inicio,
-    { url: "/status", label: "Listar Status" },
+    ...trilha,
+    { url: "/status", label: "Status" },
     {
       url: id ? `/status/${id}/editar` : "/status/novo",
       label: id ? "Editar" : "Cadastrar",

@@ -32,19 +32,19 @@ const toMetodologia = (
   id: dataModel.id,
   descricao: dataModel.descricao,
   etapasCount: dataModel.etapas_count,
+  etapasDescricoes: dataModel.etapas_descricoes ?? [],
 });
 
 const toMetodologiaCreationDataModel = (
-  entidade: Omit<Metodologia, "id">
+  entidade: Omit<Metodologia, "id" | "etapasCount" | "etapasDescricoes">
 ): MetodologiaCreationDataModel => ({
   descricao: entidade.descricao,
 });
 
 export const metodologia = (): MetodologiaRepository => ({
-  findMetodologias: async (consulta = {}, options) => {
+  findMetodologias: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.METODOLOGIAS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toMetodologia);

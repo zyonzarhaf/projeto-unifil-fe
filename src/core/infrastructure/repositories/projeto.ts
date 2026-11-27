@@ -50,7 +50,10 @@ const toProjeto = (dataModel: ProjetoResponseDataModel): Projeto => ({
 });
 
 const toProjetoCreationDataModel = (
-  entidade: Omit<Projeto, "id">
+  entidade: Omit<
+    Projeto,
+    "id" | "tarefasCount" | "metodologiaDescricao" | "statusDescricao"
+  >
 ): ProjetoCreationDataModel => ({
   metodologia_id: entidade.metodologiaId,
   status_id: entidade.statusId,
@@ -62,10 +65,9 @@ const toProjetoCreationDataModel = (
 });
 
 export const projeto = (): ProjetoRepository => ({
-  findProjetos: async (consulta = {}, options) => {
+  findProjetos: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.PROJETOS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toProjeto);

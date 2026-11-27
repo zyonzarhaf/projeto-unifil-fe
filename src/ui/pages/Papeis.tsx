@@ -31,27 +31,32 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  PapelCampoOrdenavel,
-  PapelConsulta,
-  PapelFiltros,
+  PapelFiltrosInputDto,
   PapelOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { usePapel } from "@/ui/hooks/usePapel";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
+import {
+  PapelTablePresenter,
+  type PapelTableViewModel,
+} from "@/ui/presenters/PapelTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semPapeis: PapelOutputDto[] = [];
 
-const columnHelper = createColumnHelper<PapelOutputDto>();
+const columnHelper =
+  createColumnHelper<PapelTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("descricao", {
-    header: "Descrição",
-    meta: { filtro: "texto" },
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
@@ -66,34 +71,42 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
 export const Papeis = () => {
+  const trilha = useTrilhaDaSessao("projeto");
+  const links = [...trilha, { url: "/papeis", label: "Papéis" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<PapelFiltros>({});
+  const [filtros, setFiltros] = useState<PapelFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: PapelConsulta = {
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as PapelCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    ordenacao,
     filtros,
-  };
+  });
 
   const { papeis, deletePapelMutation } = usePapel({
     papeis: { enabled: true, consulta },
   });
 
+  const viewModel = useMemo(
+    () => PapelTablePresenter({ papeis: papeis.data?.items ?? semPapeis }),
+    [papeis.data]
+  );
+
   const colunas = useMemo(
-    () =>
-      criarColunas(deletePapelMutation.isPending, deletePapelMutation.mutate),
-    [deletePapelMutation.isPending, deletePapelMutation.mutate]
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
+        deletePapelMutation.isPending,
+        deletePapelMutation.mutate
+      ),
+    ],
+    [viewModel, deletePapelMutation.isPending, deletePapelMutation.mutate]
   );
 
   const voltarParaPrimeiraPagina = () =>
@@ -104,13 +117,13 @@ export const Papeis = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof PapelFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (campo: keyof PapelFiltrosInputDto, valor: string) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: papeis.data?.items ?? semPapeis,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     // A API devolve todos os registros de uma vez: ordenação e filtro no
@@ -129,6 +142,7 @@ export const Papeis = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Papéis</Title>
           <Text c="dimmed">Visão geral de todos os papéis</Text>
         </Box>
@@ -151,7 +165,7 @@ export const Papeis = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof PapelFiltros;
+                      const campo = column.id as keyof PapelFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()

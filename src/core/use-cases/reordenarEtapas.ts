@@ -19,7 +19,6 @@ const reordenarEtapa = async (
   await etapaRepository.updateEtapaById(id, {
     descricao: etapa.descricao,
     metodologiaId: etapa.metodologiaId,
-    metodologiaDescricao: etapa.metodologiaDescricao,
     ordem,
     duracao: etapa.duracao,
   });

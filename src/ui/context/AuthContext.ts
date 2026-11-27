@@ -5,18 +5,22 @@ import type {
   EsqueciASenhaInputDto,
   LoginInputDto,
   RedefinicaoDeSenhaInputDto,
+  UsuarioAutenticadoOutputDto,
 } from "@/core/application-services/types";
-import type { UsuarioAutenticado } from "@/core/domain-model/types";
 
 type AuthContextValue = {
-  user: UsuarioAutenticado | null;
+  user: UsuarioAutenticadoOutputDto | null;
   isPending: boolean;
   loginMutation: UseMutationResult<
-    UsuarioAutenticado | null,
+    UsuarioAutenticadoOutputDto | null,
     Error,
     LoginInputDto
   >;
-  logoutMutation: UseMutationResult<UsuarioAutenticado | null, Error, void>;
+  logoutMutation: UseMutationResult<
+    UsuarioAutenticadoOutputDto | null,
+    Error,
+    void
+  >;
   forgotPasswordMutation: UseMutationResult<void, Error, EsqueciASenhaInputDto>;
   resetPasswordMutation: UseMutationResult<
     void,

@@ -2,15 +2,15 @@ import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
 
 import type {
   CanonicalResponse,
-  ComentarioConsulta,
-  EtapaConsulta,
-  MetodologiaConsulta,
-  OrganizacaoConsulta,
-  PapelConsulta,
-  ProjetoConsulta,
-  StatusConsulta,
-  TarefaConsulta,
-  UsuarioConsulta,
+  ComentarioConsultaInputDto,
+  EtapaConsultaInputDto,
+  MetodologiaConsultaInputDto,
+  OrganizacaoConsultaInputDto,
+  PapelConsultaInputDto,
+  ProjetoConsultaInputDto,
+  StatusConsultaInputDto,
+  TarefaConsultaInputDto,
+  UsuarioConsultaInputDto,
 } from "@/core/application-services/types";
 import type { CustomError } from "@/core/infrastructure/http/apiClient";
 
@@ -48,19 +48,19 @@ export const getNextPageParam = <T>(lastPage: CanonicalResponse<T>) =>
 
 type Id = string | undefined;
 
-type ConsultaPorEntidade = {
-  comentario: ComentarioConsulta;
-  etapa: EtapaConsulta;
-  metodologia: MetodologiaConsulta;
-  organizacao: OrganizacaoConsulta;
-  papel: PapelConsulta;
-  projeto: ProjetoConsulta;
-  status: StatusConsulta;
-  tarefa: TarefaConsulta;
-  usuario: UsuarioConsulta;
+type ConsultaInputDtoPorEntidade = {
+  comentario: ComentarioConsultaInputDto;
+  etapa: EtapaConsultaInputDto;
+  metodologia: MetodologiaConsultaInputDto;
+  organizacao: OrganizacaoConsultaInputDto;
+  papel: PapelConsultaInputDto;
+  projeto: ProjetoConsultaInputDto;
+  status: StatusConsultaInputDto;
+  tarefa: TarefaConsultaInputDto;
+  usuario: UsuarioConsultaInputDto;
 };
 
-type Entidade = keyof ConsultaPorEntidade;
+type Entidade = keyof ConsultaInputDtoPorEntidade;
 type ListaDaSessao = "organizacoes" | "projetos";
 type ContextoDaSessao = "organizacao" | "projeto";
 
@@ -99,15 +99,16 @@ const createQueryKeys = () => {
     listas: (entidade: Entidade) => [nomes[entidade].plural],
     lista: <TEntidade extends Entidade>(
       entidade: TEntidade,
-      consulta?: ConsultaPorEntidade[TEntidade]
+      consulta?: ConsultaInputDtoPorEntidade[TEntidade]
     ) => [nomes[entidade].plural, consulta],
     infinite: <TEntidade extends Entidade>(
       entidade: TEntidade,
-      consulta?: ConsultaPorEntidade[TEntidade]
+      consulta?: ConsultaInputDtoPorEntidade[TEntidade]
     ) => [nomes[entidade].plural, "infinite", consulta],
     detalhes: (entidade: Entidade) => [nomes[entidade].singular],
     detalhe: (entidade: Entidade, id: Id) => [nomes[entidade].singular, id],
-    canvas: (metodologiaId: Id) => ["canvas", metodologiaId],
+    // Canvas do projeto da sessão: a troca de projeto limpa o cache
+    canvas: () => ["canvas"],
     dashboard: () => ["dashboard"],
     sessao,
     sobreviveATroca: (contexto: ContextoDaSessao) =>

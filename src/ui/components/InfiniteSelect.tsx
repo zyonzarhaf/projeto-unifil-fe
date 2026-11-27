@@ -27,6 +27,7 @@ type InfiniteSelectProps = {
   data: SelectOption[];
   debounceMs?: number;
   description?: string;
+  disabled?: boolean;
   error?: string;
   label?: string;
   leftSection?: React.ReactNode;
@@ -49,6 +50,7 @@ export const InfiniteSelect = ({
   data,
   debounceMs = 400,
   description,
+  disabled = false,
   error,
   label,
   leftSection,
@@ -106,6 +108,8 @@ export const InfiniteSelect = ({
   };
 
   const handleOpen = () => {
+    if (disabled) return;
+
     combobox.openDropdown();
     onSearchChange?.("");
   };
@@ -139,6 +143,7 @@ export const InfiniteSelect = ({
         <InputBase
           label={label}
           description={description}
+          disabled={disabled}
           placeholder={placeholder}
           error={error}
           {...(required && { required })}

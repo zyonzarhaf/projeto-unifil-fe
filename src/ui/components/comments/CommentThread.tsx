@@ -127,6 +127,7 @@ const Comment = ({
               onEdit(c.id, content);
               setIsEditing(false);
             }}
+            onCancel={() => setIsEditing(false)}
             loading={editing}
           />
         </Box>
@@ -189,6 +190,7 @@ const Comment = ({
               onReply(content, c.id);
               setIsReplying(false);
             }}
+            onCancel={() => setIsReplying(false)}
             loading={replying}
           />
         </Box>

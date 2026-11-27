@@ -30,54 +30,37 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  ProjetoCampoOrdenavel,
-  ProjetoConsulta,
-  ProjetoFiltros,
+  ProjetoFiltrosInputDto,
   ProjetoOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
-import { ViewButton } from "@/ui/components/ViewButton";
 import { useProjeto } from "@/ui/hooks/useProjeto";
-import { toLocalDateString } from "@/ui/utils/formatters";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
+import {
+  ProjetoTablePresenter,
+  type ProjetoTableViewModel,
+} from "@/ui/presenters/ProjetoTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semProjetos: ProjetoOutputDto[] = [];
 
-const columnHelper = createColumnHelper<ProjetoOutputDto>();
+const columnHelper =
+  createColumnHelper<ProjetoTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("titulo", {
-    header: "Título",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("statusDescricao", {
-    id: "status",
-    header: "Status",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("metodologiaDescricao", {
-    id: "metodologia",
-    header: "Metodologia",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("tarefasCount", {
-    header: "Tarefas",
-    enableSorting: false,
-  }),
-  columnHelper.accessor("dataVencimento", {
-    header: "Vencimento",
-    enableSorting: false, // a API não ordena por data_vencimento
-    cell: (ctx) => toLocalDateString(ctx.getValue() ?? "") ?? "—",
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
     cell: ({ row }) => (
       <Group gap={0} wrap="nowrap" justify="center">
-        <ViewButton to={`/projetos/${row.id}`} />
         <EditButton to={`/projetos/${row.id}/editar`} />
         <DeleteButton
           target={row.original.id}
@@ -87,39 +70,45 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
 export const Projetos = () => {
+  const trilha = useTrilhaDaSessao("organizacao");
+  const links = [...trilha, { url: "/projetos", label: "Projetos" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
-  const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<ProjetoFiltros>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: ProjetoConsulta = {
-    pagina: paginacao.pageIndex + 1,
-    itensPorPagina: paginacao.pageSize,
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as ProjetoCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const [ordenacao, setOrdenacao] = useState<SortingState>([]);
+  const [filtros, setFiltros] = useState<ProjetoFiltrosInputDto>({});
+
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    paginacao,
+    ordenacao,
     filtros,
-  };
+  });
 
   const { projetos, deleteProjetoMutation } = useProjeto({
     projetos: { enabled: true, consulta },
   });
 
-  const colunas = useMemo(
+  const viewModel = useMemo(
     () =>
-      criarColunas(
+      ProjetoTablePresenter({ projetos: projetos.data?.items ?? semProjetos }),
+    [projetos.data]
+  );
+
+  const colunas = useMemo(
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
         deleteProjetoMutation.isPending,
         deleteProjetoMutation.mutate
       ),
-    [deleteProjetoMutation.isPending, deleteProjetoMutation.mutate]
+    ],
+    [viewModel, deleteProjetoMutation.isPending, deleteProjetoMutation.mutate]
   );
 
   // Com manualPagination, o TanStack não volta para a página 1 sozinho
@@ -132,13 +121,16 @@ export const Projetos = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof ProjetoFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (
+    campo: keyof ProjetoFiltrosInputDto,
+    valor: string
+  ) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: projetos.data?.items ?? semProjetos,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (projeto) => String(projeto.id),
@@ -156,6 +148,7 @@ export const Projetos = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Projetos</Title>
           <Text c="dimmed">Visão geral de todos os projetos</Text>
         </Box>
@@ -178,7 +171,7 @@ export const Projetos = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof ProjetoFiltros;
+                      const campo = column.id as keyof ProjetoFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()
@@ -232,9 +225,21 @@ export const Projetos = () => {
                     <Table.Tr key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <Table.Td key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
+                          {cell.column.columnDef.meta?.exibicao ===
+                          "truncada" ? (
+                            <Text
+                              inherit
+                              truncate="end"
+                              maw={320}
+                              title={String(cell.getValue())}
+                            >
+                              {String(cell.getValue())}
+                            </Text>
+                          ) : (
+                            flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )
                           )}
                         </Table.Td>
                       ))}

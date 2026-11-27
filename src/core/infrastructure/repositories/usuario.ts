@@ -1,14 +1,10 @@
 import type {
-  Autenticador,
   UsuarioCampoOrdenavel,
   UsuarioFiltros,
   UsuarioRepository,
+  VinculosDoUsuario,
 } from "@/core/application-services/types";
-import type {
-  OrganizacaoPapel,
-  Usuario,
-  UsuarioAutenticado,
-} from "@/core/domain-model/types";
+import type { Usuario } from "@/core/domain-model/types";
 
 import { apiClient } from "../http/apiClient";
 import { apiRoutes } from "../http/apiRoutes";
@@ -48,35 +44,27 @@ const toUsuario = (dataModel: UsuarioResponseDataModel): Usuario => ({
   })),
 });
 
-// O formato dos vínculos depende de quem grava: o super-administrador envia a
-// lista de organizações, o administrador só o papel na organização da sessão,
-// e quem edita o próprio usuário não envia nenhum dos dois
 const toVinculosDataModel = (
-  organizacoesPapeis: OrganizacaoPapel[] | undefined,
-  autenticado: UsuarioAutenticado | null,
-  editandoOProprioUsuario: boolean
+  vinculos: VinculosDoUsuario
 ): Pick<UsuarioCreationDataModel, "papel" | "organizacoes_papeis"> => {
-  if (!organizacoesPapeis || !autenticado || editandoOProprioUsuario) return {};
-
-  if (autenticado.permissoes.includes("usuarios.atribuir-organizacoes"))
-    return {
-      organizacoes_papeis: organizacoesPapeis.map((op) => ({
-        organizacao_id: op.organizacaoId,
-        ...(op.papel && { papel: op.papel }),
-      })),
-    };
-
-  const papel = organizacoesPapeis.find(
-    (op) => op.organizacaoId === autenticado.organizacaoId
-  )?.papel;
-
-  return papel ? { papel } : {};
+  switch (vinculos.tipo) {
+    case "preservar":
+      return {};
+    case "papelNaSessao":
+      return { papel: vinculos.papel };
+    case "substituir":
+      return {
+        organizacoes_papeis: vinculos.organizacoesPapeis.map((op) => ({
+          organizacao_id: op.organizacaoId,
+          ...(op.papel && { papel: op.papel }),
+        })),
+      };
+  }
 };
 
 const toUsuarioCreationDataModel = (
-  entidade: Omit<Usuario, "id">,
-  autenticado: UsuarioAutenticado | null,
-  editandoOProprioUsuario: boolean
+  entidade: Omit<Usuario, "id" | "organizacoesPapeis">,
+  vinculos: VinculosDoUsuario
 ): UsuarioCreationDataModel => ({
   email: entidade.email,
   nome: entidade.nome,
@@ -87,24 +75,14 @@ const toUsuarioCreationDataModel = (
     password: entidade.senha,
     password_confirmation: entidade.senha,
   }),
-  ...toVinculosDataModel(
-    entidade.organizacoesPapeis,
-    autenticado,
-    editandoOProprioUsuario
-  ),
+  ...toVinculosDataModel(vinculos),
 });
 
-type Dependencias = { autenticador: Autenticador };
-
-export const usuario = ({ autenticador }: Dependencias): UsuarioRepository => ({
-  createUsuario: async (entidade) => {
+export const usuario = (): UsuarioRepository => ({
+  createUsuario: async (entidade, vinculos) => {
     const { data } = await apiClient.post(
       apiRoutes.USUARIOS,
-      toUsuarioCreationDataModel(
-        entidade,
-        autenticador.usuarioAutenticado(),
-        false
-      )
+      toUsuarioCreationDataModel(entidade, vinculos)
     );
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toUsuario);
@@ -114,10 +92,9 @@ export const usuario = ({ autenticador }: Dependencias): UsuarioRepository => ({
     await apiClient.delete(`${apiRoutes.USUARIOS}/${id}`);
   },
 
-  findUsuarios: async (consulta = {}, options) => {
+  findUsuarios: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.USUARIOS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toUsuario);
@@ -129,11 +106,10 @@ export const usuario = ({ autenticador }: Dependencias): UsuarioRepository => ({
     return toCanonicalResponse(unwrapLaravelResponse(data), toUsuario);
   },
 
-  updateUsuarioById: async (id, entidade) => {
-    const autenticado = autenticador.usuarioAutenticado();
+  updateUsuarioById: async (id, entidade, vinculos) => {
     const { data } = await apiClient.put(
       `${apiRoutes.USUARIOS}/${id}`,
-      toUsuarioCreationDataModel(entidade, autenticado, id === autenticado?.id)
+      toUsuarioCreationDataModel(entidade, vinculos)
     );
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toUsuario);

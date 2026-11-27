@@ -20,6 +20,7 @@ const nomesNaApi = {
     id: "id",
     titulo: "titulo",
     statusId: "status_id",
+    usuarioId: "usuario_id",
     etapaId: "etapa_id",
     dataInicio: "data_inicio",
     dataFim: "data_fim",
@@ -32,6 +33,7 @@ const nomesNaApi = {
     dataInicio: "data_inicio",
     dataFim: "data_fim",
     prioridade: "prioridade",
+    horasGastas: "horas_gastas",
     etapa: "etapa",
     status: "status",
   } satisfies Record<TarefaCampoOrdenavel, string>,
@@ -48,6 +50,7 @@ const toTarefa = (dataModel: TarefaResponseDataModel): Tarefa => ({
   dataInicio: dataModel.data_inicio,
   dataFim: dataModel.data_fim,
   prioridade: dataModel.prioridade,
+  horasGastas: dataModel.horas_gastas ?? null,
   projetoTitulo: dataModel.projeto_titulo,
   statusDescricao: dataModel.status_descricao,
   etapaDescricao: dataModel.etapa_descricao,
@@ -55,7 +58,15 @@ const toTarefa = (dataModel: TarefaResponseDataModel): Tarefa => ({
 });
 
 const toTarefaCreationDataModel = (
-  entidade: Omit<Tarefa, "id" | "projetoId">
+  entidade: Omit<
+    Tarefa,
+    | "id"
+    | "projetoId"
+    | "projetoTitulo"
+    | "statusDescricao"
+    | "etapaDescricao"
+    | "usuarioNome"
+  >
 ): TarefaCreationDataModel => ({
   status_id: entidade.statusId,
   usuario_id: entidade.usuarioId,
@@ -64,13 +75,14 @@ const toTarefaCreationDataModel = (
   descricao: entidade.descricao,
   data_inicio: entidade.dataInicio,
   data_fim: entidade.dataFim,
+  prioridade: entidade.prioridade,
+  horas_gastas: entidade.horasGastas,
 });
 
 export const tarefa = (): TarefaRepository => ({
-  findTarefas: async (consulta = {}, options) => {
+  findTarefas: async (consulta = {}) => {
     const { data } = await apiClient.get(apiRoutes.TAREFAS, {
       params: toQueryBuilderParams(consulta, nomesNaApi),
-      ...(options?.signal && { signal: options.signal }),
     });
 
     return toCanonicalResponse(unwrapLaravelResponse(data), toTarefa);

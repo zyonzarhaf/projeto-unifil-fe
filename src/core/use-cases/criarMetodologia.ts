@@ -6,9 +6,10 @@ import type { Metodologia } from "@/core/domain-model/types";
 
 type Dependencias = { metodologiaRepository: MetodologiaRepository };
 
-const toMetodologia = (dto: MetodologiaInputDto): Omit<Metodologia, "id"> => ({
+const toMetodologia = (
+  dto: MetodologiaInputDto
+): Omit<Metodologia, "id" | "etapasCount" | "etapasDescricoes"> => ({
   descricao: dto.descricao,
-  etapasCount: null,
 });
 
 export const criarMetodologia =

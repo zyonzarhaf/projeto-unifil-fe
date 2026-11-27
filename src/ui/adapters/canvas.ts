@@ -1,46 +1,52 @@
 import type { Edge, Node } from "@xyflow/react";
 
 import type {
-  CanvasEdge,
-  CanvasEntityType,
-  CanvasNode,
-} from "@/core/domain-model/types";
+  CanvasEdgeInputDto,
+  CanvasNodeInputDto,
+} from "@/core/application-services/types";
+import type { CanvasNodeData } from "@/ui/components/canvas/types";
+import type { CanvasViewModel } from "@/ui/presenters/CanvasPresenter";
 
-// --- Domain → React Flow ---
+// --- View model → React Flow ---
 
-const toRfNode = (node: CanvasNode): Node => {
+const toRfNode = (no: CanvasViewModel["nos"][number]): Node<CanvasNodeData> => {
   // In React Flow v12, top-level width/height are used as fixed inline styles
   // which conflicts with NodeResizer. Use style instead for resizable nodes.
-  const style: Record<string, unknown> = { ...(node.style ?? {}) };
-  if (node.width != null) style.width = node.width;
-  if (node.height != null) style.height = node.height;
+  const style: Record<string, unknown> = { ...no.estilo };
+  if (no.largura != null) style.width = no.largura;
+  if (no.altura != null) style.height = no.altura;
 
   return {
-    id: node.id,
-    type: node.type ?? "rectangle",
-    position: node.position ?? { x: 0, y: 0 },
+    id: no.id,
+    type: no.tipo,
+    position: no.posicao,
     data: {
-      ...node.data,
-      entity_type: node.entityType,
-      entity_id: node.entityId,
+      ...no.dados,
+      label: no.rotulo,
+      rotation: no.rotacao,
+      entity_type: no.entidade?.tipo ?? null,
+      entity_id: no.entidade?.id ?? null,
     },
     style,
   };
 };
 
-const toRfEdge = (edge: CanvasEdge): Edge => ({
-  id: edge.id,
-  source: edge.source,
-  target: edge.target,
+const toRfEdge = (aresta: CanvasViewModel["arestas"][number]): Edge => ({
+  id: aresta.id,
+  source: aresta.origem,
+  target: aresta.destino,
 });
 
-// --- React Flow → Domain ---
+// --- React Flow → DTO ---
 
-const fromRfNode = (rfNode: Node): CanvasNode => {
+const fromRfNode = (rfNode: Node): CanvasNodeInputDto => {
+  // entityData e pendente só existem na tela
   const {
     entity_type,
     entity_id,
+    entity_ref,
     entityData: _entityData,
+    pendente: _pendente,
     ...restData
   } = rfNode.data as Record<string, unknown>;
   const style = (rfNode.style as Record<string, unknown>) ?? {};
@@ -59,8 +65,9 @@ const fromRfNode = (rfNode: Node): CanvasNode => {
 
   return {
     id: rfNode.id,
-    entityType: (entity_type as CanvasEntityType) ?? null,
+    entityType: typeof entity_type === "string" ? entity_type : null,
     entityId: (entity_id as number) ?? null,
+    entityRef: typeof entity_ref === "string" ? entity_ref : null,
     type: rfNode.type ?? null,
     position: rfNode.position,
     data: restData,
@@ -70,16 +77,20 @@ const fromRfNode = (rfNode: Node): CanvasNode => {
   };
 };
 
-const fromRfEdge = (rfEdge: Edge): CanvasEdge => ({
+const fromRfEdge = (rfEdge: Edge): CanvasEdgeInputDto => ({
   id: rfEdge.id,
   source: rfEdge.source,
   target: rfEdge.target,
 });
 
 export const canvas = {
-  toRfNodes: (nodes: CanvasNode[]): Node[] => nodes.map(toRfNode),
-  toRfEdges: (edges: CanvasEdge[]): Edge[] => edges.map(toRfEdge),
+  toRfNodes: (nos: CanvasViewModel["nos"]): Node<CanvasNodeData>[] =>
+    nos.map(toRfNode),
+  toRfEdges: (arestas: CanvasViewModel["arestas"]): Edge[] =>
+    arestas.map(toRfEdge),
 
-  fromRfNodes: (rfNodes: Node[]): CanvasNode[] => rfNodes.map(fromRfNode),
-  fromRfEdges: (rfEdges: Edge[]): CanvasEdge[] => rfEdges.map(fromRfEdge),
+  fromRfNodes: (rfNodes: Node[]): CanvasNodeInputDto[] =>
+    rfNodes.map(fromRfNode),
+  fromRfEdges: (rfEdges: Edge[]): CanvasEdgeInputDto[] =>
+    rfEdges.map(fromRfEdge),
 };

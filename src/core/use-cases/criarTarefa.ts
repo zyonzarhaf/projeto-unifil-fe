@@ -6,7 +6,17 @@ import type { Tarefa } from "@/core/domain-model/types";
 
 type Dependencias = { tarefaRepository: TarefaRepository };
 
-const toTarefa = (dto: TarefaInputDto): Omit<Tarefa, "id" | "projetoId"> => {
+const toTarefa = (
+  dto: TarefaInputDto
+): Omit<
+  Tarefa,
+  | "id"
+  | "projetoId"
+  | "projetoTitulo"
+  | "statusDescricao"
+  | "etapaDescricao"
+  | "usuarioNome"
+> => {
   const { statusId } = dto;
 
   if (statusId === null) throw new Error("Status é obrigatório");
@@ -19,11 +29,8 @@ const toTarefa = (dto: TarefaInputDto): Omit<Tarefa, "id" | "projetoId"> => {
     dataInicio: dto.dataInicio,
     dataFim: dto.dataFim,
     statusId,
-    prioridade: null,
-    projetoTitulo: null,
-    statusDescricao: null,
-    etapaDescricao: null,
-    usuarioNome: null,
+    prioridade: dto.prioridade,
+    horasGastas: dto.horasGastas,
   };
 };
 

@@ -4,13 +4,12 @@ import { queryKeys } from "@/config/reactQuery";
 import { useAppDependenciesContainer } from "@/ui/context/useAppDependenciesContainer";
 
 export const useDashboard = () => {
-  const dashboardRepository = useAppDependenciesContainer().resolve(
-    "dashboardRepository"
-  );
+  const obterDashboard =
+    useAppDependenciesContainer().resolve("obterDashboard");
 
   const dashboardQuery = useQuery({
     queryKey: queryKeys.dashboard(),
-    queryFn: () => dashboardRepository.getDashboard(),
+    queryFn: () => obterDashboard(),
   });
 
   return {

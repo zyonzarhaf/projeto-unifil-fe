@@ -10,16 +10,20 @@ const toComentario = (
   dto: ComentarioInputDto
 ): Omit<
   Comentario,
-  "id" | "usuarioId" | "deletedAt" | "createdAt" | "updatedAt"
+  | "id"
+  | "usuarioId"
+  | "deletedAt"
+  | "createdAt"
+  | "updatedAt"
+  | "tarefaTitulo"
+  | "usuarioNome"
+  | "usuarioEmail"
 > & {
   conteudo: string;
 } => ({
   tarefaId: dto.tarefaId,
   parentId: dto.parentId ?? null,
   conteudo: dto.conteudo,
-  tarefaTitulo: null,
-  usuarioNome: null,
-  usuarioEmail: null,
 });
 
 export const criarComentario =

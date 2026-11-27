@@ -14,6 +14,7 @@ const toDashboard = (dataModel: DashboardResponseDataModel): Dashboard => ({
     tarefasConcluidas: dataModel.stats.tarefas_concluidas,
     comentarios: dataModel.stats.comentarios,
     membros: dataModel.stats.membros,
+    horasGastas: dataModel.stats.horas_gastas ?? 0,
   },
   tarefasRecentes: dataModel.recent_tarefas.map((tarefa) => ({
     id: tarefa.id,

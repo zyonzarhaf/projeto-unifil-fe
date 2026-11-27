@@ -30,40 +30,32 @@ import { useMemo, useState } from "react";
 import { NavLink } from "react-router";
 
 import type {
-  EtapaCampoOrdenavel,
-  EtapaConsulta,
-  EtapaFiltros,
+  EtapaFiltrosInputDto,
   EtapaOutputDto,
 } from "@/core/application-services/types";
+import { tabela as tabelaAdapter } from "@/ui/adapters/tabela";
+import { BreadCrumbs } from "@/ui/components/BreadCrumbs";
 import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
 import { useEtapa } from "@/ui/hooks/useEtapa";
+import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
+import {
+  EtapaTablePresenter,
+  type EtapaTableViewModel,
+} from "@/ui/presenters/EtapaTablePresenter";
 
 const itensPorPaginaPadrao = 15;
 const semEtapas: EtapaOutputDto[] = [];
 
-const columnHelper = createColumnHelper<EtapaOutputDto>();
+const columnHelper =
+  createColumnHelper<EtapaTableViewModel["linhas"][number]>();
 
-const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
-  columnHelper.accessor("descricao", {
-    header: "Descrição",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("metodologiaDescricao", {
-    id: "metodologia",
-    header: "Metodologia",
-    meta: { filtro: "texto" },
-  }),
-  columnHelper.accessor("ordem", {
-    header: "Ordem",
-    cell: (ctx) => ctx.getValue() ?? "—",
-  }),
-  columnHelper.accessor("duracao", {
-    header: "Duração",
-    cell: (ctx) => (ctx.getValue() != null ? `${ctx.getValue()}d` : "—"),
-  }),
+const criarColunaDeAcoes = (
+  excluindo: boolean,
+  excluir: (id: number) => void
+) =>
   columnHelper.display({
     id: "acoes",
     header: "Ações",
@@ -78,36 +70,43 @@ const criarColunas = (excluindo: boolean, excluir: (id: number) => void) => [
         />
       </Group>
     ),
-  }),
-];
+  });
 
 export const Etapas = () => {
+  const trilha = useTrilhaDaSessao("organizacao");
+  const links = [...trilha, { url: "/etapas", label: "Etapas" }];
+
   const [paginacao, setPaginacao] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: itensPorPaginaPadrao,
   });
   const [ordenacao, setOrdenacao] = useState<SortingState>([]);
-  const [filtros, setFiltros] = useState<EtapaFiltros>({});
+  const [filtros, setFiltros] = useState<EtapaFiltrosInputDto>({});
 
-  const [colunaOrdenada] = ordenacao;
-  const consulta: EtapaConsulta = {
-    pagina: paginacao.pageIndex + 1,
-    itensPorPagina: paginacao.pageSize,
-    ordenacao: colunaOrdenada && {
-      campo: colunaOrdenada.id as EtapaCampoOrdenavel,
-      decrescente: colunaOrdenada.desc,
-    },
+  const consulta = tabelaAdapter.toConsultaInputDto({
+    paginacao,
+    ordenacao,
     filtros,
-  };
+  });
 
   const { etapas, deleteEtapaMutation } = useEtapa({
     etapas: { enabled: true, consulta },
   });
 
+  const viewModel = useMemo(
+    () => EtapaTablePresenter({ etapas: etapas.data?.items ?? semEtapas }),
+    [etapas.data]
+  );
+
   const colunas = useMemo(
-    () =>
-      criarColunas(deleteEtapaMutation.isPending, deleteEtapaMutation.mutate),
-    [deleteEtapaMutation.isPending, deleteEtapaMutation.mutate]
+    () => [
+      ...tabelaAdapter.toColumnDefs(viewModel),
+      criarColunaDeAcoes(
+        deleteEtapaMutation.isPending,
+        deleteEtapaMutation.mutate
+      ),
+    ],
+    [viewModel, deleteEtapaMutation.isPending, deleteEtapaMutation.mutate]
   );
 
   // Com manualPagination, o TanStack não volta para a página 1 sozinho
@@ -120,13 +119,13 @@ export const Etapas = () => {
     voltarParaPrimeiraPagina();
   };
 
-  const aoMudarFiltro = (campo: keyof EtapaFiltros, valor: string) => {
-    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+  const aoMudarFiltro = (campo: keyof EtapaFiltrosInputDto, valor: string) => {
+    setFiltros((atual) => ({ ...atual, [campo]: valor }));
     voltarParaPrimeiraPagina();
   };
 
   const tabela = useReactTable({
-    data: etapas.data?.items ?? semEtapas,
+    data: viewModel.linhas,
     columns: colunas,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (linha) => String(linha.id),
@@ -144,6 +143,7 @@ export const Etapas = () => {
     <Container fluid>
       <Group justify="space-between" align="end" wrap="wrap" mb="lg">
         <Box>
+          <BreadCrumbs links={links} />
           <Title order={3}>Listar Etapas</Title>
           <Text c="dimmed">Visão geral de todas as etapas</Text>
         </Box>
@@ -166,7 +166,7 @@ export const Etapas = () => {
                   <Table.Tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
                       const { column } = header;
-                      const campo = column.id as keyof EtapaFiltros;
+                      const campo = column.id as keyof EtapaFiltrosInputDto;
                       const titulo = flexRender(
                         column.columnDef.header,
                         header.getContext()

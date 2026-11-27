@@ -19,8 +19,5 @@ export const atualizarComentario =
       tarefaId: comentario.tarefaId,
       parentId: comentario.parentId,
       conteudo: dto.conteudo,
-      tarefaTitulo: comentario.tarefaTitulo,
-      usuarioNome: comentario.usuarioNome,
-      usuarioEmail: comentario.usuarioEmail,
     });
   };

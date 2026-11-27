@@ -6,7 +6,12 @@ import type { Projeto } from "@/core/domain-model/types";
 
 type Dependencias = { projetoRepository: ProjetoRepository };
 
-const toProjeto = (dto: ProjetoInputDto): Omit<Projeto, "id"> => {
+const toProjeto = (
+  dto: ProjetoInputDto
+): Omit<
+  Projeto,
+  "id" | "tarefasCount" | "metodologiaDescricao" | "statusDescricao"
+> => {
   const { metodologiaId, statusId } = dto;
 
   if (metodologiaId === null) throw new Error("Metodologia é obrigatória");
@@ -20,9 +25,6 @@ const toProjeto = (dto: ProjetoInputDto): Omit<Projeto, "id"> => {
     dataVencimento: dto.dataVencimento,
     metodologiaId,
     statusId,
-    tarefasCount: null,
-    metodologiaDescricao: null,
-    statusDescricao: null,
   };
 };
 

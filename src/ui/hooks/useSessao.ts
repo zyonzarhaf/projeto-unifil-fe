@@ -18,20 +18,28 @@ export const useSessao = ({
   organizacoes = { enabled: false },
   projetos = { enabled: false },
 }: Options = {}) => {
-  const sessaoRepository =
-    useAppDependenciesContainer().resolve("sessaoRepository");
+  const appDependenciesContainer = useAppDependenciesContainer();
+  const listarOrganizacoesDaSessao = appDependenciesContainer.resolve(
+    "listarOrganizacoesDaSessao"
+  );
+  const listarProjetosDaSessao = appDependenciesContainer.resolve(
+    "listarProjetosDaSessao"
+  );
+  const trocarOrganizacao =
+    appDependenciesContainer.resolve("trocarOrganizacao");
+  const trocarProjeto = appDependenciesContainer.resolve("trocarProjeto");
   const { recarregarSessao } = useAuth();
   const queryClient = useQueryClient();
 
   const organizacoesQuery = useQuery({
     queryKey: queryKeys.sessao("organizacoes"),
-    queryFn: () => sessaoRepository.findOrganizacoes(),
+    queryFn: () => listarOrganizacoesDaSessao(),
     enabled: organizacoes.enabled,
   });
 
   const projetosQuery = useQuery({
     queryKey: queryKeys.sessao("projetos"),
-    queryFn: () => sessaoRepository.findProjetos(),
+    queryFn: () => listarProjetosDaSessao(),
     enabled: projetos.enabled,
   });
 
@@ -49,8 +57,7 @@ export const useSessao = ({
   };
 
   const updateOrganizacaoMutation = useMutation({
-    mutationFn: (organizacaoId: number) =>
-      sessaoRepository.updateOrganizacaoById(organizacaoId),
+    mutationFn: (organizacaoId: number) => trocarOrganizacao(organizacaoId),
     onSuccess: () => {
       removeQueriesExceto(queryKeys.sobreviveATroca("organizacao"));
       recarregarSessao();
@@ -59,8 +66,7 @@ export const useSessao = ({
   });
 
   const updateProjetoMutation = useMutation({
-    mutationFn: (projetoId: number) =>
-      sessaoRepository.updateProjetoById(projetoId),
+    mutationFn: (projetoId: number) => trocarProjeto(projetoId),
     onSuccess: () => {
       removeQueriesExceto(queryKeys.sobreviveATroca("projeto"));
       recarregarSessao();

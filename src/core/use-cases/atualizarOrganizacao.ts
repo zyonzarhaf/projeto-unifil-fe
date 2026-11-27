@@ -6,7 +6,9 @@ import type { Organizacao } from "@/core/domain-model/types";
 
 type Dependencias = { organizacaoRepository: OrganizacaoRepository };
 
-const toOrganizacao = (dto: OrganizacaoInputDto): Omit<Organizacao, "id"> => ({
+const toOrganizacao = (
+  dto: OrganizacaoInputDto
+): Omit<Organizacao, "id" | "papel"> => ({
   nome: dto.nome,
   slug: dto.slug,
   email: dto.email,

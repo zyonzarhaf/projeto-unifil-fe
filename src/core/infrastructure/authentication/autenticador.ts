@@ -1,8 +1,7 @@
 import type {
   Autenticador,
-  EsqueciASenhaInputDto,
-  LoginInputDto,
-  RedefinicaoDeSenhaInputDto,
+  Credenciais,
+  RedefinicaoDeSenha,
 } from "@/core/application-services/types";
 import type { UsuarioAutenticado } from "@/core/domain-model/types";
 
@@ -44,32 +43,31 @@ const toUsuarioAutenticado = (claims: unknown): UsuarioAutenticado | null => {
   };
 };
 
-const toLoginDataModel = (form: LoginInputDto): LoginDataModel => ({
-  email: form.email,
-  password: form.senha,
+const toLoginDataModel = (credenciais: Credenciais): LoginDataModel => ({
+  email: credenciais.email,
+  password: credenciais.senha,
 });
 
-const toEsqueciASenhaDataModel = (
-  form: EsqueciASenhaInputDto
-): EsqueciASenhaDataModel => ({
-  email: form.email,
+const toEsqueciASenhaDataModel = (email: string): EsqueciASenhaDataModel => ({
+  email,
 });
 
 const toRedefinicaoDeSenhaDataModel = (
-  form: RedefinicaoDeSenhaInputDto
+  redefinicao: RedefinicaoDeSenha
 ): RedefinicaoDeSenhaDataModel => ({
-  email: form.email,
-  password: form.senha,
-  password_confirmation: form.confirmacaoDaSenha,
-  token: form.token,
+  email: redefinicao.email,
+  password: redefinicao.senha,
+  // A confirmação já foi conferida no caso de uso
+  password_confirmation: redefinicao.senha,
+  token: redefinicao.token,
 });
 
 export const autenticador = (): Autenticador => ({
-  esqueciASenha: async (form) => {
+  esqueciASenha: async (email) => {
     await apiClient.get(apiRoutes.CSRF_COOKIE);
     await apiClient.post(
       apiRoutes.FORGOT_PASSWORD,
-      toEsqueciASenhaDataModel(form)
+      toEsqueciASenhaDataModel(email)
     );
   },
 
@@ -77,9 +75,9 @@ export const autenticador = (): Autenticador => ({
     return toUsuarioAutenticado(readJwtPayload({ decompress: true }));
   },
 
-  entrar: async (form) => {
+  entrar: async (credenciais) => {
     await apiClient.get(apiRoutes.CSRF_COOKIE);
-    await apiClient.post(apiRoutes.LOGIN, toLoginDataModel(form));
+    await apiClient.post(apiRoutes.LOGIN, toLoginDataModel(credenciais));
 
     return toUsuarioAutenticado(readJwtPayload({ decompress: true }));
   },
@@ -90,11 +88,11 @@ export const autenticador = (): Autenticador => ({
     return toUsuarioAutenticado(readJwtPayload({ decompress: true }));
   },
 
-  redefinirSenha: async (form) => {
+  redefinirSenha: async (redefinicao) => {
     await apiClient.get(apiRoutes.CSRF_COOKIE);
     await apiClient.post(
       apiRoutes.RESET_PASSWORD,
-      toRedefinicaoDeSenhaDataModel(form)
+      toRedefinicaoDeSenhaDataModel(redefinicao)
     );
   },
 });

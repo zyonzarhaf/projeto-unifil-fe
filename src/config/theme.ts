@@ -368,7 +368,8 @@ export const theme = createTheme({
         th: {
           fontWeight: 700,
           textTransform: "uppercase",
-          fontSize: "var(--mantine-font-size-xs)",
+          // Mesmo tamanho do UnstyledButton das colunas ordenáveis
+          fontSize: "var(--mantine-font-size-md)",
           letterSpacing: "0.04em",
           borderBottomWidth: "2px",
           borderColor: "var(--app-border)",
@@ -387,8 +388,6 @@ export const theme = createTheme({
         },
         label: {
           fontSize: "var(--mantine-font-size-md)",
-          textTransform: "uppercase",
-          letterSpacing: "0.02em",
         },
       },
     }),

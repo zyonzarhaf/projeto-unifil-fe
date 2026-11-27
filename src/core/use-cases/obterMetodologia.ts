@@ -12,6 +12,7 @@ const toMetodologiaOutputDto = (
   id: metodologia.id,
   descricao: metodologia.descricao,
   etapasCount: metodologia.etapasCount,
+  etapasDescricoes: metodologia.etapasDescricoes,
 });
 
 export const obterMetodologia =

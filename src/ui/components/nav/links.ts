@@ -1,11 +1,10 @@
 import {
   IconBuilding,
   IconCalendarEvent,
-  IconCheckbox,
   IconClipboardList,
-  IconDashboard,
   IconFolderOpen,
   IconFolders,
+  IconHome,
   IconSettings,
   IconUser,
   IconUsers,
@@ -16,75 +15,65 @@ import type { FlatLinkDef, LinkDef, NavigationGroup } from "./types";
 
 const definitions: LinkDef[] = [
   {
+    // Indicadores, tarefas e canvas do projeto da sessão
     id: 1,
-    url: "/dashboard",
-    icon: IconDashboard,
-    label: "Dashboard",
+    url: "/inicio",
+    icon: IconHome,
+    label: "Página Inicial",
     requiredPermissions: ["tarefas.acessar"],
     requiresProjeto: true,
   },
   {
-    id: 2,
-    url: "/tarefas",
-    icon: IconCheckbox,
-    label: "Tarefas",
-    requiredPermissions: ["tarefas.acessar"],
-    requiresProjeto: true,
-  },
-  {
-    id: 3,
-    icon: IconSettings,
-    label: "Configurações",
-    requiredPermissions: [],
+    id: 4,
+    url: "/metodologias",
+    icon: IconClipboardList,
+    label: "Metodologias",
+    requiredPermissions: ["metodologias.acessar"],
     requiresOrganizacao: true,
-    children: [
-      {
-        id: 4,
-        url: "/metodologias",
-        icon: IconClipboardList,
-        label: "Metodologias",
-        requiredPermissions: ["metodologias.acessar"],
-      },
-      {
-        id: 5,
-        url: "/etapas",
-        icon: IconCalendarEvent,
-        label: "Etapas",
-        requiredPermissions: ["etapas.acessar"],
-      },
-      {
-        // Administração dos projetos da organização; independe do projeto da
-        // sessão, escolhido no link 10
-        id: 14,
-        url: "/projetos",
-        icon: IconFolders,
-        label: "Projetos",
-        requiredPermissions: ["projetos.acessar"],
-      },
-      {
-        id: 6,
-        url: "/status",
-        icon: IconSettings,
-        label: "Status",
-        requiredPermissions: ["status.acessar"],
-        requiresProjeto: true,
-      },
-      {
-        id: 7,
-        url: "/papeis",
-        icon: IconUsers,
-        label: "Papéis",
-        requiredPermissions: ["papeis.acessar"],
-        requiresProjeto: true,
-      },
-      {
-        id: 8,
-        url: "/usuarios",
-        icon: IconUsers,
-        label: "Usuários",
-        requiredPermissions: ["usuarios.acessar"],
-      },
-    ],
+  },
+  {
+    id: 5,
+    url: "/etapas",
+    icon: IconCalendarEvent,
+    label: "Etapas",
+    requiredPermissions: ["etapas.acessar"],
+    requiresOrganizacao: true,
+  },
+  {
+    // Administração dos projetos da organização; independe do projeto da
+    // sessão, escolhido no link 10
+    id: 14,
+    url: "/projetos",
+    icon: IconFolders,
+    label: "Projetos",
+    requiredPermissions: ["projetos.acessar"],
+    requiresOrganizacao: true,
+  },
+  {
+    id: 6,
+    url: "/status",
+    icon: IconSettings,
+    label: "Status",
+    requiredPermissions: ["status.acessar"],
+    requiresOrganizacao: true,
+    requiresProjeto: true,
+  },
+  {
+    id: 7,
+    url: "/papeis",
+    icon: IconUsers,
+    label: "Papéis",
+    requiredPermissions: ["papeis.acessar"],
+    requiresOrganizacao: true,
+    requiresProjeto: true,
+  },
+  {
+    id: 8,
+    url: "/usuarios",
+    icon: IconUsers,
+    label: "Usuários",
+    requiredPermissions: ["usuarios.acessar"],
+    requiresOrganizacao: true,
   },
   {
     id: 9,
@@ -127,9 +116,10 @@ const definitions: LinkDef[] = [
 
 export const links: FlatLinkDef[] = flatten(definitions);
 
+// Os links 12 e 13 só aparecem para o super-administrador, que não seleciona
+// organização
 export const groups: NavigationGroup[] = [
-  { label: "Operação", linkIds: [1, 2] },
-  { label: "Configurações", linkIds: [3] },
-  { label: "Administração", linkIds: [12, 13] },
+  { label: "Início", linkIds: [1] },
   { label: "Conta", linkIds: [11] },
+  { label: "Configurações", linkIds: [4, 5, 14, 6, 7, 8, 12, 13] },
 ];
