@@ -13,12 +13,12 @@ const FloatingConnectionLineBase = ({
 
   if (!sourceNode) return null;
 
-  // Workaround: getEdgeParams expects two InternalNode objects, but during
-  // connection drawing we only have the cursor position (toX, toY). We create
-  // a minimal stub that satisfies the intersection math with a 1×1 measured
-  // node at the cursor position. This cast is fragile against React Flow
-  // internal type changes but there is no public API for floating connection
-  // line calculation without a real target node.
+  // Contorno: getEdgeParams espera dois InternalNode, mas enquanto a conexão
+  // é desenhada só existe a posição do cursor (toX, toY). Criamos um stub
+  // mínimo que satisfaz o cálculo de interseção com um nó medido de 1×1 na
+  // posição do cursor. O cast é frágil a mudanças nos tipos internos do React
+  // Flow, mas não há API pública para calcular a linha de conexão flutuante
+  // sem um nó de destino real.
   const targetNode = {
     id: "connection-target",
     internals: { positionAbsolute: { x: toX, y: toY } },

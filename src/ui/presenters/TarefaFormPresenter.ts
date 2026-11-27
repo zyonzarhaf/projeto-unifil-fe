@@ -26,7 +26,7 @@ export const TarefaFormPresenter = ({
       String(u.id),
   }));
 
-  // Ensure the currently assigned usuario is always in the options
+  // Garante que o usuário atribuído esteja sempre nas opções
   if (tarefa?.usuarioId != null) {
     const exists = usuarioOptions.some(
       (o) => o.value === String(tarefa.usuarioId)

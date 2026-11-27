@@ -45,7 +45,7 @@ type Pendente = {
   };
 }[CanvasEntityType];
 
-// --- Helpers ---
+// --- Auxiliares ---
 
 // Nós com dados do formulário mantêm o resumo até o save
 function injectEntityData(
@@ -57,7 +57,7 @@ function injectEntityData(
     if (pendente) return { ...node, className: "canvas-node-pendente" };
 
     if (!entity_type || !entity_id) {
-      // Remove stale entityData if entity was unbound
+      // Remove o entityData obsoleto se a entidade foi desvinculada
       if (node.data.entityData) {
         return { ...node, data: { ...node.data, entityData: undefined } };
       }
@@ -197,7 +197,7 @@ export const useCanvasEditor = () => {
     setConflito(null);
   }, []);
 
-  // --- Load canvas state ---
+  // --- Carrega o estado do canvas ---
   useEffect(() => {
     if (!canvas.data || carregado.current) return;
 
@@ -239,7 +239,7 @@ export const useCanvasEditor = () => {
     [nodes, entidades]
   );
 
-  // --- Node/Edge change handlers ---
+  // --- Handlers de mudança de nós e arestas ---
 
   const onNodesChange: OnNodesChange = useCallback((changes) => {
     setNodes((nds) => applyNodeChanges(changes, nds) as Node<CanvasNodeData>[]);
@@ -285,7 +285,7 @@ export const useCanvasEditor = () => {
     setDirty(true);
   }, []);
 
-  // --- Node operations ---
+  // --- Operações de nó ---
 
   const addNode = useCallback(
     (type: string, position: { x: number; y: number }) => {
@@ -488,7 +488,7 @@ export const useCanvasEditor = () => {
     [nodePorId]
   );
 
-  // --- Save ---
+  // --- Salvar ---
 
   const saveCanvas = saveCanvasMutation.mutateAsync;
 

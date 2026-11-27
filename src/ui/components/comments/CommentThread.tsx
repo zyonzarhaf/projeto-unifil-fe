@@ -30,7 +30,7 @@ type CommentThreadProps = {
   deleting?: boolean | undefined;
 };
 
-// Props passed unchanged to every level of the tree
+// Props repassadas sem alteração a todos os níveis da árvore
 type ThreadContext = Omit<CommentThreadProps, "comments">;
 
 const buildTree = (comments: CommentItem[]): CommentNode[] => {
@@ -221,12 +221,12 @@ const SiblingGroup = ({
             </Box>
           </Box>
 
-          {/* Replies: indented under this comment, with sibling connector
-              lines */}
+          {/* Respostas: recuadas sob este comentário, com linhas de conexão
+              entre irmãos */}
           {c.replies.length > 0 && (
             <Box style={{ display: "flex" }}>
-              {/* Continue parent's vertical line if this isn't the last
-                  sibling */}
+              {/* Continua a linha vertical do pai se este não for o último
+                  irmão */}
               {!isLast ? (
                 <Box
                   w={CONNECTOR_WIDTH}
@@ -269,7 +269,7 @@ export const CommentThread = ({ comments, ...ctx }: CommentThreadProps) => {
     <Stack gap={0}>
       {tree.map((c, i) => (
         <Box key={c.id}>
-          {/* Root comment (no connector) */}
+          {/* Comentário raiz (sem conector) */}
           <Box style={{ paddingTop: 4, paddingBottom: 4 }}>
             <Comment comment={c} ctx={ctx} />
           </Box>

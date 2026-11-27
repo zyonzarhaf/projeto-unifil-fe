@@ -19,7 +19,7 @@ import { RecusaBackoffice } from "@/ui/guards/RecusaBackoffice";
 import { MainLayout } from "@/ui/layouts/MainLayout";
 import { Organizacao, Projeto } from "@/ui/pages/Sessao";
 
-// Auth
+// Autenticação
 const Entrar = lazy(() =>
   import("@/ui/pages/Entrar").then((m) => ({ default: m.Entrar }))
 );
@@ -45,7 +45,7 @@ const NotFound = lazy(() =>
   import("@/ui/pages/NotFound").then((m) => ({ default: m.NotFound }))
 );
 
-// Features — Global
+// Funcionalidades — Global
 const Organizacoes = lazy(() =>
   import("@/ui/pages/Organizacoes").then((m) => ({ default: m.Organizacoes }))
 );
@@ -55,7 +55,7 @@ const CadastrarOrganizacao = lazy(() =>
   }))
 );
 
-// Features — Organizacao level
+// Funcionalidades — Nível de organização
 const Metodologias = lazy(() =>
   import("@/ui/pages/Metodologias").then((m) => ({ default: m.Metodologias }))
 );
@@ -94,7 +94,7 @@ const CadastrarProjeto = lazy(() =>
   }))
 );
 
-// Features — Projeto level
+// Funcionalidades — Nível de projeto
 const CadastrarTarefa = lazy(() =>
   import("@/ui/pages/CadastrarTarefa").then((m) => ({
     default: m.CadastrarTarefa,
@@ -214,7 +214,7 @@ export const App = ({ appDependenciesContainer }: Props) => {
                               element={<Projeto />}
                             />
 
-                            {/* Metodologias & Etapas — organizacao level */}
+                            {/* Metodologias e etapas — nível de organização */}
                             <Route
                               element={
                                 <ExigePermissoes permissions="metodologias.acessar" />
@@ -268,7 +268,7 @@ export const App = ({ appDependenciesContainer }: Props) => {
                               />
                             </Route>
 
-                            {/* Projeto-scoped routes */}
+                            {/* Rotas no escopo do projeto */}
                             <Route element={<ExigeProjeto />}>
                               <Route
                                 element={

@@ -10,8 +10,8 @@ import type { CanvasViewModel } from "@/ui/presenters/CanvasPresenter";
 // --- View model → React Flow ---
 
 const toRfNode = (no: CanvasViewModel["nos"][number]): Node<CanvasNodeData> => {
-  // In React Flow v12, top-level width/height are used as fixed inline styles
-  // which conflicts with NodeResizer. Use style instead for resizable nodes.
+  // No React Flow v12, width/height no nível do nó viram estilos inline fixos,
+  // o que conflita com o NodeResizer. Nos nós redimensionáveis, usar style.
   const style: Record<string, unknown> = { ...no.estilo };
   if (no.largura != null) style.width = no.largura;
   if (no.altura != null) style.height = no.altura;
@@ -59,8 +59,8 @@ const fromRfNode = (rfNode: Node): CanvasNodeInputDto => {
       ? style.height
       : (rfNode.measured?.height ?? null);
 
-  // Remove width/height from persisted style since we store them as separate
-  // fields
+  // Tira width/height do style persistido, pois são gravados em campos
+  // próprios
   const { width: _w, height: _h, ...persistedStyle } = style;
 
   return {

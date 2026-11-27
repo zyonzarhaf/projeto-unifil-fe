@@ -22,49 +22,49 @@ import {
 } from "@mantine/core";
 
 /**
- * BRUTALIST DESIGN SYSTEM
+ * DESIGN SYSTEM BRUTALISTA
  *
- * Principles:
- * - Raw, unpolished aesthetic: zero border-radius, hard edges
- * - High contrast: black on white, white on black
- * - Monospace typography: mechanical, utilitarian feel
- * - Offset shadows: solid, no blur — like cut paper
- * - Heavy borders: 2px solid, unmistakable structural lines
- * - Uppercase transforms: industrial labeling
- * - Tight spacing: dense, functional layout
+ * Princípios:
+ * - Estética crua, sem polimento: border-radius zero, arestas duras
+ * - Alto contraste: preto no branco, branco no preto
+ * - Tipografia monoespaçada: aspecto mecânico, utilitário
+ * - Sombras deslocadas: sólidas, sem desfoque — como papel recortado
+ * - Bordas grossas: 2px sólidas, linhas estruturais inconfundíveis
+ * - Caixa alta: rotulagem industrial
+ * - Espaçamento apertado: layout denso e funcional
  *
- * Palette philosophy:
- * A 10-step grayscale with intentional gaps for contrast.
- * Steps 0-2 are light surfaces, 3-4 are mid tones,
- * 5-6 are structural grays, 7-9 are dark anchors.
+ * Filosofia da paleta:
+ * Uma escala de cinza de 10 passos com saltos intencionais para contraste.
+ * Os passos 0-2 são superfícies claras, 3-4 são tons médios,
+ * 5-6 são cinzas estruturais, 7-9 são âncoras escuras.
  */
 
 export const theme = createTheme({
   /**
-   * ─── COLOR PALETTE ───────────────────────────────────
-   * Grayscale with clear progression from paper-white
-   * to ink-black. Each shade has a defined role.
+   * ─── PALETA DE CORES ─────────────────────────────────
+   * Escala de cinza com progressão clara do branco-papel
+   * ao preto-tinta. Cada tom tem um papel definido.
    */
   colors: {
     gray: [
-      "#FFFFFF", // 0 - pure white / light bg
-      "#F5F5F5", // 1 - off-white / light surface
-      "#E8E8E8", // 2 - light border / divider light
-      "#C4C4C4", // 3 - mid-light / disabled text
-      "#9E9E9E", // 4 - mid gray / placeholder
-      "#6B6B6B", // 5 - mid-dark / secondary text
-      "#424242", // 6 - dark gray / strong text dark mode
-      "#2B2B2B", // 7 - near-black / dark surface
-      "#1A1A1A", // 8 - deep black / dark bg
-      "#000000", // 9 - pure black / ink
+      "#FFFFFF", // 0 - branco puro / fundo claro
+      "#F5F5F5", // 1 - branco suave / superfície clara
+      "#E8E8E8", // 2 - borda clara / divisor claro
+      "#C4C4C4", // 3 - médio-claro / texto desabilitado
+      "#9E9E9E", // 4 - cinza médio / placeholder
+      "#6B6B6B", // 5 - médio-escuro / texto secundário
+      "#424242", // 6 - cinza escuro / texto forte no modo escuro
+      "#2B2B2B", // 7 - quase preto / superfície escura
+      "#1A1A1A", // 8 - preto profundo / fundo escuro
+      "#000000", // 9 - preto puro / tinta
     ],
   },
 
   /**
-   * ─── PRIMARY COLOR ───────────────────────────────────
-   * Gray as primary with dark shades for both modes.
-   * Light: gray[9] (black), Dark: gray[8] (deep black).
-   * autoContrast handles text color automatically.
+   * ─── COR PRIMÁRIA ────────────────────────────────────
+   * Cinza como primária, com tons escuros nos dois modos.
+   * Claro: gray[9] (preto), Escuro: gray[8] (preto profundo).
+   * O autoContrast ajusta a cor do texto automaticamente.
    */
   primaryColor: "gray",
   primaryShade: { light: 9, dark: 8 },
@@ -74,9 +74,9 @@ export const theme = createTheme({
   white: "#FFFFFF",
 
   /**
-   * ─── TYPOGRAPHY ──────────────────────────────────────
-   * Monospace: raw, mechanical, utilitarian.
-   * Font sizes are tight — brutalism doesn't whisper.
+   * ─── TIPOGRAFIA ──────────────────────────────────────
+   * Monoespaçada: crua, mecânica, utilitária.
+   * Tamanhos de fonte enxutos — o brutalismo não sussurra.
    */
   fontFamily: "'Courier New', Courier, monospace",
   headings: {
@@ -107,8 +107,8 @@ export const theme = createTheme({
   },
 
   /**
-   * ─── SPACING ─────────────────────────────────────────
-   * Tight and functional. Brutalism is dense.
+   * ─── ESPAÇAMENTO ─────────────────────────────────────
+   * Apertado e funcional. O brutalismo é denso.
    */
   spacing: {
     xs: "0.375rem",
@@ -119,8 +119,8 @@ export const theme = createTheme({
   },
 
   /**
-   * ─── BORDER RADIUS ───────────────────────────────────
-   * Zero. Everywhere. No softness allowed.
+   * ─── RAIO DA BORDA ───────────────────────────────────
+   * Zero. Em todo lugar. Nada de suavidade.
    */
   radius: {
     xs: "0",
@@ -132,9 +132,9 @@ export const theme = createTheme({
   defaultRadius: "0",
 
   /**
-   * ─── SHADOWS ─────────────────────────────────────────
-   * Solid offset shadows — no blur, no spread.
-   * Like a piece of paper lifted off the desk.
+   * ─── SOMBRAS ─────────────────────────────────────────
+   * Sombras sólidas deslocadas — sem desfoque, sem espalhamento.
+   * Como uma folha de papel erguida da mesa.
    */
   shadows: {
     xs: "2px 2px 0 0 var(--app-border)",
@@ -150,9 +150,9 @@ export const theme = createTheme({
   cursorType: "pointer",
 
   /**
-   * ─── COMPONENT OVERRIDES ─────────────────────────────
-   * Every component receives the brutalist treatment.
-   * Borders are structural. Typography is commanding.
+   * ─── SOBRESCRITAS DE COMPONENTES ─────────────────────
+   * Todo componente recebe o tratamento brutalista.
+   * As bordas são estruturais. A tipografia é imponente.
    */
   components: {
     Button: Button.extend({
@@ -479,65 +479,65 @@ export const theme = createTheme({
 });
 
 /**
- * ─── CSS VARIABLES RESOLVER ────────────────────────────
+ * ─── RESOLVEDOR DE VARIÁVEIS CSS ───────────────────────
  *
- * Semantic variables that point to palette values.
- * This is the bridge between the raw palette and
- * the components. Every color decision in the app
- * should reference these variables.
+ * Variáveis semânticas que apontam para valores da paleta.
+ * É a ponte entre a paleta crua e os componentes.
+ * Toda decisão de cor no app deve referenciar
+ * estas variáveis.
  *
- * Naming convention:
- *   --app-{category}-{modifier}
+ * Convenção de nomes:
+ *   --app-{categoria}-{modificador}
  *
- * Categories:
- *   bg       — background surfaces
- *   text     — text colors
- *   border   — structural lines
- *   accent   — emphasis / highlights
- *   state    — error, success, warning
+ * Categorias:
+ *   bg       — superfícies de fundo
+ *   text     — cores de texto
+ *   border   — linhas estruturais
+ *   accent   — ênfase / destaques
+ *   state    — erro, sucesso, aviso
  *
- * Modifiers (progressive scale):
- *   (none)   — default / primary usage
- *   subtle   — lighter / less prominent
- *   strong   — darker / more prominent
- *   inverse  — flipped contrast (for filled areas)
+ * Modificadores (escala progressiva):
+ *   (nenhum) — uso padrão / principal
+ *   subtle   — mais claro / menos proeminente
+ *   strong   — mais escuro / mais proeminente
+ *   inverse  — contraste invertido (para áreas preenchidas)
  */
 export const cssVarResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
-    // ─── BACKGROUNDS ─────────────────────────────────
+    // ─── FUNDOS ──────────────────────────────────────
     "--app-bg": "var(--mantine-color-gray-0)",
     "--app-bg-subtle": "var(--mantine-color-gray-1)",
     "--app-bg-strong": "var(--mantine-color-gray-2)",
     "--app-bg-inverse": "var(--mantine-color-gray-9)",
 
-    // ─── TEXT ────────────────────────────────────────
+    // ─── TEXTO ───────────────────────────────────────
     "--app-text": "var(--mantine-color-gray-9)",
     "--app-text-subtle": "var(--mantine-color-gray-5)",
     "--app-text-strong": "var(--mantine-color-gray-9)",
     "--app-text-inverse": "var(--mantine-color-gray-0)",
     "--app-text-disabled": "var(--mantine-color-gray-3)",
 
-    // ─── BORDERS ─────────────────────────────────────
+    // ─── BORDAS ──────────────────────────────────────
     "--app-border": "var(--mantine-color-gray-9)",
     "--app-border-subtle": "var(--mantine-color-gray-2)",
     "--app-border-strong": "var(--mantine-color-gray-9)",
 
-    // ─── ACCENTS ─────────────────────────────────────
+    // ─── DESTAQUES ───────────────────────────────────
     "--app-accent-bg": "var(--mantine-color-gray-9)",
     "--app-accent-text": "var(--mantine-color-gray-0)",
     "--app-accent-hover": "var(--mantine-color-gray-7)",
 
-    // ─── STATE ───────────────────────────────────────
+    // ─── ESTADO ──────────────────────────────────────
     "--app-state-error": "#C92A2A",
     "--app-state-success": "#2B8A3E",
     "--app-state-warning": "#E67700",
 
-    // ─── SURFACES ────────────────────────────────────
+    // ─── SUPERFÍCIES ─────────────────────────────────
     "--app-surface-selected": "var(--mantine-color-gray-2)",
     "--app-surface-hover": "var(--mantine-color-gray-1)",
 
-    // ─── BUTTON VARIANTS ─────────────────────────────
+    // ─── VARIANTES DE BOTÃO ──────────────────────────
     // Filled: preto com texto branco (sempre)
     "--app-button-filled-bg": "var(--mantine-color-gray-9)",
     "--app-button-filled-hover": "var(--mantine-color-gray-7)",
@@ -553,10 +553,10 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-button-light-hover": "var(--mantine-color-gray-2)",
     "--app-button-light-text": "var(--mantine-color-gray-9)",
 
-    // ─── CONTEXT SWITCHER ────────────────────────────
+    // ─── SELETOR DE CONTEXTO ─────────────────────────
     "--app-ctx-switcher-bg": "var(--mantine-color-gray-1)",
 
-    // ─── MANTINE OVERRIDES ───────────────────────────
+    // ─── SOBRESCRITAS DO MANTINE ─────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-0)",
     "--mantine-color-text": "var(--mantine-color-gray-9)",
     "--mantine-color-dimmed": "var(--mantine-color-gray-5)",
@@ -564,39 +564,39 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--mantine-color-default-border": "var(--mantine-color-gray-9)",
   },
   dark: {
-    // ─── BACKGROUNDS ─────────────────────────────────
+    // ─── FUNDOS ──────────────────────────────────────
     "--app-bg": "var(--mantine-color-gray-8)",
     "--app-bg-subtle": "var(--mantine-color-gray-7)",
     "--app-bg-strong": "var(--mantine-color-gray-6)",
     "--app-bg-inverse": "var(--mantine-color-gray-0)",
 
-    // ─── TEXT ────────────────────────────────────────
+    // ─── TEXTO ───────────────────────────────────────
     "--app-text": "var(--mantine-color-gray-1)",
     "--app-text-subtle": "var(--mantine-color-gray-4)",
     "--app-text-strong": "var(--mantine-color-gray-0)",
     "--app-text-inverse": "var(--mantine-color-gray-9)",
     "--app-text-disabled": "var(--mantine-color-gray-6)",
 
-    // ─── BORDERS ─────────────────────────────────────
+    // ─── BORDAS ──────────────────────────────────────
     "--app-border": "var(--mantine-color-gray-4)",
     "--app-border-subtle": "var(--mantine-color-gray-6)",
     "--app-border-strong": "var(--mantine-color-gray-2)",
 
-    // ─── ACCENTS ─────────────────────────────────────
+    // ─── DESTAQUES ───────────────────────────────────
     "--app-accent-bg": "var(--mantine-color-gray-0)",
     "--app-accent-text": "var(--mantine-color-gray-9)",
     "--app-accent-hover": "var(--mantine-color-gray-3)",
 
-    // ─── STATE ───────────────────────────────────────
+    // ─── ESTADO ──────────────────────────────────────
     "--app-state-error": "#FF6B6B",
     "--app-state-success": "#51CF66",
     "--app-state-warning": "#FCC419",
 
-    // ─── SURFACES ────────────────────────────────────
+    // ─── SUPERFÍCIES ─────────────────────────────────
     "--app-surface-selected": "var(--mantine-color-gray-6)",
     "--app-surface-hover": "var(--mantine-color-gray-7)",
 
-    // ─── BUTTON VARIANTS ─────────────────────────────
+    // ─── VARIANTES DE BOTÃO ──────────────────────────
     // Filled: preto com texto branco (mantém consistência)
     "--app-button-filled-bg": "var(--mantine-color-gray-9)",
     "--app-button-filled-hover": "var(--mantine-color-gray-7)",
@@ -612,10 +612,10 @@ export const cssVarResolver: CSSVariablesResolver = () => ({
     "--app-button-light-hover": "var(--mantine-color-gray-6)",
     "--app-button-light-text": "var(--mantine-color-gray-1)",
 
-    // ─── CONTEXT SWITCHER ────────────────────────────
+    // ─── SELETOR DE CONTEXTO ─────────────────────────
     "--app-ctx-switcher-bg": "var(--mantine-color-gray-7)",
 
-    // ─── MANTINE OVERRIDES ───────────────────────────
+    // ─── SOBRESCRITAS DO MANTINE ─────────────────────
     "--mantine-color-body": "var(--mantine-color-gray-8)",
     "--mantine-color-text": "var(--mantine-color-gray-1)",
     "--mantine-color-dimmed": "var(--mantine-color-gray-4)",

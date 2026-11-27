@@ -29,7 +29,7 @@ import type {
   UsuarioCreationDataModel,
 } from "../types";
 
-// --- DTO → Domain ---
+// --- DTO → Domínio ---
 
 const toCanvasNode = (dto: CanvasNodeDto): CanvasNode => ({
   id: dto.id,
@@ -50,7 +50,7 @@ const toCanvasEdge = (dto: CanvasEdgeDto): CanvasEdge => ({
   target: dto.target,
 });
 
-// --- Domain → DTO ---
+// --- Domínio → DTO ---
 
 const toCanvasNodeDto = (node: CanvasNode): CanvasNodeDto => ({
   id: node.id,

@@ -1,5 +1,5 @@
 export const apiRoutes = {
-  // Auth
+  // Autenticação
   CSRF_COOKIE: "/csrf-cookie",
   FORGOT_PASSWORD: "/forgot-password",
   LOGIN: "/login",
@@ -17,7 +17,7 @@ export const apiRoutes = {
   SESSAO_ORGANIZACAO: "/sessao/organizacao",
   SESSAO_PROJETO: "/sessao/projeto",
 
-  // Resources
+  // Recursos
   COMENTARIOS: "/comentarios",
   ETAPAS: "/etapas",
   METODOLOGIAS: "/metodologias",
