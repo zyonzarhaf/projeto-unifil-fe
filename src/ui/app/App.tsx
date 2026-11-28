@@ -64,11 +64,6 @@ const CadastrarMetodologia = lazy(() =>
     default: m.CadastrarMetodologia,
   }))
 );
-const MetodologiaDetalhe = lazy(() =>
-  import("@/ui/pages/MetodologiaDetalhe").then((m) => ({
-    default: m.MetodologiaDetalhe,
-  }))
-);
 const Etapas = lazy(() =>
   import("@/ui/pages/Etapas").then((m) => ({ default: m.Etapas }))
 );
@@ -227,10 +222,6 @@ export const App = ({ appDependenciesContainer }: Props) => {
                               <Route
                                 path="/metodologias/nova"
                                 element={<CadastrarMetodologia />}
-                              />
-                              <Route
-                                path="/metodologias/:id"
-                                element={<MetodologiaDetalhe />}
                               />
                               <Route
                                 path="/metodologias/:id/editar"

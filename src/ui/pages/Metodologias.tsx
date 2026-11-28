@@ -41,7 +41,6 @@ import { DebouncedTextInput } from "@/ui/components/DebouncedTextInput";
 import { DeleteButton } from "@/ui/components/DeleteButton";
 import { EditButton } from "@/ui/components/EditButton";
 import { TableSkeleton } from "@/ui/components/TableSkeleton";
-import { ViewButton } from "@/ui/components/ViewButton";
 import { useMetodologia } from "@/ui/hooks/useMetodologia";
 import { useTrilhaDaSessao } from "@/ui/hooks/useTrilhaDaSessao";
 import {
@@ -64,7 +63,6 @@ const criarColunaDeAcoes = (
     header: "Ações",
     cell: ({ row }) => (
       <Group gap={0} wrap="nowrap" justify="center">
-        <ViewButton to={`/metodologias/${row.id}`} />
         <EditButton to={`/metodologias/${row.id}/editar`} />
         <DeleteButton
           target={row.original.id}
