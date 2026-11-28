@@ -47,6 +47,10 @@ type Pendente = {
 
 // --- Auxiliares ---
 
+// Medição e seleção vêm do próprio React Flow e não mudam o canvas gravado
+const alteraOCanvas = (changes: { type: string }[]) =>
+  changes.some((c) => c.type !== "dimensions" && c.type !== "select");
+
 // Nós com dados do formulário mantêm o resumo até o save
 function injectEntityData(
   nodes: Node<CanvasNodeData>[],
@@ -243,12 +247,12 @@ export const useCanvasEditor = () => {
 
   const onNodesChange: OnNodesChange = useCallback((changes) => {
     setNodes((nds) => applyNodeChanges(changes, nds) as Node<CanvasNodeData>[]);
-    setDirty(true);
+    if (alteraOCanvas(changes)) setDirty(true);
   }, []);
 
   const onEdgesChange: OnEdgesChange = useCallback((changes) => {
     setEdges((eds) => applyEdgeChanges(changes, eds));
-    setDirty(true);
+    if (alteraOCanvas(changes)) setDirty(true);
   }, []);
 
   const onNodesDelete = useCallback((deleted: Node[]) => {

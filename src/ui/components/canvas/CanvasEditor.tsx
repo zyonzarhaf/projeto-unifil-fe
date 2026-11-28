@@ -346,19 +346,21 @@ export const CanvasEditor = () => {
             <Controls showInteractive={false} />
             <CursoresDoCanvas cursores={cursores} />
           </ReactFlow>
-          {menuDeCamadas && (
-            <MenuDeCamadas
-              posicao={menuDeCamadas}
-              possiveis={camadasDoNo(menuDeCamadas.nodeId)}
-              onEscolher={(direcao) => {
-                moverCamada(menuDeCamadas.nodeId, direcao);
-                setMenuDeCamadas(null);
-              }}
-              onClose={() => setMenuDeCamadas(null)}
-            />
-          )}
+          {menuDeCamadas &&
+            nodes.some((n) => n.id === menuDeCamadas.nodeId) && (
+              <MenuDeCamadas
+                posicao={menuDeCamadas}
+                possiveis={camadasDoNo(menuDeCamadas.nodeId)}
+                onEscolher={(direcao) => {
+                  moverCamada(menuDeCamadas.nodeId, direcao);
+                  setMenuDeCamadas(null);
+                }}
+                onClose={() => setMenuDeCamadas(null)}
+              />
+            )}
         </Box>
-        {contextMenu && (
+        {/* O nó pode ter sido excluído pelo teclado ou pelo save de outra pessoa */}
+        {contextMenu && dadosDoMenu && (
           <NodeContextMenu
             nodeId={contextMenu.nodeId}
             entidade={entidadeDoMenu}

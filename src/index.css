@@ -4,3 +4,25 @@
   stroke-linecap: square !important;
   stroke-linejoin: miter !important;
 }
+
+/* Paginação: borda estrutural; a página ativa acompanha o fundo preenchido */
+.mantine-Pagination-control {
+  border-color: var(--app-border);
+}
+
+.mantine-Pagination-control[data-active] {
+  border-color: var(--app-button-filled-bg);
+}
+
+/* Coluna de ações fixa à direita quando a tabela rola na horizontal */
+.tabela-com-acoes th:last-child,
+.tabela-com-acoes td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--mantine-color-body);
+}
+
+.tabela-com-acoes tr:hover td:last-child {
+  background-color: var(--tr-hover-bg, var(--mantine-color-body));
+}

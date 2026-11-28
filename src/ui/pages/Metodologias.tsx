@@ -68,6 +68,7 @@ const criarColunaDeAcoes = (
         <EditButton to={`/metodologias/${row.id}/editar`} />
         <DeleteButton
           target={row.original.id}
+          targetName={row.original.descricao}
           deleting={excluindo}
           onConfirm={excluir}
           entityName="a metodologia"
@@ -192,6 +193,7 @@ export const Metodologias = () => {
           <ScrollArea>
             <Table
               highlightOnHover
+              className="tabela-com-acoes"
               style={{ opacity: metodologias.isPlaceholderData ? 0.6 : 1 }}
             >
               <Table.Thead>

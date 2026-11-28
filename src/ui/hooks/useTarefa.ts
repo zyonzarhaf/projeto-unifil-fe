@@ -136,6 +136,7 @@ export const useTarefa = ({
     notifications.show({ title: "Tarefas", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: queryKeys.listas("tarefa") });
     queryClient.invalidateQueries({ queryKey: queryKeys.detalhes("tarefa") });
+    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard() });
   };
 
   const handleMutationError = (error: Error) => {
@@ -149,6 +150,7 @@ export const useTarefa = ({
   const handleComentarioMutationSuccess = (message: string) => {
     notifications.show({ title: "Comentários", message, color: "green" });
     queryClient.invalidateQueries({ queryKey: queryKeys.listas("comentario") });
+    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard() });
   };
 
   const handleComentarioMutationError = (error: Error) => {

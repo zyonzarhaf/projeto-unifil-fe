@@ -7,6 +7,7 @@ import {
   createTheme,
   type CSSVariablesResolver,
   Divider,
+  InputBase,
   Menu,
   Modal,
   NavLink,
@@ -319,6 +320,26 @@ export const theme = createTheme({
       },
     }),
 
+    // Base dos selects próprios (InfiniteSelect)
+    InputBase: InputBase.extend({
+      defaultProps: {
+        radius: 0,
+      },
+      styles: {
+        input: {
+          borderWidth: "2px",
+          borderColor: "var(--app-border)",
+        },
+        label: {
+          fontWeight: 700,
+          textTransform: "uppercase",
+          fontSize: "var(--mantine-font-size-xs)",
+          letterSpacing: "0.03em",
+          marginBottom: "4px",
+        },
+      },
+    }),
+
     NumberInput: NumberInput.extend({
       defaultProps: {
         radius: 0,
@@ -392,18 +413,19 @@ export const theme = createTheme({
       },
     }),
 
+    // A cor da borda fica em index.css: estilo inline venceria o [data-active]
     Pagination: Pagination.extend({
+      vars: () => ({
+        root: {
+          "--pagination-active-bg": "var(--app-button-filled-bg)",
+          "--pagination-active-color": "var(--app-button-filled-text)",
+        },
+      }),
       styles: {
         control: {
           borderWidth: "2px",
-          borderColor: "var(--app-border)",
           borderRadius: 0,
           fontWeight: 700,
-          "&[data-active]": {
-            backgroundColor: "var(--app-button-filled-bg)",
-            color: "var(--app-button-filled-text)",
-            borderColor: "var(--app-button-filled-bg)",
-          },
         },
       },
     }),

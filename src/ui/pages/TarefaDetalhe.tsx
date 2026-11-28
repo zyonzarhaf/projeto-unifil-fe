@@ -129,6 +129,9 @@ export const TarefaDetalhe = () => {
               {tarefa.etapaDescricao && (
                 <Badge variant="outline">{tarefa.etapaDescricao}</Badge>
               )}
+              {tarefa.prioridade && (
+                <Badge variant="outline">Prioridade: {tarefa.prioridade}</Badge>
+              )}
             </Group>
             <Text size="sm" c="dimmed">
               Responsável:{" "}

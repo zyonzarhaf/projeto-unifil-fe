@@ -36,7 +36,7 @@ const NodeContextMenuBase = ({
   onCreate,
   onEdit,
 }: NodeContextMenuProps) => (
-  <Paper p="sm" w={180}>
+  <Paper p="sm" w={220}>
     <Text size="xs" fw={700} c="dimmed" mb="xs">
       Ações do Nó
     </Text>
